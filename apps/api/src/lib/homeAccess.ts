@@ -44,27 +44,44 @@ export async function requireHomeRole(
   }
 }
 
-/** Look up a yard's home and check the user's role on it. Returns the home ID. */
-export async function requireYardRole(
+/**
+ * Check the user's role on the home that owns some child record (yard, bed, ...).
+ * Missing records and records in homes the user can't see both report NOT_FOUND.
+ */
+async function requireChildRole(
   ctx: GraphQLContext,
-  yardId: string,
-  allowed: MemberRole[]
+  what: string,
+  id: string,
+  allowed: MemberRole[],
+  findHomeId: (id: string) => Promise<string | null>
 ): Promise<string> {
   requireUser(ctx);
-  if (!uuid.safeParse(yardId).success) throw notFound("Yard");
+  if (!uuid.safeParse(id).success) throw notFound(what);
 
-  const yard = await ctx.prisma.yard.findUnique({
-    where: { id: yardId },
-    select: { homeId: true },
-  });
-  if (!yard) throw notFound("Yard");
+  const homeId = await findHomeId(id);
+  if (!homeId) throw notFound(what);
 
   try {
-    await requireHomeRole(ctx, yard.homeId, allowed);
+    await requireHomeRole(ctx, homeId, allowed);
   } catch (err) {
-    // Hide the existence of yards in homes the user can't see.
-    if (err instanceof GraphQLError && err.extensions.code === "NOT_FOUND") throw notFound("Yard");
+    if (err instanceof GraphQLError && err.extensions.code === "NOT_FOUND") throw notFound(what);
     throw err;
   }
-  return yard.homeId;
+  return homeId;
+}
+
+/** Check the user's role on a yard's home. Returns the home ID. */
+export function requireYardRole(ctx: GraphQLContext, yardId: string, allowed: MemberRole[]): Promise<string> {
+  return requireChildRole(ctx, "Yard", yardId, allowed, async (id) => {
+    const yard = await ctx.prisma.yard.findUnique({ where: { id }, select: { homeId: true } });
+    return yard?.homeId ?? null;
+  });
+}
+
+/** Check the user's role on a bed's home. Returns the home ID. */
+export function requireBedRole(ctx: GraphQLContext, bedId: string, allowed: MemberRole[]): Promise<string> {
+  return requireChildRole(ctx, "Bed", bedId, allowed, async (id) => {
+    const bed = await ctx.prisma.bed.findUnique({ where: { id }, select: { yard: { select: { homeId: true } } } });
+    return bed?.yard.homeId ?? null;
+  });
 }

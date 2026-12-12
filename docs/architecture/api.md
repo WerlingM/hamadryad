@@ -37,10 +37,11 @@ Every home-related query and mutation requires sign-in and checks the caller's `
 | Action | Allowed roles |
 |---|---|
 | See a home and its yards (`homes`, `home`) | Owner, Editor, Viewer |
-| Edit a home, add/edit/delete yards | Owner, Editor |
+| See beds and their comments (`bed`) | Owner, Editor, Viewer |
+| Edit a home, add/edit/delete yards and beds, comment on beds | Owner, Editor |
 | Delete a home | Owner |
 
-Non-members get `NOT_FOUND` (not `FORBIDDEN`) so home and yard IDs aren't confirmed to people who can't see them; `home(id)` simply returns `null`. Members with too low a role get `FORBIDDEN`. `Home.myRole` exposes the caller's role so the UI can hide actions they can't take.
+Non-members get `NOT_FOUND` (not `FORBIDDEN`) so home, yard, and bed IDs aren't confirmed to people who can't see them; `home(id)` simply returns `null`. Members with too low a role get `FORBIDDEN`. `Home.myRole` exposes the caller's role so the UI can hide actions they can't take.
 
 Error codes the client can rely on: `UNAUTHENTICATED` (missing/expired token — the web client refreshes the token and retries once), `BAD_USER_INPUT` (validation; inputs are checked with zod), `NOT_FOUND`, `FORBIDDEN`.
 
@@ -50,6 +51,10 @@ Error codes the client can rely on: `UNAUTHENTICATED` (missing/expired token —
 - **Sprint 2:** `homes`, `home(id)`, `Home.yards(filter: YardFilter)` (filter by `location`, ordered by `sortOrder`), `Home.members`, `Home.myRole`, and `createHome` / `updateHome` / `deleteHome`, `createYard` / `updateYard` / `deleteYard`.
 - **Sprint 3:** `Home.parcelGeoJson`, `importParcel(homeId, geoJson)` (owners and editors), and the read-only `Bed` type via `Yard.beds(filter: BedFilter)` (filter by `sunlight` / `moisture`). `Bed.geometry` is read with PostGIS through a per-request DataLoader (`apps/api/src/lib/loaders.ts`), so a page of beds costs one query.
 
+- **Sprint 4:** `bed(id)`, `Bed.comments` (newest first), `createBed(yardId, input)`, `updateBed(id, input)` (can move a bed to another yard in the same home and replace its outline), `deleteBed`, and `addBedComment(bedId, body)`.
+
 `importParcel` accepts a FeatureCollection, Feature, or bare Polygon/MultiPolygon in WGS 84 longitude/latitude. It rejects files in other coordinate systems (a common county GIS default) with a message asking for an EPSG:4326 export, drops elevation values, closes open rings, and caps files at 100,000 points (requests are capped at 5 MB).
+
+Bed outlines (`geometry` on `createBed` / `updateBed`) must be a GeoJSON Polygon (or a Feature wrapping one) in WGS 84, up to 5,000 points. Unlike parcels, they aren't auto-repaired: a shape PostGIS considers invalid, such as one whose edges cross, is rejected so the user can redraw it. Both parsers share the ring checks in `apps/api/src/lib/geojson.ts`.
 
 The live schema is the source of truth — introspect `http://localhost:3001/graphql` or read `apps/api/src/schema/`. The full target schema (beds, plantings, catalog, irrigation, reports) is specified in the [roadmap](../../plan.md#4-backend-api-design--graphql) and lands incrementally over the following sprints.

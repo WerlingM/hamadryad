@@ -27,7 +27,7 @@ export function YardList({ homeId, yards, editable }: YardListProps) {
       {yards.length === 0 && <p style={muted}>No yards yet.</p>}
       <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
         {yards.map((yard) => (
-          <YardRow key={yard.id} yard={yard} editable={editable} />
+          <YardRow key={yard.id} homeId={homeId} yard={yard} editable={editable} />
         ))}
       </ul>
       {editable && (

@@ -16,4 +16,4 @@ Hamadryad is a full-stack app for planning, visualizing, and tracking residentia
 
 ## Current status
 
-Sprints 1–3 are built: authentication, the GraphQL API, home and yard management with membership-based access control, and the home map (street or satellite base map with an imported lot boundary). Bed drawing, the plant catalog, plantings, irrigation, and reporting are planned but not yet built. See the [roadmap](../plan.md) for what's next.
+Sprints 1–4 are built: authentication, the GraphQL API, home and yard management with membership-based access control, the home map (street or satellite base map with an imported lot boundary), and garden beds drawn on the map with a comment log. The plant catalog, plantings, irrigation, and reporting are planned but not yet built. See the [roadmap](../plan.md) for what's next.

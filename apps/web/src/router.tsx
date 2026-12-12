@@ -4,6 +4,7 @@ import { Login } from "./pages/Login";
 import { HomesList } from "./pages/homes/HomesList";
 import { HomeFormPage } from "./pages/homes/HomeFormPage";
 import { ProtectedRoute } from "./components/layout/ProtectedRoute";
+import { BedDetailPanel } from "./components/beds/BedDetailPanel";
 
 // The map page pulls in MapLibre (~1 MB), so load it only when needed.
 const HomeMap = lazy(() => import("./pages/homes/HomeMap"));
@@ -19,6 +20,10 @@ export const router = createBrowserRouter([
   { path: "/login", element: <Login /> },
   { path: "/homes", element: protect(<HomesList />) },
   { path: "/homes/new", element: protect(<HomeFormPage />) },
-  { path: "/homes/:homeId", element: protect(<HomeMap />) },
+  {
+    path: "/homes/:homeId",
+    element: protect(<HomeMap />),
+    children: [{ path: "beds/:bedId", element: <BedDetailPanel /> }],
+  },
   { path: "/homes/:homeId/edit", element: protect(<HomeFormPage />) },
 ]);

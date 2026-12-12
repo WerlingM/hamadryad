@@ -5,7 +5,7 @@ type: project
 ---
 **Monorepo:** pnpm workspaces — `apps/api`, `apps/web`
 
-**Frontend:** React + TypeScript, Vite, MapLibre GL JS, maplibre-gl-draw, Apollo Client, GraphQL Code Generator (typed hooks from .graphql operation files), Zustand, React Router v6, shadcn/ui + Tailwind
+**Frontend:** React + TypeScript, Vite, MapLibre GL JS, Terra Draw (bed drawing), Apollo Client, GraphQL Code Generator (typed hooks from .graphql operation files), Zustand, React Router v6, shadcn/ui + Tailwind
 
 **Backend:** Node.js + TypeScript, Express, Apollo Server 4, Pothos (code-first GraphQL schema builder), @pothos/plugin-prisma, @pothos/plugin-scope-auth, DataLoader (N+1 prevention)
 

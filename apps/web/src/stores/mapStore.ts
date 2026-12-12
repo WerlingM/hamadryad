@@ -2,13 +2,26 @@ import { create } from "zustand";
 
 export type BaseLayer = "map" | "satellite";
 
+/**
+ * Bed drawing flow: idle → drawing (clicking points on the map) → outlined (shape
+ * finished, waiting for the bed details form) → back to idle on save or cancel.
+ */
+export type DrawState = { step: "idle" } | { step: "drawing" } | { step: "outlined"; outline: GeoJSON.Polygon };
+
 interface MapState {
   baseLayer: BaseLayer;
   setBaseLayer: (layer: BaseLayer) => void;
+  draw: DrawState;
+  startDrawing: () => void;
+  finishDrawing: (outline: GeoJSON.Polygon) => void;
+  resetDrawing: () => void;
 }
 
-/** Map UI state (drawing mode and selection join this in later sprints). */
 export const useMapStore = create<MapState>()((set) => ({
   baseLayer: "map",
   setBaseLayer: (baseLayer) => set({ baseLayer }),
+  draw: { step: "idle" },
+  startDrawing: () => set({ draw: { step: "drawing" } }),
+  finishDrawing: (outline) => set({ draw: { step: "outlined", outline } }),
+  resetDrawing: () => set({ draw: { step: "idle" } }),
 }));

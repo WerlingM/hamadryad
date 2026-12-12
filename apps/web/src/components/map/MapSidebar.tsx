@@ -1,13 +1,12 @@
-import type { HomeQuery } from "../../gql/graphql";
+import type { MapHome } from "../../pages/homes/homeOutlet";
 import { HomeActions } from "../homes/HomeActions";
 import { ParcelImport } from "../homes/ParcelImport";
 import { YardList } from "../yards/YardList";
+import { AddBedPanel } from "../beds/AddBedPanel";
 import { muted } from "../ui/styles";
 import { canEdit } from "../../lib/roles";
 
-type Home = NonNullable<HomeQuery["home"]>;
-
-export function MapSidebar({ home }: { home: Home }) {
+export function MapSidebar({ home }: { home: MapHome }) {
   const editable = canEdit(home.myRole);
 
   return (
@@ -17,8 +16,9 @@ export function MapSidebar({ home }: { home: Home }) {
       {home.notes && <p style={{ whiteSpace: "pre-wrap" }}>{home.notes}</p>}
       <HomeActions home={home} />
       {editable && (
-        <div style={{ margin: "16px 0" }}>
+        <div style={{ margin: "16px 0", display: "grid", gap: "12px", justifyItems: "start" }}>
           <ParcelImport homeId={home.id} hasParcel={!!home.parcelGeoJson} />
+          <AddBedPanel homeId={home.id} yards={home.yards} />
         </div>
       )}
       <YardList homeId={home.id} yards={home.yards} editable={editable} />

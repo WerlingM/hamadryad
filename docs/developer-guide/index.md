@@ -34,7 +34,7 @@ apps/
       router.tsx         React Router route table
       stores/            Zustand stores (auth token, map UI state)
       pages/             route-level components, with co-located .graphql operations
-      components/        reusable pieces (layout, ui styles, homes, yards, map)
+      components/        reusable pieces (layout, ui styles, homes, yards, beds, map)
       lib/               small shared helpers (labels, roles, error messages)
       gql/graphql.ts      generated types + Apollo hooks — do not hand-edit
 docs/                   this documentation

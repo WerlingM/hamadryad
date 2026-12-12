@@ -17,7 +17,7 @@ After signing in you land on **Your homes**, a list of every property you have a
 - **Add a home:** click **Add home**, enter a name and address (notes are optional), and click **Create home**. You become its owner.
 - **Open a home:** click it in the list to open its map, with the home's details and yards in the panel on the left.
 - **Edit a home:** in the panel, click **Edit** to change its name, address, or notes.
-- **Delete a home:** in the panel, click **Delete**. This also deletes all of its yards and can't be undone. Only the home's owner can do this.
+- **Delete a home:** in the panel, click **Delete**. This also deletes all of its yards and beds and can't be undone. Only the home's owner can do this.
 
 ### The home map
 
@@ -33,19 +33,29 @@ If the import is rejected:
 
 Each home is divided into yards, such as the front yard and back yard. They're listed on the home's page.
 
-- **See a yard's beds:** click the yard's name to expand it. Drawing beds on the map arrives in a later update.
+- **See a yard's beds:** each yard lists its beds; click the yard's name to collapse or expand the list.
 - **Add a yard:** fill in the **Add a yard** form with a name and location (front, back, left side, right side, or other) and an optional description.
 - **Rename or change a yard:** click **Edit** next to the yard, change it, and click **Save**.
-- **Delete a yard:** click **Delete** next to the yard.
+- **Delete a yard:** click **Delete** next to the yard. This also deletes the yard's beds.
 
-People with view-only access to a home can see it and its yards but won't see the edit and delete buttons.
+### Garden beds
+
+Beds are the planted areas within a yard, drawn as shapes on the map. Each bed is colored by how much sun it gets: **orange** for full sun, **teal** for part shade, and **blue** for full shade.
+
+- **Draw a bed:** click **Draw a bed** (you need at least one yard first). Click on the map to place each corner, then click the first point again to close the shape. Press **Esc** or click **Cancel** to stop. Zooming in and switching to **Satellite** makes it easier to trace a bed you can see from above.
+- **Name it:** after you close the shape, fill in the bed's name, which yard it's in, its sunlight and moisture, and an optional description, then click **Save bed**. Click **Redraw** to start the shape over. If the edges of the shape cross each other, the bed is rejected and you'll need to redraw it.
+- **Open a bed:** click it on the map, or click its name under its yard. Its details open in a panel to the right of the map. Click **×** to close the panel.
+- **Edit a bed:** in the bed panel, click **Edit** to change its name, yard, sunlight, moisture, or description.
+- **Comments:** use the bed panel to keep a dated log of notes, such as what you planted or how it's doing. Newest notes appear first.
+- **Delete a bed:** in the bed panel, click **Delete**. This also deletes its comments.
+
+People with view-only access to a home can see it, its yards, its beds, and bed comments but won't see the edit, delete, drawing, or comment controls.
 
 ## What's coming
 
 The planned application lets you:
 
 - Manage multiple properties ("homes"), each broken into yards (front/back/side).
-- Import a property's lot boundary and draw garden beds on a real map.
 - Track individual plantings within each bed — purchase info, photos, and a comment log — against a shared plant species catalog.
 - Sketch an irrigation annotation layer over the map.
 - Run cross-property reports (e.g., "what did well at home A that might work at home B?").

@@ -13,9 +13,11 @@ import "./types/yard";
 import "./types/home";
 import "./queries/me";
 import "./queries/homes";
+import "./queries/beds";
 import "./mutations/auth";
 import "./mutations/homes";
 import "./mutations/yards";
 import "./mutations/parcel";
+import "./mutations/beds";
 
 export const schema = builder.toSchema();

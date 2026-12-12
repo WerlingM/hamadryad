@@ -27,7 +27,7 @@ See [Data Model](data-model.md) for the entity schema and [API Design](api.md) f
 | Data fetching | Apollo Client | Normalized cache — mutations auto-update every query referencing the same entity |
 | Codegen | GraphQL Code Generator | Typed hooks generated from the schema; no hand-written query typings |
 | UI state | Zustand | Lightweight, separate from server state in the Apollo cache |
-| Map (planned) | MapLibre GL JS + maplibre-gl-draw | Open-source, no API key, supports polygon drawing for beds |
+| Map | MapLibre GL JS + Terra Draw | Open-source, no API key; Terra Draw handles polygon drawing for beds (chosen over maplibre-gl-draw, which is no longer maintained) |
 | Containers | Podman / `podman compose` | Team preference over Docker; compose files are Docker-Compose-compatible |
 | Monorepo tooling | pnpm workspaces | Lightweight; no separate build orchestrator needed at this scale |
 
@@ -41,4 +41,4 @@ See [Data Model](data-model.md) for the entity schema and [API Design](api.md) f
 
 ## Status
 
-`User`, `Home` (including its parcel boundary), `HomeMember`, `Yard`, and `Bed` exist today (Sprints 1–3); beds can't be created from the app until Sprint 4. The rest of the hierarchy in [Data Model](data-model.md) — plantings, the catalog, irrigation — is the target schema for later sprints; see the [roadmap](../../plan.md) for sequencing.
+`User`, `Home` (including its parcel boundary), `HomeMember`, `Yard`, `Bed`, and `BedComment` exist today (Sprints 1–4). The rest of the hierarchy in [Data Model](data-model.md) — plantings, the catalog, irrigation — is the target schema for later sprints; see the [roadmap](../../plan.md) for sequencing.

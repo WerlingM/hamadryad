@@ -13,8 +13,7 @@ fragment YardFields on Yard {
   description
   sortOrder
   beds {
-    id
-    name
+    ...BedFields
   }
 }
 

@@ -51,7 +51,7 @@ Deleting a home cascades to its memberships, yards, and beds.
 
 On import, the uploaded file is reduced to one 2D MultiPolygon (all polygons in the file, other geometry ignored), repaired with `ST_MakeValid`, and written to both parcel columns together, so they always match. The original file isn't kept.
 
-### Bed *(implemented; created from the app in Sprint 4)*
+### Bed *(implemented)*
 | Column | Type | Notes |
 |---|---|---|
 | id | UUID PK | |
@@ -63,7 +63,16 @@ On import, the uploaded file is reduced to one 2D MultiPolygon (all polygons in 
 | geometry | geometry(Polygon,4326) | via raw SQL, nullable |
 | sortOrder | INT | |
 
-`BedComment` attaches a timestamped, user-attributed comment log to a bed.
+### BedComment *(implemented)*
+| Column | Type | Notes |
+|---|---|---|
+| id | UUID PK | |
+| bedId | UUID FK → Bed | indexed with createdAt |
+| authorId | UUID FK → User | |
+| body | TEXT | up to 5,000 characters |
+| createdAt | TIMESTAMP | |
+
+A timestamped, user-attributed comment log on a bed. Deleting a bed (or its yard or home) deletes its comments.
 
 ### CatalogSpecies *(planned)*
 | Column | Type | Notes |

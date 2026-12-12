@@ -4,15 +4,17 @@ import { errorMessage } from "../../lib/errors";
 import { YARD_LOCATION_LABELS } from "../../lib/yardLocation";
 import { button, card, dangerButton, errorText, muted, row } from "../ui/styles";
 import { YardForm, type YardFormValues } from "./YardForm";
+import { BedList } from "../beds/BedList";
 
 interface YardRowProps {
+  homeId: string;
   yard: YardFieldsFragment;
   editable: boolean;
 }
 
-export function YardRow({ yard, editable }: YardRowProps) {
+export function YardRow({ homeId, yard, editable }: YardRowProps) {
   const [editing, setEditing] = useState(false);
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [updateYard] = useUpdateYardMutation();
   const [deleteYard, { loading: deleting }] = useDeleteYardMutation({
@@ -34,7 +36,8 @@ export function YardRow({ yard, editable }: YardRowProps) {
   };
 
   const handleDelete = async () => {
-    if (!window.confirm(`Delete "${yard.name}"? This cannot be undone.`)) return;
+    const beds = yard.beds.length ? ` and its ${yard.beds.length} bed${yard.beds.length === 1 ? "" : "s"}` : "";
+    if (!window.confirm(`Delete "${yard.name}"${beds}? This cannot be undone.`)) return;
     setError(null);
     try {
       await deleteYard();
@@ -85,15 +88,7 @@ export function YardRow({ yard, editable }: YardRowProps) {
       {expanded && (
         <div style={{ marginTop: "8px", paddingLeft: "16px" }}>
           {yard.description && <p style={muted}>{yard.description}</p>}
-          {yard.beds.length === 0 ? (
-            <p style={muted}>No beds yet.</p>
-          ) : (
-            <ul style={{ margin: 0, paddingLeft: "16px" }}>
-              {yard.beds.map((bed) => (
-                <li key={bed.id}>{bed.name}</li>
-              ))}
-            </ul>
-          )}
+          <BedList homeId={homeId} beds={yard.beds} />
         </div>
       )}
       {error && <p style={errorText}>{error}</p>}

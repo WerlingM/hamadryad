@@ -1,0 +1,53 @@
+fragment BedFields on Bed {
+  id
+  name
+  description
+  sunlight
+  moisture
+  sortOrder
+  geometry
+  yard {
+    id
+  }
+}
+
+query BedDetail($id: ID!) {
+  bed(id: $id) {
+    ...BedFields
+    yard {
+      id
+      name
+    }
+    comments {
+      id
+      body
+      createdAt
+      author {
+        id
+        displayName
+      }
+    }
+  }
+}
+
+mutation CreateBed($yardId: ID!, $input: CreateBedInput!) {
+  createBed(yardId: $yardId, input: $input) {
+    ...BedFields
+  }
+}
+
+mutation UpdateBed($id: ID!, $input: UpdateBedInput!) {
+  updateBed(id: $id, input: $input) {
+    ...BedFields
+  }
+}
+
+mutation DeleteBed($id: ID!) {
+  deleteBed(id: $id)
+}
+
+mutation AddBedComment($bedId: ID!, $body: String!) {
+  addBedComment(bedId: $bedId, body: $body) {
+    id
+  }
+}

@@ -643,7 +643,7 @@ POST /auth/refresh      — reads httpOnly refresh cookie, returns { token }
 | GraphQL Code Generator | Generates TypeScript types + typed hooks from schema |
 | Zustand | Ephemeral UI state (map, panels, auth token) |
 | MapLibre GL JS | Map rendering |
-| maplibre-gl-draw | Bed polygon drawing/editing |
+| terra-draw (+ MapLibre adapter) | Bed polygon drawing/editing |
 | shadcn/ui + Tailwind CSS | UI components |
 
 ### GraphQL Code Generator
@@ -690,7 +690,7 @@ HomeMap
 │   ├── ParcelLayer        (home boundary)
 │   ├── BedLayer           (per-bed fills, color-coded by sunlight)
 │   ├── IrrigationLayer    (toggle-able annotation)
-│   └── DrawControl        (maplibre-gl-draw)
+│   └── DrawControl        (Terra Draw)
 │
 └── BedDetailPanel (slide-over)
     ├── BedInfo
@@ -735,7 +735,7 @@ const client = new ApolloClient({
 
 ### MapLibre integration
 
-Identical to the prior plan: map instance in `useRef`, `useMap` context hook, bed geometries via `map.getSource('beds').setData(...)` driven by Apollo query results, `maplibre-gl-draw` events trigger GraphQL mutations.
+Identical to the prior plan: map instance in `useRef`, `useMap` context hook, bed geometries via `map.getSource('beds').setData(...)` driven by Apollo query results, Terra Draw events trigger GraphQL mutations.
 
 ### Map tile sources
 
@@ -821,14 +821,14 @@ Each sprint delivers working, deployable software. Sized for roughly one focused
 
 ---
 
-### Sprint 4 — Garden Bed Drawing
+### Sprint 4 — Garden Bed Drawing (built 2026-11-08, pending browser walkthrough)
 
 **Goal:** Draw, name, and manage beds on the map per yard.
 
 - `createBed`, `updateBed`, `deleteBed` mutations (accept GeoJSON polygon as `JSON` scalar)
 - `BedComment` model + `addBedComment` mutation
 - `beds(filter: BedFilter)` on `Yard` type
-- `maplibre-gl-draw` integrated; "Add Bed" activates polygon draw mode
+- Terra Draw integrated (replaces the unmaintained `maplibre-gl-draw`); "Add Bed" activates polygon draw mode
 - Yard picker in "Add Bed" flow (which yard does this bed belong to?)
 - Beds rendered as colored fills, color-coded by sunlight enum value
 - Click bed → `BedDetailPanel` slide-over (controlled by route param)

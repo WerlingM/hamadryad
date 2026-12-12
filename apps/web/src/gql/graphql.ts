@@ -29,6 +29,8 @@ export type AuthPayload = {
 
 export type Bed = {
   __typename?: 'Bed';
+  /** Comment log, newest first. */
+  comments: Array<BedComment>;
   createdAt: Scalars['DateTime']['output'];
   description?: Maybe<Scalars['String']['output']>;
   /** Bed outline as a GeoJSON Polygon geometry. */
@@ -42,9 +44,28 @@ export type Bed = {
   yard: Yard;
 };
 
+export type BedComment = {
+  __typename?: 'BedComment';
+  author: User;
+  body: Scalars['String']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  id: Scalars['ID']['output'];
+};
+
 export type BedFilter = {
   moisture?: InputMaybe<Moisture>;
   sunlight?: InputMaybe<Sunlight>;
+};
+
+export type CreateBedInput = {
+  description?: InputMaybe<Scalars['String']['input']>;
+  /** GeoJSON Polygon in WGS 84. */
+  geometry: Scalars['JSON']['input'];
+  moisture: Moisture;
+  name: Scalars['String']['input'];
+  /** Defaults to after the last bed in the yard. */
+  sortOrder?: InputMaybe<Scalars['Int']['input']>;
+  sunlight: Sunlight;
 };
 
 export type CreateHomeInput = {
@@ -107,16 +128,34 @@ export type Moisture =
 /** Root mutation type */
 export type Mutation = {
   __typename?: 'Mutation';
+  addBedComment: BedComment;
+  createBed: Bed;
   createHome: Home;
   createYard: Yard;
+  deleteBed: Scalars['Boolean']['output'];
   deleteHome: Scalars['Boolean']['output'];
   deleteYard: Scalars['Boolean']['output'];
   /** Replace the home's parcel boundary from GeoJSON text (FeatureCollection, Feature, or Polygon/MultiPolygon in WGS 84). */
   importParcel: Home;
   login: AuthPayload;
   register: AuthPayload;
+  updateBed: Bed;
   updateHome: Home;
   updateYard: Yard;
+};
+
+
+/** Root mutation type */
+export type MutationAddBedCommentArgs = {
+  bedId: Scalars['ID']['input'];
+  body: Scalars['String']['input'];
+};
+
+
+/** Root mutation type */
+export type MutationCreateBedArgs = {
+  input: CreateBedInput;
+  yardId: Scalars['ID']['input'];
 };
 
 
@@ -130,6 +169,12 @@ export type MutationCreateHomeArgs = {
 export type MutationCreateYardArgs = {
   homeId: Scalars['ID']['input'];
   input: CreateYardInput;
+};
+
+
+/** Root mutation type */
+export type MutationDeleteBedArgs = {
+  id: Scalars['ID']['input'];
 };
 
 
@@ -165,6 +210,13 @@ export type MutationRegisterArgs = {
 
 
 /** Root mutation type */
+export type MutationUpdateBedArgs = {
+  id: Scalars['ID']['input'];
+  input: UpdateBedInput;
+};
+
+
+/** Root mutation type */
 export type MutationUpdateHomeArgs = {
   id: Scalars['ID']['input'];
   input: UpdateHomeInput;
@@ -180,11 +232,18 @@ export type MutationUpdateYardArgs = {
 /** Root query type */
 export type Query = {
   __typename?: 'Query';
+  bed?: Maybe<Bed>;
   home?: Maybe<Home>;
   /** Homes the current user is a member of. */
   homes: Array<Home>;
   /** Returns the currently authenticated user, or null. */
   me?: Maybe<User>;
+};
+
+
+/** Root query type */
+export type QueryBedArgs = {
+  id: Scalars['ID']['input'];
 };
 
 
@@ -203,6 +262,18 @@ export type Sunlight =
   | 'FULL_SHADE'
   | 'FULL_SUN'
   | 'PART_SHADE';
+
+export type UpdateBedInput = {
+  description?: InputMaybe<Scalars['String']['input']>;
+  /** Replacement GeoJSON Polygon in WGS 84. */
+  geometry?: InputMaybe<Scalars['JSON']['input']>;
+  moisture?: InputMaybe<Moisture>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  sortOrder?: InputMaybe<Scalars['Int']['input']>;
+  sunlight?: InputMaybe<Sunlight>;
+  /** Move the bed to another yard in the same home. */
+  yardId?: InputMaybe<Scalars['ID']['input']>;
+};
 
 export type UpdateHomeInput = {
   address?: InputMaybe<Scalars['String']['input']>;
@@ -253,13 +324,53 @@ export type YardLocation =
   | 'SIDE_LEFT'
   | 'SIDE_RIGHT';
 
+export type BedFieldsFragment = { __typename?: 'Bed', id: string, name: string, description?: string | null, sunlight: Sunlight, moisture: Moisture, sortOrder: number, geometry?: unknown | null, yard: { __typename?: 'Yard', id: string } };
+
+export type BedDetailQueryVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type BedDetailQuery = { __typename?: 'Query', bed?: { __typename?: 'Bed', id: string, name: string, description?: string | null, sunlight: Sunlight, moisture: Moisture, sortOrder: number, geometry?: unknown | null, yard: { __typename?: 'Yard', id: string, name: string }, comments: Array<{ __typename?: 'BedComment', id: string, body: string, createdAt: string, author: { __typename?: 'User', id: string, displayName: string } }> } | null };
+
+export type CreateBedMutationVariables = Exact<{
+  yardId: Scalars['ID']['input'];
+  input: CreateBedInput;
+}>;
+
+
+export type CreateBedMutation = { __typename?: 'Mutation', createBed: { __typename?: 'Bed', id: string, name: string, description?: string | null, sunlight: Sunlight, moisture: Moisture, sortOrder: number, geometry?: unknown | null, yard: { __typename?: 'Yard', id: string } } };
+
+export type UpdateBedMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  input: UpdateBedInput;
+}>;
+
+
+export type UpdateBedMutation = { __typename?: 'Mutation', updateBed: { __typename?: 'Bed', id: string, name: string, description?: string | null, sunlight: Sunlight, moisture: Moisture, sortOrder: number, geometry?: unknown | null, yard: { __typename?: 'Yard', id: string } } };
+
+export type DeleteBedMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type DeleteBedMutation = { __typename?: 'Mutation', deleteBed: boolean };
+
+export type AddBedCommentMutationVariables = Exact<{
+  bedId: Scalars['ID']['input'];
+  body: Scalars['String']['input'];
+}>;
+
+
+export type AddBedCommentMutation = { __typename?: 'Mutation', addBedComment: { __typename?: 'BedComment', id: string } };
+
 export type CreateYardMutationVariables = Exact<{
   homeId: Scalars['ID']['input'];
   input: CreateYardInput;
 }>;
 
 
-export type CreateYardMutation = { __typename?: 'Mutation', createYard: { __typename?: 'Yard', id: string, name: string, location: YardLocation, description?: string | null, sortOrder: number, beds: Array<{ __typename?: 'Bed', id: string, name: string }> } };
+export type CreateYardMutation = { __typename?: 'Mutation', createYard: { __typename?: 'Yard', id: string, name: string, location: YardLocation, description?: string | null, sortOrder: number, beds: Array<{ __typename?: 'Bed', id: string, name: string, description?: string | null, sunlight: Sunlight, moisture: Moisture, sortOrder: number, geometry?: unknown | null, yard: { __typename?: 'Yard', id: string } }> } };
 
 export type UpdateYardMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -267,7 +378,7 @@ export type UpdateYardMutationVariables = Exact<{
 }>;
 
 
-export type UpdateYardMutation = { __typename?: 'Mutation', updateYard: { __typename?: 'Yard', id: string, name: string, location: YardLocation, description?: string | null, sortOrder: number, beds: Array<{ __typename?: 'Bed', id: string, name: string }> } };
+export type UpdateYardMutation = { __typename?: 'Mutation', updateYard: { __typename?: 'Yard', id: string, name: string, location: YardLocation, description?: string | null, sortOrder: number, beds: Array<{ __typename?: 'Bed', id: string, name: string, description?: string | null, sunlight: Sunlight, moisture: Moisture, sortOrder: number, geometry?: unknown | null, yard: { __typename?: 'Yard', id: string } }> } };
 
 export type DeleteYardMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -285,7 +396,7 @@ export type LoginMutation = { __typename?: 'Mutation', login: { __typename?: 'Au
 
 export type HomeSummaryFragment = { __typename?: 'Home', id: string, name: string, address: string, notes?: string | null, myRole?: MemberRole | null };
 
-export type YardFieldsFragment = { __typename?: 'Yard', id: string, name: string, location: YardLocation, description?: string | null, sortOrder: number, beds: Array<{ __typename?: 'Bed', id: string, name: string }> };
+export type YardFieldsFragment = { __typename?: 'Yard', id: string, name: string, location: YardLocation, description?: string | null, sortOrder: number, beds: Array<{ __typename?: 'Bed', id: string, name: string, description?: string | null, sunlight: Sunlight, moisture: Moisture, sortOrder: number, geometry?: unknown | null, yard: { __typename?: 'Yard', id: string } }> };
 
 export type HomesQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -297,7 +408,7 @@ export type HomeQueryVariables = Exact<{
 }>;
 
 
-export type HomeQuery = { __typename?: 'Query', home?: { __typename?: 'Home', parcelGeoJson?: unknown | null, id: string, name: string, address: string, notes?: string | null, myRole?: MemberRole | null, yards: Array<{ __typename?: 'Yard', id: string, name: string, location: YardLocation, description?: string | null, sortOrder: number, beds: Array<{ __typename?: 'Bed', id: string, name: string }> }> } | null };
+export type HomeQuery = { __typename?: 'Query', home?: { __typename?: 'Home', parcelGeoJson?: unknown | null, id: string, name: string, address: string, notes?: string | null, myRole?: MemberRole | null, yards: Array<{ __typename?: 'Yard', id: string, name: string, location: YardLocation, description?: string | null, sortOrder: number, beds: Array<{ __typename?: 'Bed', id: string, name: string, description?: string | null, sunlight: Sunlight, moisture: Moisture, sortOrder: number, geometry?: unknown | null, yard: { __typename?: 'Yard', id: string } }> }> } | null };
 
 export type CreateHomeMutationVariables = Exact<{
   input: CreateHomeInput;
@@ -338,6 +449,20 @@ export const HomeSummaryFragmentDoc = gql`
   myRole
 }
     `;
+export const BedFieldsFragmentDoc = gql`
+    fragment BedFields on Bed {
+  id
+  name
+  description
+  sunlight
+  moisture
+  sortOrder
+  geometry
+  yard {
+    id
+  }
+}
+    `;
 export const YardFieldsFragmentDoc = gql`
     fragment YardFields on Yard {
   id
@@ -346,11 +471,199 @@ export const YardFieldsFragmentDoc = gql`
   description
   sortOrder
   beds {
+    ...BedFields
+  }
+}
+    ${BedFieldsFragmentDoc}`;
+export const BedDetailDocument = gql`
+    query BedDetail($id: ID!) {
+  bed(id: $id) {
+    ...BedFields
+    yard {
+      id
+      name
+    }
+    comments {
+      id
+      body
+      createdAt
+      author {
+        id
+        displayName
+      }
+    }
+  }
+}
+    ${BedFieldsFragmentDoc}`;
+
+/**
+ * __useBedDetailQuery__
+ *
+ * To run a query within a React component, call `useBedDetailQuery` and pass it any options that fit your needs.
+ * When your component renders, `useBedDetailQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useBedDetailQuery({
+ *   variables: {
+ *      id: // value for 'id'
+ *   },
+ * });
+ */
+export function useBedDetailQuery(baseOptions: Apollo.QueryHookOptions<BedDetailQuery, BedDetailQueryVariables> & ({ variables: BedDetailQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<BedDetailQuery, BedDetailQueryVariables>(BedDetailDocument, options);
+      }
+export function useBedDetailLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<BedDetailQuery, BedDetailQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<BedDetailQuery, BedDetailQueryVariables>(BedDetailDocument, options);
+        }
+// @ts-ignore
+export function useBedDetailSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<BedDetailQuery, BedDetailQueryVariables>): Apollo.UseSuspenseQueryResult<BedDetailQuery, BedDetailQueryVariables>;
+export function useBedDetailSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<BedDetailQuery, BedDetailQueryVariables>): Apollo.UseSuspenseQueryResult<BedDetailQuery | undefined, BedDetailQueryVariables>;
+export function useBedDetailSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<BedDetailQuery, BedDetailQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<BedDetailQuery, BedDetailQueryVariables>(BedDetailDocument, options);
+        }
+export type BedDetailQueryHookResult = ReturnType<typeof useBedDetailQuery>;
+export type BedDetailLazyQueryHookResult = ReturnType<typeof useBedDetailLazyQuery>;
+export type BedDetailSuspenseQueryHookResult = ReturnType<typeof useBedDetailSuspenseQuery>;
+export type BedDetailQueryResult = Apollo.QueryResult<BedDetailQuery, BedDetailQueryVariables>;
+export const CreateBedDocument = gql`
+    mutation CreateBed($yardId: ID!, $input: CreateBedInput!) {
+  createBed(yardId: $yardId, input: $input) {
+    ...BedFields
+  }
+}
+    ${BedFieldsFragmentDoc}`;
+export type CreateBedMutationFn = Apollo.MutationFunction<CreateBedMutation, CreateBedMutationVariables>;
+
+/**
+ * __useCreateBedMutation__
+ *
+ * To run a mutation, you first call `useCreateBedMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCreateBedMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [createBedMutation, { data, loading, error }] = useCreateBedMutation({
+ *   variables: {
+ *      yardId: // value for 'yardId'
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useCreateBedMutation(baseOptions?: Apollo.MutationHookOptions<CreateBedMutation, CreateBedMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<CreateBedMutation, CreateBedMutationVariables>(CreateBedDocument, options);
+      }
+export type CreateBedMutationHookResult = ReturnType<typeof useCreateBedMutation>;
+export type CreateBedMutationResult = Apollo.MutationResult<CreateBedMutation>;
+export type CreateBedMutationOptions = Apollo.BaseMutationOptions<CreateBedMutation, CreateBedMutationVariables>;
+export const UpdateBedDocument = gql`
+    mutation UpdateBed($id: ID!, $input: UpdateBedInput!) {
+  updateBed(id: $id, input: $input) {
+    ...BedFields
+  }
+}
+    ${BedFieldsFragmentDoc}`;
+export type UpdateBedMutationFn = Apollo.MutationFunction<UpdateBedMutation, UpdateBedMutationVariables>;
+
+/**
+ * __useUpdateBedMutation__
+ *
+ * To run a mutation, you first call `useUpdateBedMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateBedMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateBedMutation, { data, loading, error }] = useUpdateBedMutation({
+ *   variables: {
+ *      id: // value for 'id'
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useUpdateBedMutation(baseOptions?: Apollo.MutationHookOptions<UpdateBedMutation, UpdateBedMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdateBedMutation, UpdateBedMutationVariables>(UpdateBedDocument, options);
+      }
+export type UpdateBedMutationHookResult = ReturnType<typeof useUpdateBedMutation>;
+export type UpdateBedMutationResult = Apollo.MutationResult<UpdateBedMutation>;
+export type UpdateBedMutationOptions = Apollo.BaseMutationOptions<UpdateBedMutation, UpdateBedMutationVariables>;
+export const DeleteBedDocument = gql`
+    mutation DeleteBed($id: ID!) {
+  deleteBed(id: $id)
+}
+    `;
+export type DeleteBedMutationFn = Apollo.MutationFunction<DeleteBedMutation, DeleteBedMutationVariables>;
+
+/**
+ * __useDeleteBedMutation__
+ *
+ * To run a mutation, you first call `useDeleteBedMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useDeleteBedMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [deleteBedMutation, { data, loading, error }] = useDeleteBedMutation({
+ *   variables: {
+ *      id: // value for 'id'
+ *   },
+ * });
+ */
+export function useDeleteBedMutation(baseOptions?: Apollo.MutationHookOptions<DeleteBedMutation, DeleteBedMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<DeleteBedMutation, DeleteBedMutationVariables>(DeleteBedDocument, options);
+      }
+export type DeleteBedMutationHookResult = ReturnType<typeof useDeleteBedMutation>;
+export type DeleteBedMutationResult = Apollo.MutationResult<DeleteBedMutation>;
+export type DeleteBedMutationOptions = Apollo.BaseMutationOptions<DeleteBedMutation, DeleteBedMutationVariables>;
+export const AddBedCommentDocument = gql`
+    mutation AddBedComment($bedId: ID!, $body: String!) {
+  addBedComment(bedId: $bedId, body: $body) {
     id
-    name
   }
 }
     `;
+export type AddBedCommentMutationFn = Apollo.MutationFunction<AddBedCommentMutation, AddBedCommentMutationVariables>;
+
+/**
+ * __useAddBedCommentMutation__
+ *
+ * To run a mutation, you first call `useAddBedCommentMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useAddBedCommentMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [addBedCommentMutation, { data, loading, error }] = useAddBedCommentMutation({
+ *   variables: {
+ *      bedId: // value for 'bedId'
+ *      body: // value for 'body'
+ *   },
+ * });
+ */
+export function useAddBedCommentMutation(baseOptions?: Apollo.MutationHookOptions<AddBedCommentMutation, AddBedCommentMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<AddBedCommentMutation, AddBedCommentMutationVariables>(AddBedCommentDocument, options);
+      }
+export type AddBedCommentMutationHookResult = ReturnType<typeof useAddBedCommentMutation>;
+export type AddBedCommentMutationResult = Apollo.MutationResult<AddBedCommentMutation>;
+export type AddBedCommentMutationOptions = Apollo.BaseMutationOptions<AddBedCommentMutation, AddBedCommentMutationVariables>;
 export const CreateYardDocument = gql`
     mutation CreateYard($homeId: ID!, $input: CreateYardInput!) {
   createYard(homeId: $homeId, input: $input) {
