@@ -83,3 +83,7 @@ MapLibre GL 6 loads a separate worker file (`maplibre-gl-worker.mjs`) that it no
 ## Deployment
 
 See [Deployment](deployment.md) for running the full stack (including the web/api containers) via `podman compose`.
+
+## Backlog
+
+See [Backlog](backlog.md) for future tasks and ideas not yet scheduled in the [roadmap](../../plan.md).

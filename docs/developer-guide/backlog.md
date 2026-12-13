@@ -1,8 +1,8 @@
 # Backlog
 
-[Docs home](index.md)
+[Docs home](../index.md) · [Developer Guide](index.md)
 
-Future tasks that aren't yet assigned to a sprint in the [roadmap](../plan.md). When a task is scheduled, move it into the sprint in `plan.md` and delete it here.
+Future tasks that aren't yet assigned to a sprint in the [roadmap](../../plan.md). When a task is scheduled, move it into the sprint in `plan.md` and delete it here.
 
 | Added | Task | Notes |
 |---|---|---|
