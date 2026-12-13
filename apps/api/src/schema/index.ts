@@ -11,13 +11,17 @@ import "./types/homeMember";
 import "./types/bed";
 import "./types/yard";
 import "./types/home";
+import "./types/pageInfo";
+import "./types/catalog";
 import "./queries/me";
 import "./queries/homes";
 import "./queries/beds";
+import "./queries/catalog";
 import "./mutations/auth";
 import "./mutations/homes";
 import "./mutations/yards";
 import "./mutations/parcel";
 import "./mutations/beds";
+import "./mutations/catalog";
 
 export const schema = builder.toSchema();

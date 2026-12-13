@@ -57,6 +57,54 @@ export type BedFilter = {
   sunlight?: InputMaybe<Sunlight>;
 };
 
+export type CatalogConnection = {
+  __typename?: 'CatalogConnection';
+  edges: Array<CatalogEdge>;
+  pageInfo: PageInfo;
+  /** Matches across all pages. */
+  totalCount: Scalars['Int']['output'];
+};
+
+export type CatalogEdge = {
+  __typename?: 'CatalogEdge';
+  cursor: Scalars['String']['output'];
+  node: CatalogSpecies;
+};
+
+export type CatalogFilter = {
+  /** Species with this moisture, plus VARIABLE species (which tolerate a range). */
+  moisture?: InputMaybe<MoistureExt>;
+  /** Full-text, prefix-matching search over names, native range, and description. */
+  search?: InputMaybe<Scalars['String']['input']>;
+  /** Species with this sunlight, plus VARIABLE species (which tolerate a range). */
+  sunlight?: InputMaybe<SunlightExt>;
+  /** Species having every one of these tags. */
+  tags?: InputMaybe<Array<Scalars['String']['input']>>;
+};
+
+/** A plant species in the shared catalog. */
+export type CatalogSpecies = {
+  __typename?: 'CatalogSpecies';
+  /** 1–12; earlier than bloomMonthStart when bloom spans the new year. */
+  bloomMonthEnd?: Maybe<Scalars['Int']['output']>;
+  /** 1–12 */
+  bloomMonthStart?: Maybe<Scalars['Int']['output']>;
+  commonName: Scalars['String']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  description?: Maybe<Scalars['String']['output']>;
+  externalLinks: Array<ExternalLink>;
+  id: Scalars['ID']['output'];
+  matureHeightCm?: Maybe<Scalars['Int']['output']>;
+  /** Mature width (crown or clump diameter), for sizing the plant on the map. */
+  matureSpreadCm?: Maybe<Scalars['Int']['output']>;
+  moisture: MoistureExt;
+  nativeRange?: Maybe<Scalars['String']['output']>;
+  scientificName: Scalars['String']['output'];
+  sunlight: SunlightExt;
+  tags: Array<Scalars['String']['output']>;
+  updatedAt: Scalars['DateTime']['output'];
+};
+
 export type CreateBedInput = {
   description?: InputMaybe<Scalars['String']['input']>;
   /** GeoJSON Polygon in WGS 84. */
@@ -66,6 +114,26 @@ export type CreateBedInput = {
   /** Defaults to after the last bed in the yard. */
   sortOrder?: InputMaybe<Scalars['Int']['input']>;
   sunlight: Sunlight;
+};
+
+export type CreateCatalogSpeciesInput = {
+  /** 1–12; may be before bloomMonthStart for winter bloom. */
+  bloomMonthEnd?: InputMaybe<Scalars['Int']['input']>;
+  /** 1–12; set with bloomMonthEnd, or clear both. */
+  bloomMonthStart?: InputMaybe<Scalars['Int']['input']>;
+  commonName: Scalars['String']['input'];
+  description?: InputMaybe<Scalars['String']['input']>;
+  /** Replaces the full list. */
+  externalLinks?: InputMaybe<Array<ExternalLinkInput>>;
+  matureHeightCm?: InputMaybe<Scalars['Int']['input']>;
+  matureSpreadCm?: InputMaybe<Scalars['Int']['input']>;
+  moisture: MoistureExt;
+  nativeRange?: InputMaybe<Scalars['String']['input']>;
+  /** Must be unique in the catalog. */
+  scientificName: Scalars['String']['input'];
+  sunlight: SunlightExt;
+  /** Normalized to lowercase-hyphenated and de-duplicated. */
+  tags?: InputMaybe<Array<Scalars['String']['input']>>;
 };
 
 export type CreateHomeInput = {
@@ -80,6 +148,17 @@ export type CreateYardInput = {
   name: Scalars['String']['input'];
   /** Defaults to after the last yard in the home. */
   sortOrder?: InputMaybe<Scalars['Int']['input']>;
+};
+
+export type ExternalLink = {
+  __typename?: 'ExternalLink';
+  label: Scalars['String']['output'];
+  url: Scalars['String']['output'];
+};
+
+export type ExternalLinkInput = {
+  label: Scalars['String']['input'];
+  url: Scalars['String']['input'];
 };
 
 export type Home = {
@@ -125,11 +204,20 @@ export type Moisture =
   | 'MOIST'
   | 'WET';
 
+/** Catalog moisture tolerance; VARIABLE means the species tolerates a range. */
+export type MoistureExt =
+  | 'AVERAGE'
+  | 'DRY'
+  | 'MOIST'
+  | 'VARIABLE'
+  | 'WET';
+
 /** Root mutation type */
 export type Mutation = {
   __typename?: 'Mutation';
   addBedComment: BedComment;
   createBed: Bed;
+  createCatalogSpecies: CatalogSpecies;
   createHome: Home;
   createYard: Yard;
   deleteBed: Scalars['Boolean']['output'];
@@ -140,6 +228,7 @@ export type Mutation = {
   login: AuthPayload;
   register: AuthPayload;
   updateBed: Bed;
+  updateCatalogSpecies: CatalogSpecies;
   updateHome: Home;
   updateYard: Yard;
 };
@@ -156,6 +245,12 @@ export type MutationAddBedCommentArgs = {
 export type MutationCreateBedArgs = {
   input: CreateBedInput;
   yardId: Scalars['ID']['input'];
+};
+
+
+/** Root mutation type */
+export type MutationCreateCatalogSpeciesArgs = {
+  input: CreateCatalogSpeciesInput;
 };
 
 
@@ -217,6 +312,13 @@ export type MutationUpdateBedArgs = {
 
 
 /** Root mutation type */
+export type MutationUpdateCatalogSpeciesArgs = {
+  id: Scalars['ID']['input'];
+  input: UpdateCatalogSpeciesInput;
+};
+
+
+/** Root mutation type */
 export type MutationUpdateHomeArgs = {
   id: Scalars['ID']['input'];
   input: UpdateHomeInput;
@@ -229,10 +331,23 @@ export type MutationUpdateYardArgs = {
   input: UpdateYardInput;
 };
 
+export type PageInfo = {
+  __typename?: 'PageInfo';
+  endCursor?: Maybe<Scalars['String']['output']>;
+  hasNextPage: Scalars['Boolean']['output'];
+  hasPreviousPage: Scalars['Boolean']['output'];
+  startCursor?: Maybe<Scalars['String']['output']>;
+};
+
 /** Root query type */
 export type Query = {
   __typename?: 'Query';
   bed?: Maybe<Bed>;
+  /** Browse and search the shared species catalog, sorted by common name. */
+  catalog: CatalogConnection;
+  catalogSpecies?: Maybe<CatalogSpecies>;
+  /** Every tag used in the catalog, alphabetically, for filter pickers. */
+  catalogTags: Array<Scalars['String']['output']>;
   home?: Maybe<Home>;
   /** Homes the current user is a member of. */
   homes: Array<Home>;
@@ -243,6 +358,20 @@ export type Query = {
 
 /** Root query type */
 export type QueryBedArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+/** Root query type */
+export type QueryCatalogArgs = {
+  after?: InputMaybe<Scalars['String']['input']>;
+  filter?: InputMaybe<CatalogFilter>;
+  first?: InputMaybe<Scalars['Int']['input']>;
+};
+
+
+/** Root query type */
+export type QueryCatalogSpeciesArgs = {
   id: Scalars['ID']['input'];
 };
 
@@ -263,6 +392,13 @@ export type Sunlight =
   | 'FULL_SUN'
   | 'PART_SHADE';
 
+/** Catalog sunlight tolerance; VARIABLE means the species tolerates a range. */
+export type SunlightExt =
+  | 'FULL_SHADE'
+  | 'FULL_SUN'
+  | 'PART_SHADE'
+  | 'VARIABLE';
+
 export type UpdateBedInput = {
   description?: InputMaybe<Scalars['String']['input']>;
   /** Replacement GeoJSON Polygon in WGS 84. */
@@ -273,6 +409,26 @@ export type UpdateBedInput = {
   sunlight?: InputMaybe<Sunlight>;
   /** Move the bed to another yard in the same home. */
   yardId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type UpdateCatalogSpeciesInput = {
+  /** 1–12; may be before bloomMonthStart for winter bloom. */
+  bloomMonthEnd?: InputMaybe<Scalars['Int']['input']>;
+  /** 1–12; set with bloomMonthEnd, or clear both. */
+  bloomMonthStart?: InputMaybe<Scalars['Int']['input']>;
+  commonName?: InputMaybe<Scalars['String']['input']>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  /** Replaces the full list. */
+  externalLinks?: InputMaybe<Array<ExternalLinkInput>>;
+  matureHeightCm?: InputMaybe<Scalars['Int']['input']>;
+  matureSpreadCm?: InputMaybe<Scalars['Int']['input']>;
+  moisture?: InputMaybe<MoistureExt>;
+  nativeRange?: InputMaybe<Scalars['String']['input']>;
+  /** Must be unique in the catalog. */
+  scientificName?: InputMaybe<Scalars['String']['input']>;
+  sunlight?: InputMaybe<SunlightExt>;
+  /** Normalized to lowercase-hyphenated and de-duplicated. */
+  tags?: InputMaybe<Array<Scalars['String']['input']>>;
 };
 
 export type UpdateHomeInput = {
@@ -394,6 +550,46 @@ export type LoginMutationVariables = Exact<{
 
 export type LoginMutation = { __typename?: 'Mutation', login: { __typename?: 'AuthPayload', token: string, user: { __typename?: 'User', id: string, email: string, displayName: string } } };
 
+export type CatalogSpeciesSummaryFragment = { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, sunlight: SunlightExt, moisture: MoistureExt, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, matureHeightCm?: number | null, matureSpreadCm?: number | null, tags: Array<string> };
+
+export type CatalogSpeciesFieldsFragment = { __typename?: 'CatalogSpecies', description?: string | null, nativeRange?: string | null, updatedAt: string, id: string, commonName: string, scientificName: string, sunlight: SunlightExt, moisture: MoistureExt, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, matureHeightCm?: number | null, matureSpreadCm?: number | null, tags: Array<string>, externalLinks: Array<{ __typename?: 'ExternalLink', label: string, url: string }> };
+
+export type CatalogQueryVariables = Exact<{
+  filter?: InputMaybe<CatalogFilter>;
+  first?: InputMaybe<Scalars['Int']['input']>;
+  after?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+export type CatalogQuery = { __typename?: 'Query', catalog: { __typename?: 'CatalogConnection', totalCount: number, pageInfo: { __typename?: 'PageInfo', hasNextPage: boolean, endCursor?: string | null }, edges: Array<{ __typename?: 'CatalogEdge', cursor: string, node: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, sunlight: SunlightExt, moisture: MoistureExt, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, matureHeightCm?: number | null, matureSpreadCm?: number | null, tags: Array<string> } }> } };
+
+export type CatalogTagsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type CatalogTagsQuery = { __typename?: 'Query', catalogTags: Array<string> };
+
+export type CatalogSpeciesQueryVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type CatalogSpeciesQuery = { __typename?: 'Query', catalogSpecies?: { __typename?: 'CatalogSpecies', description?: string | null, nativeRange?: string | null, updatedAt: string, id: string, commonName: string, scientificName: string, sunlight: SunlightExt, moisture: MoistureExt, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, matureHeightCm?: number | null, matureSpreadCm?: number | null, tags: Array<string>, externalLinks: Array<{ __typename?: 'ExternalLink', label: string, url: string }> } | null };
+
+export type CreateCatalogSpeciesMutationVariables = Exact<{
+  input: CreateCatalogSpeciesInput;
+}>;
+
+
+export type CreateCatalogSpeciesMutation = { __typename?: 'Mutation', createCatalogSpecies: { __typename?: 'CatalogSpecies', description?: string | null, nativeRange?: string | null, updatedAt: string, id: string, commonName: string, scientificName: string, sunlight: SunlightExt, moisture: MoistureExt, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, matureHeightCm?: number | null, matureSpreadCm?: number | null, tags: Array<string>, externalLinks: Array<{ __typename?: 'ExternalLink', label: string, url: string }> } };
+
+export type UpdateCatalogSpeciesMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  input: UpdateCatalogSpeciesInput;
+}>;
+
+
+export type UpdateCatalogSpeciesMutation = { __typename?: 'Mutation', updateCatalogSpecies: { __typename?: 'CatalogSpecies', description?: string | null, nativeRange?: string | null, updatedAt: string, id: string, commonName: string, scientificName: string, sunlight: SunlightExt, moisture: MoistureExt, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, matureHeightCm?: number | null, matureSpreadCm?: number | null, tags: Array<string>, externalLinks: Array<{ __typename?: 'ExternalLink', label: string, url: string }> } };
+
 export type HomeSummaryFragment = { __typename?: 'Home', id: string, name: string, address: string, notes?: string | null, myRole?: MemberRole | null };
 
 export type YardFieldsFragment = { __typename?: 'Yard', id: string, name: string, location: YardLocation, description?: string | null, sortOrder: number, beds: Array<{ __typename?: 'Bed', id: string, name: string, description?: string | null, sunlight: Sunlight, moisture: Moisture, sortOrder: number, geometry?: unknown | null, yard: { __typename?: 'Yard', id: string } }> };
@@ -440,6 +636,32 @@ export type ImportParcelMutationVariables = Exact<{
 
 export type ImportParcelMutation = { __typename?: 'Mutation', importParcel: { __typename?: 'Home', id: string, parcelGeoJson?: unknown | null, updatedAt: string } };
 
+export const CatalogSpeciesSummaryFragmentDoc = gql`
+    fragment CatalogSpeciesSummary on CatalogSpecies {
+  id
+  commonName
+  scientificName
+  sunlight
+  moisture
+  bloomMonthStart
+  bloomMonthEnd
+  matureHeightCm
+  matureSpreadCm
+  tags
+}
+    `;
+export const CatalogSpeciesFieldsFragmentDoc = gql`
+    fragment CatalogSpeciesFields on CatalogSpecies {
+  ...CatalogSpeciesSummary
+  description
+  nativeRange
+  externalLinks {
+    label
+    url
+  }
+  updatedAt
+}
+    ${CatalogSpeciesSummaryFragmentDoc}`;
 export const HomeSummaryFragmentDoc = gql`
     fragment HomeSummary on Home {
   id
@@ -801,6 +1023,211 @@ export function useLoginMutation(baseOptions?: Apollo.MutationHookOptions<LoginM
 export type LoginMutationHookResult = ReturnType<typeof useLoginMutation>;
 export type LoginMutationResult = Apollo.MutationResult<LoginMutation>;
 export type LoginMutationOptions = Apollo.BaseMutationOptions<LoginMutation, LoginMutationVariables>;
+export const CatalogDocument = gql`
+    query Catalog($filter: CatalogFilter, $first: Int, $after: String) {
+  catalog(filter: $filter, first: $first, after: $after) {
+    totalCount
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+    edges {
+      cursor
+      node {
+        ...CatalogSpeciesSummary
+      }
+    }
+  }
+}
+    ${CatalogSpeciesSummaryFragmentDoc}`;
+
+/**
+ * __useCatalogQuery__
+ *
+ * To run a query within a React component, call `useCatalogQuery` and pass it any options that fit your needs.
+ * When your component renders, `useCatalogQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useCatalogQuery({
+ *   variables: {
+ *      filter: // value for 'filter'
+ *      first: // value for 'first'
+ *      after: // value for 'after'
+ *   },
+ * });
+ */
+export function useCatalogQuery(baseOptions?: Apollo.QueryHookOptions<CatalogQuery, CatalogQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<CatalogQuery, CatalogQueryVariables>(CatalogDocument, options);
+      }
+export function useCatalogLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<CatalogQuery, CatalogQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<CatalogQuery, CatalogQueryVariables>(CatalogDocument, options);
+        }
+// @ts-ignore
+export function useCatalogSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<CatalogQuery, CatalogQueryVariables>): Apollo.UseSuspenseQueryResult<CatalogQuery, CatalogQueryVariables>;
+export function useCatalogSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<CatalogQuery, CatalogQueryVariables>): Apollo.UseSuspenseQueryResult<CatalogQuery | undefined, CatalogQueryVariables>;
+export function useCatalogSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<CatalogQuery, CatalogQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<CatalogQuery, CatalogQueryVariables>(CatalogDocument, options);
+        }
+export type CatalogQueryHookResult = ReturnType<typeof useCatalogQuery>;
+export type CatalogLazyQueryHookResult = ReturnType<typeof useCatalogLazyQuery>;
+export type CatalogSuspenseQueryHookResult = ReturnType<typeof useCatalogSuspenseQuery>;
+export type CatalogQueryResult = Apollo.QueryResult<CatalogQuery, CatalogQueryVariables>;
+export const CatalogTagsDocument = gql`
+    query CatalogTags {
+  catalogTags
+}
+    `;
+
+/**
+ * __useCatalogTagsQuery__
+ *
+ * To run a query within a React component, call `useCatalogTagsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useCatalogTagsQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useCatalogTagsQuery({
+ *   variables: {
+ *   },
+ * });
+ */
+export function useCatalogTagsQuery(baseOptions?: Apollo.QueryHookOptions<CatalogTagsQuery, CatalogTagsQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<CatalogTagsQuery, CatalogTagsQueryVariables>(CatalogTagsDocument, options);
+      }
+export function useCatalogTagsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<CatalogTagsQuery, CatalogTagsQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<CatalogTagsQuery, CatalogTagsQueryVariables>(CatalogTagsDocument, options);
+        }
+// @ts-ignore
+export function useCatalogTagsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<CatalogTagsQuery, CatalogTagsQueryVariables>): Apollo.UseSuspenseQueryResult<CatalogTagsQuery, CatalogTagsQueryVariables>;
+export function useCatalogTagsSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<CatalogTagsQuery, CatalogTagsQueryVariables>): Apollo.UseSuspenseQueryResult<CatalogTagsQuery | undefined, CatalogTagsQueryVariables>;
+export function useCatalogTagsSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<CatalogTagsQuery, CatalogTagsQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<CatalogTagsQuery, CatalogTagsQueryVariables>(CatalogTagsDocument, options);
+        }
+export type CatalogTagsQueryHookResult = ReturnType<typeof useCatalogTagsQuery>;
+export type CatalogTagsLazyQueryHookResult = ReturnType<typeof useCatalogTagsLazyQuery>;
+export type CatalogTagsSuspenseQueryHookResult = ReturnType<typeof useCatalogTagsSuspenseQuery>;
+export type CatalogTagsQueryResult = Apollo.QueryResult<CatalogTagsQuery, CatalogTagsQueryVariables>;
+export const CatalogSpeciesDocument = gql`
+    query CatalogSpecies($id: ID!) {
+  catalogSpecies(id: $id) {
+    ...CatalogSpeciesFields
+  }
+}
+    ${CatalogSpeciesFieldsFragmentDoc}`;
+
+/**
+ * __useCatalogSpeciesQuery__
+ *
+ * To run a query within a React component, call `useCatalogSpeciesQuery` and pass it any options that fit your needs.
+ * When your component renders, `useCatalogSpeciesQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useCatalogSpeciesQuery({
+ *   variables: {
+ *      id: // value for 'id'
+ *   },
+ * });
+ */
+export function useCatalogSpeciesQuery(baseOptions: Apollo.QueryHookOptions<CatalogSpeciesQuery, CatalogSpeciesQueryVariables> & ({ variables: CatalogSpeciesQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<CatalogSpeciesQuery, CatalogSpeciesQueryVariables>(CatalogSpeciesDocument, options);
+      }
+export function useCatalogSpeciesLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<CatalogSpeciesQuery, CatalogSpeciesQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<CatalogSpeciesQuery, CatalogSpeciesQueryVariables>(CatalogSpeciesDocument, options);
+        }
+// @ts-ignore
+export function useCatalogSpeciesSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<CatalogSpeciesQuery, CatalogSpeciesQueryVariables>): Apollo.UseSuspenseQueryResult<CatalogSpeciesQuery, CatalogSpeciesQueryVariables>;
+export function useCatalogSpeciesSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<CatalogSpeciesQuery, CatalogSpeciesQueryVariables>): Apollo.UseSuspenseQueryResult<CatalogSpeciesQuery | undefined, CatalogSpeciesQueryVariables>;
+export function useCatalogSpeciesSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<CatalogSpeciesQuery, CatalogSpeciesQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<CatalogSpeciesQuery, CatalogSpeciesQueryVariables>(CatalogSpeciesDocument, options);
+        }
+export type CatalogSpeciesQueryHookResult = ReturnType<typeof useCatalogSpeciesQuery>;
+export type CatalogSpeciesLazyQueryHookResult = ReturnType<typeof useCatalogSpeciesLazyQuery>;
+export type CatalogSpeciesSuspenseQueryHookResult = ReturnType<typeof useCatalogSpeciesSuspenseQuery>;
+export type CatalogSpeciesQueryResult = Apollo.QueryResult<CatalogSpeciesQuery, CatalogSpeciesQueryVariables>;
+export const CreateCatalogSpeciesDocument = gql`
+    mutation CreateCatalogSpecies($input: CreateCatalogSpeciesInput!) {
+  createCatalogSpecies(input: $input) {
+    ...CatalogSpeciesFields
+  }
+}
+    ${CatalogSpeciesFieldsFragmentDoc}`;
+export type CreateCatalogSpeciesMutationFn = Apollo.MutationFunction<CreateCatalogSpeciesMutation, CreateCatalogSpeciesMutationVariables>;
+
+/**
+ * __useCreateCatalogSpeciesMutation__
+ *
+ * To run a mutation, you first call `useCreateCatalogSpeciesMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCreateCatalogSpeciesMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [createCatalogSpeciesMutation, { data, loading, error }] = useCreateCatalogSpeciesMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useCreateCatalogSpeciesMutation(baseOptions?: Apollo.MutationHookOptions<CreateCatalogSpeciesMutation, CreateCatalogSpeciesMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<CreateCatalogSpeciesMutation, CreateCatalogSpeciesMutationVariables>(CreateCatalogSpeciesDocument, options);
+      }
+export type CreateCatalogSpeciesMutationHookResult = ReturnType<typeof useCreateCatalogSpeciesMutation>;
+export type CreateCatalogSpeciesMutationResult = Apollo.MutationResult<CreateCatalogSpeciesMutation>;
+export type CreateCatalogSpeciesMutationOptions = Apollo.BaseMutationOptions<CreateCatalogSpeciesMutation, CreateCatalogSpeciesMutationVariables>;
+export const UpdateCatalogSpeciesDocument = gql`
+    mutation UpdateCatalogSpecies($id: ID!, $input: UpdateCatalogSpeciesInput!) {
+  updateCatalogSpecies(id: $id, input: $input) {
+    ...CatalogSpeciesFields
+  }
+}
+    ${CatalogSpeciesFieldsFragmentDoc}`;
+export type UpdateCatalogSpeciesMutationFn = Apollo.MutationFunction<UpdateCatalogSpeciesMutation, UpdateCatalogSpeciesMutationVariables>;
+
+/**
+ * __useUpdateCatalogSpeciesMutation__
+ *
+ * To run a mutation, you first call `useUpdateCatalogSpeciesMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateCatalogSpeciesMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateCatalogSpeciesMutation, { data, loading, error }] = useUpdateCatalogSpeciesMutation({
+ *   variables: {
+ *      id: // value for 'id'
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useUpdateCatalogSpeciesMutation(baseOptions?: Apollo.MutationHookOptions<UpdateCatalogSpeciesMutation, UpdateCatalogSpeciesMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdateCatalogSpeciesMutation, UpdateCatalogSpeciesMutationVariables>(UpdateCatalogSpeciesDocument, options);
+      }
+export type UpdateCatalogSpeciesMutationHookResult = ReturnType<typeof useUpdateCatalogSpeciesMutation>;
+export type UpdateCatalogSpeciesMutationResult = Apollo.MutationResult<UpdateCatalogSpeciesMutation>;
+export type UpdateCatalogSpeciesMutationOptions = Apollo.BaseMutationOptions<UpdateCatalogSpeciesMutation, UpdateCatalogSpeciesMutationVariables>;
 export const HomesDocument = gql`
     query Homes {
   homes {

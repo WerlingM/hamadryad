@@ -1,6 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 import { hashPassword } from "../src/lib/auth";
 import { seedHomes } from "./seedHomes";
+import { seedCatalog } from "./seedCatalog";
 
 const prisma = new PrismaClient();
 
@@ -27,6 +28,7 @@ async function main() {
   }
 
   await seedHomes(prisma, user.id);
+  await seedCatalog(prisma);
 }
 
 main()

@@ -12,8 +12,9 @@ Hamadryad is a full-stack app for planning, visualizing, and tracking residentia
 
 - [Product concept](../concept.md) — the original vision document for the full application.
 - [Sprint roadmap](../plan.md) — sprint-by-sprint delivery plan for the whole project.
+- [Backlog](backlog.md) — future tasks not yet scheduled in the roadmap.
 - [Sprint 1 build notes](../sprint1.md) — implementation record and known gotchas for the foundation sprint.
 
 ## Current status
 
-Sprints 1–4 are built: authentication, the GraphQL API, home and yard management with membership-based access control, the home map (street or satellite base map with an imported lot boundary), and garden beds drawn on the map with a comment log. The plant catalog, plantings, irrigation, and reporting are planned but not yet built. See the [roadmap](../plan.md) for what's next.
+Sprints 1–5 are built: authentication, the GraphQL API, home and yard management with membership-based access control, the home map (street or satellite base map with an imported lot boundary), garden beds drawn on the map with a comment log, and a searchable shared plant catalog. Plantings, irrigation, and reporting are planned but not yet built. See the [roadmap](../plan.md) for what's next.

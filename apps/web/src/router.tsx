@@ -5,6 +5,9 @@ import { HomesList } from "./pages/homes/HomesList";
 import { HomeFormPage } from "./pages/homes/HomeFormPage";
 import { ProtectedRoute } from "./components/layout/ProtectedRoute";
 import { BedDetailPanel } from "./components/beds/BedDetailPanel";
+import { CatalogBrowse } from "./pages/catalog/CatalogBrowse";
+import { SpeciesDetail } from "./pages/catalog/SpeciesDetail";
+import { SpeciesFormPage } from "./pages/catalog/SpeciesFormPage";
 
 // The map page pulls in MapLibre (~1 MB), so load it only when needed.
 const HomeMap = lazy(() => import("./pages/homes/HomeMap"));
@@ -26,4 +29,8 @@ export const router = createBrowserRouter([
     children: [{ path: "beds/:bedId", element: <BedDetailPanel /> }],
   },
   { path: "/homes/:homeId/edit", element: protect(<HomeFormPage />) },
+  { path: "/catalog", element: protect(<CatalogBrowse />) },
+  { path: "/catalog/new", element: protect(<SpeciesFormPage />) },
+  { path: "/catalog/:speciesId", element: protect(<SpeciesDetail />) },
+  { path: "/catalog/:speciesId/edit", element: protect(<SpeciesFormPage />) },
 ]);

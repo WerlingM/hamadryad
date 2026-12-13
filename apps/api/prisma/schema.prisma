@@ -143,3 +143,48 @@ model BedComment {
   @@index([bedId, createdAt])
   @@map("bed_comments")
 }
+
+/// Catalog sunlight tolerance; VARIABLE covers species that tolerate a range.
+enum SunlightExt {
+  FULL_SUN
+  PART_SHADE
+  FULL_SHADE
+  VARIABLE
+}
+
+/// Catalog moisture tolerance; VARIABLE covers species that tolerate a range.
+enum MoistureExt {
+  DRY
+  AVERAGE
+  MOIST
+  WET
+  VARIABLE
+}
+
+/// Shared plant species catalog, independent of any home.
+/// Full-text search uses a GIN expression index created in the catalog_species migration.
+model CatalogSpecies {
+  id              String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  commonName      String
+  scientificName  String      @unique
+  description     String?
+  nativeRange     String?
+  sunlight        SunlightExt
+  moisture        MoistureExt
+  /// Bloom window as months 1–12; start may be after end for winter-spanning bloom.
+  bloomMonthStart Int?
+  bloomMonthEnd   Int?
+  matureHeightCm  Int?
+  /// Mature width (crown or clump diameter); sizes the plant's footprint on the map.
+  matureSpreadCm  Int?
+  /// Lowercase free-form tags, e.g. "pollinator", "deer-resistant".
+  tags            String[]
+  /// Array of { label, url } objects.
+  externalLinks   Json        @default("[]")
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  @@index([commonName, id])
+  @@index([tags], type: Gin)
+  @@map("catalog_species")
+}

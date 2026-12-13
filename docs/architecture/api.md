@@ -52,6 +52,19 @@ Error codes the client can rely on: `UNAUTHENTICATED` (missing/expired token —
 - **Sprint 3:** `Home.parcelGeoJson`, `importParcel(homeId, geoJson)` (owners and editors), and the read-only `Bed` type via `Yard.beds(filter: BedFilter)` (filter by `sunlight` / `moisture`). `Bed.geometry` is read with PostGIS through a per-request DataLoader (`apps/api/src/lib/loaders.ts`), so a page of beds costs one query.
 
 - **Sprint 4:** `bed(id)`, `Bed.comments` (newest first), `createBed(yardId, input)`, `updateBed(id, input)` (can move a bed to another yard in the same home and replace its outline), `deleteBed`, and `addBedComment(bedId, body)`.
+- **Sprint 5:** `catalog(filter, first, after)`, `catalogSpecies(id)`, `catalogTags`, `createCatalogSpecies(input)`, and `updateCatalogSpecies(id, input)`. Any signed-in user can read and edit the shared catalog.
+
+### Catalog search and pagination
+
+`catalog` returns a Relay-style `CatalogConnection` (`edges { cursor node }`, `pageInfo`, `totalCount`), sorted by common name. Page size defaults to 20, max 100. Cursors are opaque; pass `pageInfo.endCursor` as `after` for the next page. The web client merges pages with Apollo's `relayStylePagination`, keyed by filter.
+
+`CatalogFilter` fields combine with AND:
+
+- `search` — Postgres full-text search over common and scientific name, native range, and description, with every word prefix-matched, so "cone" finds coneflower and "asclep" finds *Asclepias*. Words are reduced to letters and digits before building the query, so user input can't inject tsquery syntax. Logic lives in `apps/api/src/lib/catalogSearch.ts`.
+- `sunlight` / `moisture` — a specific value also matches `VARIABLE` species, since those tolerate a range ("part shade" includes sun-to-shade plants). Filtering on `VARIABLE` itself matches only `VARIABLE`.
+- `tags` — species having every listed tag. Tags are normalized the same way as on save.
+
+A duplicate `scientificName` on create or update returns `BAD_USER_INPUT`.
 
 `importParcel` accepts a FeatureCollection, Feature, or bare Polygon/MultiPolygon in WGS 84 longitude/latitude. It rejects files in other coordinate systems (a common county GIS default) with a message asking for an EPSG:4326 export, drops elevation values, closes open rings, and caps files at 100,000 points (requests are capped at 5 MB).
 

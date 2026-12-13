@@ -279,6 +279,7 @@ Home → Yard → Bed → Planting → CatalogSpecies
 | bloomMonthStart | INT | nullable (1–12) |
 | bloomMonthEnd | INT | nullable (1–12) |
 | matureHeightCm | INT | nullable |
+| matureSpreadCm | INT | nullable; mature width |
 | tags | TEXT[] | |
 | externalLinks | JSONB | array of {label, url} |
 | createdAt | TIMESTAMPTZ | |
@@ -821,7 +822,7 @@ Each sprint delivers working, deployable software. Sized for roughly one focused
 
 ---
 
-### Sprint 4 — Garden Bed Drawing (built 2026-11-08, pending browser walkthrough)
+### Sprint 4 — Garden Bed Drawing ✅ COMPLETE (merged 2026-12-12)
 
 **Goal:** Draw, name, and manage beds on the map per yard.
 
@@ -840,7 +841,7 @@ Each sprint delivers working, deployable software. Sized for roughly one focused
 
 ---
 
-### Sprint 5 — Plant Catalog
+### Sprint 5 — Plant Catalog ✅ COMPLETE (merged 2026-12-13)
 
 **Goal:** Shared species catalog with search via `catalog` query entry point.
 
@@ -852,9 +853,11 @@ Each sprint delivers working, deployable software. Sized for roughly one focused
 - Catalog browse page: search box + sunlight/moisture/tag filters
 - Cursor-based pagination (`fetchMore` with Apollo)
 - Species detail page
-- Seed script: 20–30 native Virginia species
+- Seed script: native Virginia species (built with 45, including 18 trees)
 
 **Done when:** `catalog(filter: {search: "coneflower"})` returns Echinacea purpurea with bloom time and native range; new species can be added from the UI.
+
+**Build notes:** Also added a `catalogTags` query for the tag filter, and a `matureSpreadCm` field (mature width) alongside height for future bed layout diagrams; the form takes both in cm, m, in, or ft. Sunlight/moisture filters include `VARIABLE` species. `deleteCatalogSpecies` is deferred to Sprint 6, where deleting a species must account for plantings that reference it. Details in the [API docs](docs/architecture/api.md#catalog-search-and-pagination).
 
 ---
 

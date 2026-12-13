@@ -7,6 +7,7 @@ import {
   from,
 } from "@apollo/client";
 import { onError } from "@apollo/client/link/error";
+import { relayStylePagination } from "@apollo/client/utilities";
 import { useAuthStore } from "./stores/authStore";
 
 const authLink = new ApolloLink((operation, forward) => {
@@ -69,6 +70,15 @@ const httpLink = new HttpLink({
 
 export const apolloClient = new ApolloClient({
   link: from([authLink, errorLink, httpLink]),
-  cache: new InMemoryCache(),
+  cache: new InMemoryCache({
+    typePolicies: {
+      Query: {
+        fields: {
+          // One cached list per filter; fetchMore appends pages to it.
+          catalog: relayStylePagination(["filter"]),
+        },
+      },
+    },
+  }),
   connectToDevTools: true,
 });

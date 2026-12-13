@@ -1,0 +1,15 @@
+# Backlog
+
+[Docs home](index.md)
+
+Future tasks that aren't yet assigned to a sprint in the [roadmap](../plan.md). When a task is scheduled, move it into the sprint in `plan.md` and delete it here.
+
+| Added | Task | Notes |
+|---|---|---|
+| 2026-12-13 | **Preferred units in the user profile.** Let each user choose metric or imperial units. Heights and other measurements then display, and default in forms, in that system. | Today the species form has a per-entry unit picker (cm, m, in, ft) that defaults to cm or m by size, and displays show both systems. Heights are stored in centimeters regardless; this is a display preference only. Needs a `User` preference field and a profile/settings page, which doesn't exist yet. |
+| by 2026-12-12 | **Paved areas.** A new kind of "bed" for hardscape: patios, decks, driveways, sidewalks, paved paths. | Drawn on the map like beds, but sunlight and moisture don't apply and they hold no plantings. Could be a bed type field, or a separate map layer. |
+| by 2026-12-12 | **Maintenance calendar.** Show maintenance tasks through the year at the best time to do them: pruning, deadheading, dividing. | Builds on plantings (Sprint 6). Timing could come from per-species data added to the catalog. |
+| by 2026-12-12 | **AI assist: bed planning.** Suggest new or alternative plants for a specific bed. | Can draw on the bed's sunlight and moisture and the catalog. |
+| by 2026-12-12 | **AI assist: native impact score.** Rate how much a bed supports native ecology. | Needs a definition of the score, e.g. share of native species or host plants. |
+| by 2026-12-12 | **AI assist: whole-yard suggestions.** Suggest where to place beds and what to plant, after interviewing the user about the yard they want: lots of lawn, foundation plantings against the house, a shady back yard, a vegetable garden. | |
+| by 2026-12-12 | **Vegetable garden tracker.** A specialized bed type for vegetable gardens. | Vegetables are mostly annual, so this likely needs per-season plantings, crop rotation, and harvest records.  Support square-foot gardening for bed planning, layout |

@@ -1,0 +1,1056 @@
+[
+  {
+    "commonName": "Purple Coneflower",
+    "scientificName": "Echinacea purpurea",
+    "description": "Sturdy daisy-like perennial with drooping mauve petals around a spiny orange cone. Seed heads feed goldfinches into winter.",
+    "nativeRange": "Central and southeastern United States",
+    "sunlight": "FULL_SUN",
+    "moisture": "AVERAGE",
+    "bloomMonthStart": 6,
+    "bloomMonthEnd": 8,
+    "matureHeightCm": 90,
+    "matureSpreadCm": 60,
+    "tags": [
+      "perennial",
+      "pollinator",
+      "bird-food",
+      "drought-tolerant"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Echinacea_purpurea"
+      }
+    ]
+  },
+  {
+    "commonName": "Butterfly Weed",
+    "scientificName": "Asclepias tuberosa",
+    "description": "Clump-forming milkweed with flat clusters of bright orange flowers. Deep taproot makes it very drought tolerant but hard to move.",
+    "nativeRange": "Eastern and southwestern United States",
+    "sunlight": "FULL_SUN",
+    "moisture": "DRY",
+    "bloomMonthStart": 6,
+    "bloomMonthEnd": 8,
+    "matureHeightCm": 60,
+    "matureSpreadCm": 45,
+    "tags": [
+      "perennial",
+      "pollinator",
+      "host-plant",
+      "deer-resistant",
+      "drought-tolerant"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Asclepias_tuberosa"
+      }
+    ]
+  },
+  {
+    "commonName": "Swamp Milkweed",
+    "scientificName": "Asclepias incarnata",
+    "description": "Tall milkweed with vanilla-scented pink flowers. A monarch caterpillar host that thrives in wet soils and rain gardens.",
+    "nativeRange": "Eastern and central North America",
+    "sunlight": "FULL_SUN",
+    "moisture": "WET",
+    "bloomMonthStart": 7,
+    "bloomMonthEnd": 8,
+    "matureHeightCm": 120,
+    "matureSpreadCm": 75,
+    "tags": [
+      "perennial",
+      "pollinator",
+      "host-plant",
+      "rain-garden"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Asclepias_incarnata"
+      }
+    ]
+  },
+  {
+    "commonName": "Black-eyed Susan",
+    "scientificName": "Rudbeckia hirta",
+    "description": "Short-lived perennial or biennial with golden petals and dark centers. Reseeds freely and fills gaps quickly.",
+    "nativeRange": "Throughout most of North America",
+    "sunlight": "FULL_SUN",
+    "moisture": "AVERAGE",
+    "bloomMonthStart": 6,
+    "bloomMonthEnd": 9,
+    "matureHeightCm": 75,
+    "matureSpreadCm": 45,
+    "tags": [
+      "perennial",
+      "pollinator",
+      "bird-food",
+      "drought-tolerant"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Rudbeckia_hirta"
+      }
+    ]
+  },
+  {
+    "commonName": "Wild Bergamot",
+    "scientificName": "Monarda fistulosa",
+    "description": "Aromatic mint-family perennial with lavender pom-pom flowers that attract bees, butterflies, and hummingbirds.",
+    "nativeRange": "Most of North America",
+    "sunlight": "FULL_SUN",
+    "moisture": "AVERAGE",
+    "bloomMonthStart": 7,
+    "bloomMonthEnd": 9,
+    "matureHeightCm": 100,
+    "matureSpreadCm": 75,
+    "tags": [
+      "perennial",
+      "pollinator",
+      "deer-resistant",
+      "drought-tolerant"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Monarda_fistulosa"
+      }
+    ]
+  },
+  {
+    "commonName": "Cardinal Flower",
+    "scientificName": "Lobelia cardinalis",
+    "description": "Spikes of brilliant red tubular flowers, a hummingbird favorite. Needs consistently moist soil.",
+    "nativeRange": "Eastern North America, west to the Rockies",
+    "sunlight": "PART_SHADE",
+    "moisture": "WET",
+    "bloomMonthStart": 7,
+    "bloomMonthEnd": 9,
+    "matureHeightCm": 100,
+    "matureSpreadCm": 45,
+    "tags": [
+      "perennial",
+      "pollinator",
+      "hummingbird",
+      "rain-garden"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Lobelia_cardinalis"
+      }
+    ]
+  },
+  {
+    "commonName": "Great Blue Lobelia",
+    "scientificName": "Lobelia siphilitica",
+    "description": "Upright spikes of blue flowers in late summer, visited heavily by bumblebees. Good for shady rain gardens.",
+    "nativeRange": "Eastern and central North America",
+    "sunlight": "PART_SHADE",
+    "moisture": "MOIST",
+    "bloomMonthStart": 8,
+    "bloomMonthEnd": 10,
+    "matureHeightCm": 75,
+    "matureSpreadCm": 40,
+    "tags": [
+      "perennial",
+      "pollinator",
+      "rain-garden"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Lobelia_siphilitica"
+      }
+    ]
+  },
+  {
+    "commonName": "New England Aster",
+    "scientificName": "Symphyotrichum novae-angliae",
+    "description": "Tall fall-blooming aster with purple rays and yellow centers, a key late-season nectar source for migrating monarchs.",
+    "nativeRange": "Eastern and central North America",
+    "sunlight": "FULL_SUN",
+    "moisture": "MOIST",
+    "bloomMonthStart": 8,
+    "bloomMonthEnd": 10,
+    "matureHeightCm": 120,
+    "matureSpreadCm": 75,
+    "tags": [
+      "perennial",
+      "pollinator",
+      "host-plant"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Symphyotrichum_novae-angliae"
+      }
+    ]
+  },
+  {
+    "commonName": "Sweet Joe-Pye Weed",
+    "scientificName": "Eutrochium purpureum",
+    "description": "Statuesque perennial with domed clusters of vanilla-scented mauve flowers that draw swallowtails.",
+    "nativeRange": "Eastern North America",
+    "sunlight": "PART_SHADE",
+    "moisture": "MOIST",
+    "bloomMonthStart": 7,
+    "bloomMonthEnd": 9,
+    "matureHeightCm": 180,
+    "matureSpreadCm": 100,
+    "tags": [
+      "perennial",
+      "pollinator",
+      "rain-garden"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Eutrochium_purpureum"
+      }
+    ]
+  },
+  {
+    "commonName": "Golden Alexanders",
+    "scientificName": "Zizia aurea",
+    "description": "Early-blooming carrot-family perennial with flat yellow umbels. Host plant for black swallowtail caterpillars.",
+    "nativeRange": "Eastern and central North America",
+    "sunlight": "VARIABLE",
+    "moisture": "MOIST",
+    "bloomMonthStart": 4,
+    "bloomMonthEnd": 6,
+    "matureHeightCm": 60,
+    "matureSpreadCm": 45,
+    "tags": [
+      "perennial",
+      "pollinator",
+      "host-plant"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Zizia_aurea"
+      }
+    ]
+  },
+  {
+    "commonName": "Eastern Red Columbine",
+    "scientificName": "Aquilegia canadensis",
+    "description": "Nodding red and yellow spurred flowers in spring, an early hummingbird nectar source. Tolerates thin, rocky soil.",
+    "nativeRange": "Eastern North America",
+    "sunlight": "PART_SHADE",
+    "moisture": "AVERAGE",
+    "bloomMonthStart": 4,
+    "bloomMonthEnd": 5,
+    "matureHeightCm": 60,
+    "matureSpreadCm": 40,
+    "tags": [
+      "perennial",
+      "pollinator",
+      "hummingbird",
+      "deer-resistant"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Aquilegia_canadensis"
+      }
+    ]
+  },
+  {
+    "commonName": "Virginia Bluebells",
+    "scientificName": "Mertensia virginica",
+    "description": "Spring ephemeral with pink buds opening to sky-blue bells. Goes dormant by early summer, so pair with ferns or later perennials.",
+    "nativeRange": "Eastern North America",
+    "sunlight": "PART_SHADE",
+    "moisture": "MOIST",
+    "bloomMonthStart": 3,
+    "bloomMonthEnd": 5,
+    "matureHeightCm": 45,
+    "matureSpreadCm": 40,
+    "tags": [
+      "perennial",
+      "pollinator",
+      "spring-ephemeral"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Mertensia_virginica"
+      }
+    ]
+  },
+  {
+    "commonName": "Christmas Fern",
+    "scientificName": "Polystichum acrostichoides",
+    "description": "Evergreen fern with leathery fronds that stay green through winter. Tough, clump-forming, and good on slopes.",
+    "nativeRange": "Eastern North America",
+    "sunlight": "FULL_SHADE",
+    "moisture": "AVERAGE",
+    "bloomMonthStart": null,
+    "bloomMonthEnd": null,
+    "matureHeightCm": 60,
+    "matureSpreadCm": 75,
+    "tags": [
+      "fern",
+      "evergreen",
+      "deer-resistant",
+      "groundcover"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Polystichum_acrostichoides"
+      }
+    ]
+  },
+  {
+    "commonName": "Heartleaf Foamflower",
+    "scientificName": "Tiarella cordifolia",
+    "description": "Low woodland groundcover with fuzzy spikes of white flowers in spring and semi-evergreen foliage.",
+    "nativeRange": "Eastern North America",
+    "sunlight": "FULL_SHADE",
+    "moisture": "MOIST",
+    "bloomMonthStart": 4,
+    "bloomMonthEnd": 5,
+    "matureHeightCm": 30,
+    "matureSpreadCm": 45,
+    "tags": [
+      "perennial",
+      "groundcover",
+      "pollinator"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Tiarella_cordifolia"
+      }
+    ]
+  },
+  {
+    "commonName": "Wild Geranium",
+    "scientificName": "Geranium maculatum",
+    "description": "Woodland perennial with soft pink to lavender cup-shaped flowers in spring.",
+    "nativeRange": "Eastern North America",
+    "sunlight": "PART_SHADE",
+    "moisture": "AVERAGE",
+    "bloomMonthStart": 4,
+    "bloomMonthEnd": 6,
+    "matureHeightCm": 60,
+    "matureSpreadCm": 45,
+    "tags": [
+      "perennial",
+      "pollinator"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Geranium_maculatum"
+      }
+    ]
+  },
+  {
+    "commonName": "Little Bluestem",
+    "scientificName": "Schizachyrium scoparium",
+    "description": "Clump-forming bunchgrass with blue-green summer foliage that turns copper-orange in fall. Thrives in poor, dry soil.",
+    "nativeRange": "Most of North America",
+    "sunlight": "FULL_SUN",
+    "moisture": "DRY",
+    "bloomMonthStart": 8,
+    "bloomMonthEnd": 10,
+    "matureHeightCm": 90,
+    "matureSpreadCm": 45,
+    "tags": [
+      "grass",
+      "drought-tolerant",
+      "deer-resistant",
+      "host-plant"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Schizachyrium_scoparium"
+      }
+    ]
+  },
+  {
+    "commonName": "Switchgrass",
+    "scientificName": "Panicum virgatum",
+    "description": "Upright warm-season grass with airy seed heads; tolerant of both wet and dry sites. Provides winter cover for birds.",
+    "nativeRange": "Most of North America east of the Rockies",
+    "sunlight": "FULL_SUN",
+    "moisture": "VARIABLE",
+    "bloomMonthStart": 7,
+    "bloomMonthEnd": 9,
+    "matureHeightCm": 150,
+    "matureSpreadCm": 75,
+    "tags": [
+      "grass",
+      "bird-food",
+      "rain-garden"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Panicum_virgatum"
+      }
+    ]
+  },
+  {
+    "commonName": "Pennsylvania Sedge",
+    "scientificName": "Carex pensylvanica",
+    "description": "Fine-textured, slowly spreading sedge that makes a low-mow lawn alternative under trees.",
+    "nativeRange": "Eastern and central North America",
+    "sunlight": "PART_SHADE",
+    "moisture": "DRY",
+    "bloomMonthStart": 4,
+    "bloomMonthEnd": 5,
+    "matureHeightCm": 25,
+    "matureSpreadCm": 30,
+    "tags": [
+      "groundcover",
+      "grass",
+      "drought-tolerant"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Carex_pensylvanica"
+      }
+    ]
+  },
+  {
+    "commonName": "Eastern Redbud",
+    "scientificName": "Cercis canadensis",
+    "description": "Small understory tree with magenta-pink flowers along bare branches in early spring and heart-shaped leaves.",
+    "nativeRange": "Eastern and central United States",
+    "sunlight": "VARIABLE",
+    "moisture": "AVERAGE",
+    "bloomMonthStart": 3,
+    "bloomMonthEnd": 4,
+    "matureHeightCm": 900,
+    "matureSpreadCm": 900,
+    "tags": [
+      "tree",
+      "pollinator"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Cercis_canadensis"
+      }
+    ]
+  },
+  {
+    "commonName": "Flowering Dogwood",
+    "scientificName": "Cornus florida",
+    "description": "Virginia's state tree. Showy white bracts in spring, red fall color, and berries eaten by many birds.",
+    "nativeRange": "Eastern United States",
+    "sunlight": "PART_SHADE",
+    "moisture": "AVERAGE",
+    "bloomMonthStart": 4,
+    "bloomMonthEnd": 5,
+    "matureHeightCm": 900,
+    "matureSpreadCm": 900,
+    "tags": [
+      "tree",
+      "bird-food",
+      "pollinator"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Cornus_florida"
+      }
+    ]
+  },
+  {
+    "commonName": "Downy Serviceberry",
+    "scientificName": "Amelanchier arborea",
+    "description": "Small tree with clouds of white flowers in early spring and early-summer berries loved by birds.",
+    "nativeRange": "Eastern North America",
+    "sunlight": "VARIABLE",
+    "moisture": "AVERAGE",
+    "bloomMonthStart": 3,
+    "bloomMonthEnd": 4,
+    "matureHeightCm": 900,
+    "matureSpreadCm": 750,
+    "tags": [
+      "tree",
+      "bird-food",
+      "pollinator",
+      "host-plant"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Amelanchier_arborea"
+      }
+    ]
+  },
+  {
+    "commonName": "Northern Spicebush",
+    "scientificName": "Lindera benzoin",
+    "description": "Aromatic shrub with tiny yellow flowers in early spring, red berries on female plants, and yellow fall color. Host for the spicebush swallowtail.",
+    "nativeRange": "Eastern North America",
+    "sunlight": "PART_SHADE",
+    "moisture": "MOIST",
+    "bloomMonthStart": 3,
+    "bloomMonthEnd": 4,
+    "matureHeightCm": 300,
+    "matureSpreadCm": 300,
+    "tags": [
+      "shrub",
+      "host-plant",
+      "bird-food",
+      "deer-resistant"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Lindera_benzoin"
+      }
+    ]
+  },
+  {
+    "commonName": "Winterberry",
+    "scientificName": "Ilex verticillata",
+    "description": "Deciduous holly with brilliant red berries that persist into winter. Female plants need a male nearby to set fruit.",
+    "nativeRange": "Eastern North America",
+    "sunlight": "VARIABLE",
+    "moisture": "WET",
+    "bloomMonthStart": 6,
+    "bloomMonthEnd": 7,
+    "matureHeightCm": 250,
+    "matureSpreadCm": 250,
+    "tags": [
+      "shrub",
+      "bird-food",
+      "rain-garden"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Ilex_verticillata"
+      }
+    ]
+  },
+  {
+    "commonName": "Buttonbush",
+    "scientificName": "Cephalanthus occidentalis",
+    "description": "Wetland shrub with spherical white flower heads that look like pincushions; a magnet for pollinators.",
+    "nativeRange": "Eastern and southern North America",
+    "sunlight": "FULL_SUN",
+    "moisture": "WET",
+    "bloomMonthStart": 6,
+    "bloomMonthEnd": 8,
+    "matureHeightCm": 300,
+    "matureSpreadCm": 300,
+    "tags": [
+      "shrub",
+      "pollinator",
+      "rain-garden"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Cephalanthus_occidentalis"
+      }
+    ]
+  },
+  {
+    "commonName": "Smooth Hydrangea",
+    "scientificName": "Hydrangea arborescens",
+    "description": "Rounded shrub with flat to domed clusters of creamy white flowers in early summer. Can be cut back hard in late winter.",
+    "nativeRange": "Eastern United States",
+    "sunlight": "PART_SHADE",
+    "moisture": "MOIST",
+    "bloomMonthStart": 6,
+    "bloomMonthEnd": 7,
+    "matureHeightCm": 120,
+    "matureSpreadCm": 150,
+    "tags": [
+      "shrub",
+      "pollinator"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Hydrangea_arborescens"
+      }
+    ]
+  },
+  {
+    "commonName": "Virginia Sweetspire",
+    "scientificName": "Itea virginica",
+    "description": "Shrub with arching wands of fragrant white flowers in late spring and long-lasting red fall color.",
+    "nativeRange": "Southeastern United States",
+    "sunlight": "VARIABLE",
+    "moisture": "MOIST",
+    "bloomMonthStart": 5,
+    "bloomMonthEnd": 6,
+    "matureHeightCm": 150,
+    "matureSpreadCm": 200,
+    "tags": [
+      "shrub",
+      "pollinator",
+      "rain-garden"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Itea_virginica"
+      }
+    ]
+  },
+  {
+    "commonName": "Coral Honeysuckle",
+    "scientificName": "Lonicera sempervirens",
+    "description": "Well-behaved twining vine with clusters of red tubular flowers that hummingbirds love. Not invasive, unlike Japanese honeysuckle.",
+    "nativeRange": "Eastern United States",
+    "sunlight": "FULL_SUN",
+    "moisture": "AVERAGE",
+    "bloomMonthStart": 4,
+    "bloomMonthEnd": 6,
+    "matureHeightCm": 450,
+    "matureSpreadCm": null,
+    "tags": [
+      "vine",
+      "pollinator",
+      "hummingbird"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Lonicera_sempervirens"
+      }
+    ]
+  },
+  {
+    "commonName": "Short-toothed Mountain Mint",
+    "scientificName": "Pycnanthemum muticum",
+    "description": "Clumping mint with silvery bracts and small flowers that attract an exceptional variety of pollinators.",
+    "nativeRange": "Eastern United States",
+    "sunlight": "FULL_SUN",
+    "moisture": "MOIST",
+    "bloomMonthStart": 7,
+    "bloomMonthEnd": 9,
+    "matureHeightCm": 75,
+    "matureSpreadCm": 75,
+    "tags": [
+      "perennial",
+      "pollinator",
+      "deer-resistant"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Pycnanthemum_muticum"
+      }
+    ]
+  },
+  {
+    "commonName": "Blue Wild Indigo",
+    "scientificName": "Baptisia australis",
+    "description": "Long-lived, shrub-like perennial with indigo pea flowers in late spring and inflated seed pods.",
+    "nativeRange": "Eastern and central United States",
+    "sunlight": "FULL_SUN",
+    "moisture": "AVERAGE",
+    "bloomMonthStart": 5,
+    "bloomMonthEnd": 6,
+    "matureHeightCm": 120,
+    "matureSpreadCm": 100,
+    "tags": [
+      "perennial",
+      "pollinator",
+      "host-plant",
+      "deer-resistant",
+      "drought-tolerant"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Baptisia_australis"
+      }
+    ]
+  },
+  {
+    "commonName": "White Wood Aster",
+    "scientificName": "Eurybia divaricata",
+    "description": "Shade-tolerant aster with clouds of small white daisies on dark stems in late summer and fall.",
+    "nativeRange": "Eastern North America",
+    "sunlight": "PART_SHADE",
+    "moisture": "DRY",
+    "bloomMonthStart": 8,
+    "bloomMonthEnd": 10,
+    "matureHeightCm": 60,
+    "matureSpreadCm": 45,
+    "tags": [
+      "perennial",
+      "pollinator",
+      "groundcover"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Eurybia_divaricata"
+      }
+    ]
+  },
+  {
+    "commonName": "White Oak",
+    "scientificName": "Quercus alba",
+    "description": "Long-lived, broad-crowned shade tree and a keystone species: oaks host more caterpillar species than any other tree genus, feeding nesting birds. Acorns feed wildlife.",
+    "nativeRange": "Eastern North America",
+    "sunlight": "FULL_SUN",
+    "moisture": "AVERAGE",
+    "bloomMonthStart": 4,
+    "bloomMonthEnd": 5,
+    "matureHeightCm": 2400,
+    "matureSpreadCm": 2400,
+    "tags": [
+      "tree",
+      "shade-tree",
+      "host-plant",
+      "bird-food"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Quercus_alba"
+      }
+    ]
+  },
+  {
+    "commonName": "Northern Red Oak",
+    "scientificName": "Quercus rubra",
+    "description": "Fast-growing oak with a rounded crown and russet-red fall color. Like all oaks, a major caterpillar host.",
+    "nativeRange": "Eastern North America",
+    "sunlight": "FULL_SUN",
+    "moisture": "AVERAGE",
+    "bloomMonthStart": 4,
+    "bloomMonthEnd": 5,
+    "matureHeightCm": 2400,
+    "matureSpreadCm": 1500,
+    "tags": [
+      "tree",
+      "shade-tree",
+      "host-plant",
+      "bird-food"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Quercus_rubra"
+      }
+    ]
+  },
+  {
+    "commonName": "Willow Oak",
+    "scientificName": "Quercus phellos",
+    "description": "Oak with narrow, willow-like leaves and a fine-textured oval crown. Tolerates wet soil and urban conditions; a common street tree.",
+    "nativeRange": "Eastern and southern United States",
+    "sunlight": "FULL_SUN",
+    "moisture": "MOIST",
+    "bloomMonthStart": 4,
+    "bloomMonthEnd": 4,
+    "matureHeightCm": 2100,
+    "matureSpreadCm": 1500,
+    "tags": [
+      "tree",
+      "shade-tree",
+      "host-plant",
+      "bird-food"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Quercus_phellos"
+      }
+    ]
+  },
+  {
+    "commonName": "Red Maple",
+    "scientificName": "Acer rubrum",
+    "description": "Adaptable shade tree with red flowers in late winter, an early pollen source, and scarlet to yellow fall color. Grows in wet or dry sites.",
+    "nativeRange": "Eastern North America",
+    "sunlight": "VARIABLE",
+    "moisture": "VARIABLE",
+    "bloomMonthStart": 2,
+    "bloomMonthEnd": 3,
+    "matureHeightCm": 1800,
+    "matureSpreadCm": 1200,
+    "tags": [
+      "tree",
+      "shade-tree",
+      "host-plant",
+      "pollinator"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Acer_rubrum"
+      }
+    ]
+  },
+  {
+    "commonName": "Tulip Tree",
+    "scientificName": "Liriodendron tulipifera",
+    "description": "Tall, straight-trunked tree with tulip-shaped green and orange flowers high in the canopy. Host for the eastern tiger swallowtail.",
+    "nativeRange": "Eastern North America",
+    "sunlight": "FULL_SUN",
+    "moisture": "MOIST",
+    "bloomMonthStart": 5,
+    "bloomMonthEnd": 6,
+    "matureHeightCm": 3000,
+    "matureSpreadCm": 1200,
+    "tags": [
+      "tree",
+      "shade-tree",
+      "host-plant",
+      "pollinator"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Liriodendron_tulipifera"
+      }
+    ]
+  },
+  {
+    "commonName": "Black Gum",
+    "scientificName": "Nyssa sylvatica",
+    "description": "Slow-growing tree with glossy leaves that turn brilliant scarlet in fall. Small flowers support bees; dark fruit feeds migrating birds.",
+    "nativeRange": "Eastern North America",
+    "sunlight": "VARIABLE",
+    "moisture": "VARIABLE",
+    "bloomMonthStart": 4,
+    "bloomMonthEnd": 5,
+    "matureHeightCm": 1500,
+    "matureSpreadCm": 900,
+    "tags": [
+      "tree",
+      "shade-tree",
+      "pollinator",
+      "bird-food"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Nyssa_sylvatica"
+      }
+    ]
+  },
+  {
+    "commonName": "River Birch",
+    "scientificName": "Betula nigra",
+    "description": "Fast-growing, often multi-trunked tree with peeling cinnamon-colored bark. Thrives in wet soil but adapts to average sites.",
+    "nativeRange": "Eastern United States",
+    "sunlight": "FULL_SUN",
+    "moisture": "WET",
+    "bloomMonthStart": 4,
+    "bloomMonthEnd": 4,
+    "matureHeightCm": 1500,
+    "matureSpreadCm": 1200,
+    "tags": [
+      "tree",
+      "shade-tree",
+      "host-plant",
+      "rain-garden"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Betula_nigra"
+      }
+    ]
+  },
+  {
+    "commonName": "Sweetbay Magnolia",
+    "scientificName": "Magnolia virginiana",
+    "description": "Small, semi-evergreen tree with lemon-scented creamy flowers and leaves silvery beneath. Good for wet spots.",
+    "nativeRange": "Eastern and southern United States, mostly coastal",
+    "sunlight": "VARIABLE",
+    "moisture": "WET",
+    "bloomMonthStart": 5,
+    "bloomMonthEnd": 6,
+    "matureHeightCm": 600,
+    "matureSpreadCm": 600,
+    "tags": [
+      "tree",
+      "pollinator",
+      "host-plant",
+      "rain-garden"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Magnolia_virginiana"
+      }
+    ]
+  },
+  {
+    "commonName": "American Holly",
+    "scientificName": "Ilex opaca",
+    "description": "Evergreen tree with spiny leaves and red berries on female plants, which need a male nearby to fruit. Dense cover for birds.",
+    "nativeRange": "Eastern and southern United States",
+    "sunlight": "PART_SHADE",
+    "moisture": "AVERAGE",
+    "bloomMonthStart": 5,
+    "bloomMonthEnd": 6,
+    "matureHeightCm": 1200,
+    "matureSpreadCm": 600,
+    "tags": [
+      "tree",
+      "evergreen",
+      "bird-food",
+      "pollinator"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Ilex_opaca"
+      }
+    ]
+  },
+  {
+    "commonName": "Eastern Red Cedar",
+    "scientificName": "Juniperus virginiana",
+    "description": "Tough evergreen conifer for dry, poor soil. Berry-like cones feed cedar waxwings and other birds; dense foliage gives winter shelter.",
+    "nativeRange": "Eastern and central North America",
+    "sunlight": "FULL_SUN",
+    "moisture": "DRY",
+    "bloomMonthStart": 3,
+    "bloomMonthEnd": 4,
+    "matureHeightCm": 1200,
+    "matureSpreadCm": 450,
+    "tags": [
+      "tree",
+      "evergreen",
+      "bird-food",
+      "host-plant",
+      "drought-tolerant"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Juniperus_virginiana"
+      }
+    ]
+  },
+  {
+    "commonName": "American Persimmon",
+    "scientificName": "Diospyros virginiana",
+    "description": "Medium tree with blocky bark and orange fruit that sweetens after frost. Fruit feeds wildlife; female trees bear fruit.",
+    "nativeRange": "Eastern and southern United States",
+    "sunlight": "FULL_SUN",
+    "moisture": "AVERAGE",
+    "bloomMonthStart": 5,
+    "bloomMonthEnd": 6,
+    "matureHeightCm": 1200,
+    "matureSpreadCm": 600,
+    "tags": [
+      "tree",
+      "bird-food",
+      "pollinator"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Diospyros_virginiana"
+      }
+    ]
+  },
+  {
+    "commonName": "Pawpaw",
+    "scientificName": "Asimina triloba",
+    "description": "Small understory tree with maroon spring flowers and large edible fruit. The only host for the zebra swallowtail. Plant two or more for fruit.",
+    "nativeRange": "Eastern United States",
+    "sunlight": "PART_SHADE",
+    "moisture": "MOIST",
+    "bloomMonthStart": 4,
+    "bloomMonthEnd": 5,
+    "matureHeightCm": 600,
+    "matureSpreadCm": 450,
+    "tags": [
+      "tree",
+      "host-plant"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Asimina_triloba"
+      }
+    ]
+  },
+  {
+    "commonName": "Sourwood",
+    "scientificName": "Oxydendrum arboreum",
+    "description": "Small tree with drooping sprays of white bell flowers in summer, prized by honey bees, and early scarlet fall color.",
+    "nativeRange": "Southeastern United States",
+    "sunlight": "FULL_SUN",
+    "moisture": "AVERAGE",
+    "bloomMonthStart": 6,
+    "bloomMonthEnd": 7,
+    "matureHeightCm": 900,
+    "matureSpreadCm": 600,
+    "tags": [
+      "tree",
+      "pollinator"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Oxydendrum_arboreum"
+      }
+    ]
+  },
+  {
+    "commonName": "American Hornbeam",
+    "scientificName": "Carpinus caroliniana",
+    "description": "Shade-tolerant small tree with smooth, muscular-looking gray bark and orange-red fall color. Also called musclewood or ironwood.",
+    "nativeRange": "Eastern North America",
+    "sunlight": "PART_SHADE",
+    "moisture": "MOIST",
+    "bloomMonthStart": 4,
+    "bloomMonthEnd": 4,
+    "matureHeightCm": 900,
+    "matureSpreadCm": 900,
+    "tags": [
+      "tree",
+      "host-plant"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Carpinus_caroliniana"
+      }
+    ]
+  },
+  {
+    "commonName": "White Fringetree",
+    "scientificName": "Chionanthus virginicus",
+    "description": "Small tree or large shrub covered in fragrant, fleecy white flowers in late spring. Female plants bear dark blue fruit for birds.",
+    "nativeRange": "Eastern and southern United States",
+    "sunlight": "VARIABLE",
+    "moisture": "AVERAGE",
+    "bloomMonthStart": 5,
+    "bloomMonthEnd": 5,
+    "matureHeightCm": 600,
+    "matureSpreadCm": 600,
+    "tags": [
+      "tree",
+      "pollinator",
+      "bird-food"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Chionanthus_virginicus"
+      }
+    ]
+  }
+]

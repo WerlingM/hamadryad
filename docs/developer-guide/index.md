@@ -26,15 +26,15 @@ apps/
     prisma/
       schema.prisma      database schema (source of truth)
       migrations/
-      seed.ts            admin user + sample homes (seedHomes.ts)
-      fixtures/          sample-parcel.geojson for testing parcel import
+      seed.ts            admin user, sample homes (seedHomes.ts), native species catalog (seedCatalog.ts)
+      fixtures/          sample-parcel.geojson for testing parcel import; virginia-natives.json catalog seed
   web/                  React (Vite) frontend
     src/
       apollo.ts          Apollo Client instance (auth header, token refresh + retry)
       router.tsx         React Router route table
       stores/            Zustand stores (auth token, map UI state)
       pages/             route-level components, with co-located .graphql operations
-      components/        reusable pieces (layout, ui styles, homes, yards, beds, map)
+      components/        reusable pieces (layout, ui styles, homes, yards, beds, map, catalog)
       lib/               small shared helpers (labels, roles, error messages)
       gql/graphql.ts      generated types + Apollo hooks — do not hand-edit
 docs/                   this documentation
@@ -49,7 +49,7 @@ docker-compose.dev.yml   dev override (db only; api/web run locally with hot rel
 2. `pnpm install` at the repo root (installs for both workspace packages).
 3. Start Postgres only: `podman compose -f docker-compose.yml -f docker-compose.dev.yml up db`. `docker-compose.dev.yml` disables the `api`/`web` services and publishes Postgres on `localhost:5432` for local tools to reach.
 4. Apply migrations: `pnpm db:migrate` (interactive, dev-friendly) or `pnpm db:migrate:deploy` (non-interactive, matches production).
-5. Seed data: `pnpm seed` — creates the admin user from `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` / `SEED_ADMIN_DISPLAY_NAME` in `.env`, plus sample homes ("Suburban Home", "Richmond Rental") each with front and back yards. Safe to re-run; skips anything that already exists.
+5. Seed data: `pnpm seed` — creates the admin user from `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` / `SEED_ADMIN_DISPLAY_NAME` in `.env`, plus sample homes ("Suburban Home", "Richmond Rental") each with front and back yards, and 45 native Virginia species (perennials, grasses, ferns, shrubs, vines, and trees) in the plant catalog. Safe to re-run; skips anything that already exists.
 
 ## Day-to-day dev loop
 

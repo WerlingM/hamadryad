@@ -1,0 +1,61 @@
+fragment CatalogSpeciesSummary on CatalogSpecies {
+  id
+  commonName
+  scientificName
+  sunlight
+  moisture
+  bloomMonthStart
+  bloomMonthEnd
+  matureHeightCm
+  matureSpreadCm
+  tags
+}
+
+fragment CatalogSpeciesFields on CatalogSpecies {
+  ...CatalogSpeciesSummary
+  description
+  nativeRange
+  externalLinks {
+    label
+    url
+  }
+  updatedAt
+}
+
+query Catalog($filter: CatalogFilter, $first: Int, $after: String) {
+  catalog(filter: $filter, first: $first, after: $after) {
+    totalCount
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+    edges {
+      cursor
+      node {
+        ...CatalogSpeciesSummary
+      }
+    }
+  }
+}
+
+query CatalogTags {
+  catalogTags
+}
+
+query CatalogSpecies($id: ID!) {
+  catalogSpecies(id: $id) {
+    ...CatalogSpeciesFields
+  }
+}
+
+mutation CreateCatalogSpecies($input: CreateCatalogSpeciesInput!) {
+  createCatalogSpecies(input: $input) {
+    ...CatalogSpeciesFields
+  }
+}
+
+mutation UpdateCatalogSpecies($id: ID!, $input: UpdateCatalogSpeciesInput!) {
+  updateCatalogSpecies(id: $id, input: $input) {
+    ...CatalogSpeciesFields
+  }
+}

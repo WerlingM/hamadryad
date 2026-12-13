@@ -49,6 +49,19 @@ Beds are the planted areas within a yard, drawn as shapes on the map. Each bed i
 - **Comments:** use the bed panel to keep a dated log of notes, such as what you planted or how it's doing. Newest notes appear first.
 - **Delete a bed:** in the bed panel, click **Delete**. This also deletes its comments.
 
+### Plant catalog
+
+The plant catalog is a shared list of plant species, open from **Plant catalog** in the top bar. It starts with 45 plants native to Virginia, from wildflowers to shade trees, and everyone who uses the app shares the same catalog.
+
+- **Search:** type in the search box to match common or scientific names, native range, or description. Partial words work, so "cone" finds Purple Coneflower.
+- **Filter:** pick a **Sunlight** or **Moisture** value to narrow the list. Plants marked "Sun to shade" or "Dry to wet" tolerate a range, so they show up under any specific choice. Click tags such as *pollinator* or *rain-garden* to show only plants with all of the selected tags; click a tag again to remove it.
+- **More results:** the list shows 20 plants at a time; click **Load more** at the bottom for the next 20.
+- **See a plant:** click it for its full details: bloom time, mature height and spread, native range, description, tags, and reference links. Going back with **← Plant catalog** or the browser's back button returns you to the list with your search and filters still applied.
+- **Add a plant:** click **Add species**. Common name, scientific name, sunlight, and moisture are required. Set both bloom months or neither; a start month later than the end month (Nov to Feb) means it blooms over the winter. Enter the mature height and mature spread (how wide the plant gets) in cm, m, in, or ft using the unit picker next to each; changing the unit converts the number you typed. Spread is what sets how much room a plant needs in a bed, or how far a shade tree reaches beyond it. Enter tags separated by commas.
+- **Edit a plant:** on the plant's page, click **Edit**.
+
+Each scientific name can only be in the catalog once.
+
 People with view-only access to a home can see it, its yards, its beds, and bed comments but won't see the edit, delete, drawing, or comment controls.
 
 ## What's coming
@@ -56,7 +69,7 @@ People with view-only access to a home can see it, its yards, its beds, and bed 
 The planned application lets you:
 
 - Manage multiple properties ("homes"), each broken into yards (front/back/side).
-- Track individual plantings within each bed — purchase info, photos, and a comment log — against a shared plant species catalog.
+- Track individual plantings within each bed — purchase info, photos, and a comment log — against the plant catalog.
 - Sketch an irrigation annotation layer over the map.
 - Run cross-property reports (e.g., "what did well at home A that might work at home B?").
 

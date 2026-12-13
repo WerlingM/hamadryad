@@ -10,7 +10,7 @@ Home → Yard → Bed → Planting → CatalogSpecies
 
 A `Home` is a property (e.g., "Suburban Home", "Richmond Rental"). Each home has one or more `Yard`s (front, back, side). Each yard has `Bed`s, the primary organizational unit — a bed is a drawn polygon with sunlight/moisture attributes. Each bed holds `Planting`s, which are instances of a shared `CatalogSpecies` (e.g., "Purple Coneflower / *Echinacea purpurea*"). The catalog is shared across all homes and users, so a planting that thrived at one property is an easy candidate to suggest at another.
 
-**Built today:** `User`, `Home`, `HomeMember`, `Yard`, and `Bed`. Everything below them is planned schema for future sprints — see the [roadmap](../../plan.md#3-database-schema) for the section this is drawn from and when each entity lands.
+**Built today:** `User`, `Home`, `HomeMember`, `Yard`, `Bed`, `BedComment`, and `CatalogSpecies`. Everything below them is planned schema for future sprints — see the [roadmap](../../plan.md#3-database-schema) for the section this is drawn from and when each entity lands.
 
 ## Entities
 
@@ -74,16 +74,20 @@ On import, the uploaded file is reduced to one 2D MultiPolygon (all polygons in 
 
 A timestamped, user-attributed comment log on a bed. Deleting a bed (or its yard or home) deletes its comments.
 
-### CatalogSpecies *(planned)*
+### CatalogSpecies *(implemented)*
 | Column | Type | Notes |
 |---|---|---|
 | id | UUID PK | |
 | commonName / scientificName | TEXT | scientificName unique |
-| nativeRange | TEXT | nullable |
-| sunlight / moisture | ENUM (extended with `VARIABLE`) | |
-| bloomMonthStart / bloomMonthEnd | INT | 1–12, nullable |
-| tags | TEXT[] | |
-| externalLinks | JSONB | `{label, url}[]` |
+| description / nativeRange | TEXT | nullable |
+| sunlight | ENUM `SunlightExt` | bed values plus `VARIABLE` (tolerates a range) |
+| moisture | ENUM `MoistureExt` | bed values plus `VARIABLE` |
+| bloomMonthStart / bloomMonthEnd | INT | 1–12, nullable, always set or cleared together; start after end means bloom spans the new year (Nov–Feb) |
+| matureHeightCm / matureSpreadCm | INT | nullable; whole centimeters, up to 100 m. Spread is the mature width (crown or clump diameter), used to size a plant's footprint in bed layouts. The web form accepts cm, m, in, or ft and converts before saving |
+| tags | TEXT[] | stored lowercase-hyphenated (`deer-resistant`), de-duplicated |
+| externalLinks | JSONB | `{label, url}[]`, http(s) URLs only |
+
+The catalog is shared: any signed-in user can add or edit species. `pnpm seed` loads 45 native Virginia species from `apps/api/prisma/fixtures/virginia-natives.json`, skipping any scientific name already present so edits made in the app survive a re-seed. The one exception is fields added to the fixture later (currently `matureSpreadCm`): a re-seed fills these in on existing species where they are still empty.
 
 ### Planting *(planned)*
 | Column | Type | Notes |
@@ -103,7 +107,7 @@ One row per home: a single JSONB `featureCollection` (full GeoJSON) that's repla
 
 ## Indexing notes
 
-Foreign keys (`Yard.homeId`, `Bed.yardId`, `Planting.bedId`, `Planting.speciesId`) are indexed for traversal. `CatalogSpecies` gets a `gin` full-text index over `scientificName`/`commonName` for search. `Bed.geometry` and `Home.parcelGeometry` get `gist` spatial indexes.
+Foreign keys (`Yard.homeId`, `Bed.yardId`, `Planting.bedId`, `Planting.speciesId`) are indexed for traversal. `CatalogSpecies` gets a `gin` full-text expression index over the immutable SQL function `catalog_species_search_vector(...)` (names weighted above native range, above description), plus a `gin` index on `tags`. The search index is an expression index rather than a generated column because Prisma can't represent generated columns and would try to drop one in the next migration. `Bed.geometry` and `Home.parcelGeometry` get `gist` spatial indexes.
 
 ## Conventions
 
