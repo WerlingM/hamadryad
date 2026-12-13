@@ -68,6 +68,54 @@
   opacity: 1;
 }
 
+.map-toolbar {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 56px; /* clear of the zoom buttons */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.map-toolbar > * {
+  pointer-events: auto;
+}
+
+.map-legend__swatch--dashed {
+  border-top-style: dashed;
+}
+
+.map-legend__swatch--zone {
+  border: 2px dashed;
+  background: rgb(43 116 199 / 0.14);
+  opacity: 1;
+}
+
+/* Map hover tooltips (MapLibre popups), styled like the app's Tooltip. */
+.map-tooltip .maplibregl-popup-content {
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--color-text);
+  color: var(--color-surface);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  box-shadow: none;
+}
+.map-tooltip.maplibregl-popup-anchor-bottom .maplibregl-popup-tip {
+  border-top-color: var(--color-text);
+}
+.map-tooltip.maplibregl-popup-anchor-top .maplibregl-popup-tip {
+  border-bottom-color: var(--color-text);
+}
+.map-tooltip.maplibregl-popup-anchor-left .maplibregl-popup-tip {
+  border-right-color: var(--color-text);
+}
+.map-tooltip.maplibregl-popup-anchor-right .maplibregl-popup-tip {
+  border-left-color: var(--color-text);
+}
+
 @media (max-width: 768px) {
   .home-map {
     height: auto;
@@ -80,6 +128,10 @@
     order: -2;
     flex: none;
     height: 55vh;
+  }
+  /* Icon-only toolbar buttons so the toolbar stays on one row above the legend. */
+  .map-toolbar__text {
+    display: none;
   }
   /* Clear of the attribution, under the base map toggle. */
   .map-legend {

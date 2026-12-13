@@ -27,6 +27,7 @@ model User {
   bedComments      BedComment[]
   plantingComments PlantingComment[]
   plantingPhotos   PlantingPhoto[]
+  irrigationSaves  IrrigationLayer[]
 
   @@map("users")
 }
@@ -58,9 +59,10 @@ model Home {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
-  owner   User         @relation(fields: [ownerId], references: [id])
-  members HomeMember[]
-  yards   Yard[]
+  owner           User             @relation(fields: [ownerId], references: [id])
+  members         HomeMember[]
+  yards           Yard[]
+  irrigationLayer IrrigationLayer?
 
   @@index([ownerId])
   @@index([parcelGeometry], type: Gist)
@@ -260,4 +262,21 @@ model PlantingPhoto {
 
   @@index([plantingId, createdAt])
   @@map("planting_photos")
+}
+
+/// A home's irrigation sketch: one GeoJSON FeatureCollection, replaced wholesale on each save.
+/// Annotation only (labels, colors, marker types); no flow or coverage data.
+model IrrigationLayer {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  homeId            String   @unique @db.Uuid
+  /// Validated and normalized by lib/irrigationLayer.ts before saving.
+  featureCollection Json
+  /// Doubles as the version for conflict checks: a save must name the updatedAt it started from.
+  updatedAt         DateTime @updatedAt
+  updatedById       String?  @db.Uuid
+
+  home      Home  @relation(fields: [homeId], references: [id], onDelete: Cascade)
+  updatedBy User? @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@map("irrigation_layers")
 }

@@ -76,13 +76,16 @@ Conventions:
 
 - **Bloom calendar** (`components/catalog/BloomCalendar.tsx`): a twelve-month strip with the bloom months filled in aster violet, on catalog cards and, larger, on the plant page. The current month's initial is bold so "what's flowering now" reads at a glance. Windows that wrap the year (Nov–Feb) are handled.
 - **Lot thumbnails** (`components/homes/LotThumbnail.tsx`): each home in the list shows its lot outline, drawn from the imported parcel geometry.
-- **Map legend**: explains bed colors and the lot line; it sits bottom-left on wide screens and under the base map toggle on phones.
+- **Map legend**: explains bed colors, the lot line, and irrigation pipes and zones, showing only what the map has; it sits bottom-left on wide screens and under the map toolbar on phones.
+- **Irrigation sketch**: water reads in blues and slate (`lib/irrigation.ts`), kept apart from the bed sunlight colors. Pipes are dashed lines and zones are tinted areas with dashed edges. Markers are white Lucide icons on a colored disc with a white rim, so they hold up on street and satellite maps; the discs are drawn to canvas at runtime (`components/irrigation/markerImages.ts`). The selected item is outlined in goldenrod, the focus color.
 
 ## Interaction patterns
 
 - **Actions menu.** Edit, delete, and rarely used actions for a home, yard, or bed live behind a "⋯" button (`components/ui/ActionMenu.tsx`), with destructive items in rust at the bottom. This keeps one primary action visible (for example **Draw a bed**). The menu supports Escape and the arrow keys.
 - **Account menu.** The header's user menu holds **Sign out**, which calls `POST /auth/logout` to clear the httpOnly refresh cookie.
 - **Responsive layout.** Below 768px the home map page stacks the map (55% of the screen), then the selected bed, then the home's details. Below 640px the header drops the wordmark and user name.
+- **Map hover tooltips.** Map features that carry meaning (irrigation pipes, zones, and markers) name themselves on hover in a dark bubble styled like `Tooltip`, using MapLibre popups with the `map-tooltip` class.
+- **Floating editors.** Map editing tools (irrigation) float over the map in a white panel: bottom-center on wide screens, under the toolbar on phones so the attribution stays visible. Map toolbar buttons drop their text below 768px.
 - **Hover and disabled states.** Shared button styles are inline, so `theme.css` darkens hovered buttons with a filter. Links styled as buttons carry a `data-button` attribute to get the same hover.
 
 ## Other graphics

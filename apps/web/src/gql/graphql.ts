@@ -193,6 +193,8 @@ export type Home = {
   address: Scalars['String']['output'];
   createdAt: Scalars['DateTime']['output'];
   id: Scalars['ID']['output'];
+  /** Null until someone first saves an irrigation sketch for the home. */
+  irrigationLayer?: Maybe<IrrigationLayer>;
   members: Array<HomeMember>;
   /** The current user's role on this home. */
   myRole?: Maybe<MemberRole>;
@@ -213,6 +215,17 @@ export type HomeMember = {
   id: Scalars['ID']['output'];
   role: MemberRole;
   user: User;
+};
+
+/** A home's irrigation sketch: lines (pipes), areas (zones), and points (markers). */
+export type IrrigationLayer = {
+  __typename?: 'IrrigationLayer';
+  /** GeoJSON FeatureCollection. Properties: label (string or null), color (blue, cyan, navy, slate), and for points, marker (SPRINKLER, VALVE, SPIGOT, RAIN_BARREL, OTHER). */
+  featureCollection: Scalars['JSON']['output'];
+  id: Scalars['ID']['output'];
+  /** Pass back as saveIrrigationLayer's baseUpdatedAt to detect conflicting saves. */
+  updatedAt: Scalars['DateTime']['output'];
+  updatedBy?: Maybe<User>;
 };
 
 export type LoginInput = {
@@ -261,6 +274,8 @@ export type Mutation = {
   importParcel: Home;
   login: AuthPayload;
   register: AuthPayload;
+  /** Replace the home's whole irrigation sketch. Fails with CONFLICT if it changed since baseUpdatedAt (the updatedAt you loaded, or null if there was no sketch yet), so one person's save never silently overwrites another's. */
+  saveIrrigationLayer: IrrigationLayer;
   updateBed: Bed;
   updateCatalogSpecies: CatalogSpecies;
   updateHome: Home;
@@ -375,6 +390,14 @@ export type MutationLoginArgs = {
 /** Root mutation type */
 export type MutationRegisterArgs = {
   input: RegisterInput;
+};
+
+
+/** Root mutation type */
+export type MutationSaveIrrigationLayerArgs = {
+  baseUpdatedAt?: InputMaybe<Scalars['DateTime']['input']>;
+  featureCollection: Scalars['JSON']['input'];
+  homeId: Scalars['ID']['input'];
 };
 
 
@@ -688,6 +711,17 @@ export type AddBedCommentMutationVariables = Exact<{
 
 export type AddBedCommentMutation = { __typename?: 'Mutation', addBedComment: { __typename?: 'BedComment', id: string } };
 
+export type IrrigationLayerFieldsFragment = { __typename?: 'IrrigationLayer', id: string, featureCollection: unknown, updatedAt: string, updatedBy?: { __typename?: 'User', id: string, displayName: string } | null };
+
+export type SaveIrrigationLayerMutationVariables = Exact<{
+  homeId: Scalars['ID']['input'];
+  featureCollection: Scalars['JSON']['input'];
+  baseUpdatedAt?: InputMaybe<Scalars['DateTime']['input']>;
+}>;
+
+
+export type SaveIrrigationLayerMutation = { __typename?: 'Mutation', saveIrrigationLayer: { __typename?: 'IrrigationLayer', id: string, featureCollection: unknown, updatedAt: string, updatedBy?: { __typename?: 'User', id: string, displayName: string } | null } };
+
 export type PlantingSummaryFragment = { __typename?: 'Planting', id: string, nickname?: string | null, quantity: number, status: PlantingStatus, datePlanted?: string | null, species: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, sunlight: SunlightExt, moisture: MoistureExt, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, matureHeightCm?: number | null, matureSpreadCm?: number | null, tags: Array<string> }, photos: Array<{ __typename?: 'PlantingPhoto', id: string, url: string }> };
 
 export type PlantingFieldsFragment = { __typename?: 'Planting', datePurchased?: string | null, source?: string | null, pricePaidCents?: number | null, maintenanceNotes?: string | null, id: string, nickname?: string | null, quantity: number, status: PlantingStatus, datePlanted?: string | null, externalLinks: Array<{ __typename?: 'ExternalLink', label: string, url: string }>, bed: { __typename?: 'Bed', id: string, name: string, sunlight: Sunlight, moisture: Moisture }, photos: Array<{ __typename?: 'PlantingPhoto', id: string, url: string, caption?: string | null, takenAt?: string | null, createdAt: string }>, comments: Array<{ __typename?: 'PlantingComment', id: string, body: string, createdAt: string, author: { __typename?: 'User', id: string, displayName: string } }>, species: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, sunlight: SunlightExt, moisture: MoistureExt, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, matureHeightCm?: number | null, matureSpreadCm?: number | null, tags: Array<string> } };
@@ -843,7 +877,7 @@ export type HomeQueryVariables = Exact<{
 }>;
 
 
-export type HomeQuery = { __typename?: 'Query', home?: { __typename?: 'Home', parcelGeoJson?: unknown | null, id: string, name: string, address: string, notes?: string | null, myRole?: MemberRole | null, yards: Array<{ __typename?: 'Yard', id: string, name: string, location: YardLocation, description?: string | null, sortOrder: number, beds: Array<{ __typename?: 'Bed', id: string, name: string, description?: string | null, sunlight: Sunlight, moisture: Moisture, sortOrder: number, geometry?: unknown | null, yard: { __typename?: 'Yard', id: string } }> }> } | null };
+export type HomeQuery = { __typename?: 'Query', home?: { __typename?: 'Home', parcelGeoJson?: unknown | null, id: string, name: string, address: string, notes?: string | null, myRole?: MemberRole | null, irrigationLayer?: { __typename?: 'IrrigationLayer', id: string, featureCollection: unknown, updatedAt: string, updatedBy?: { __typename?: 'User', id: string, displayName: string } | null } | null, yards: Array<{ __typename?: 'Yard', id: string, name: string, location: YardLocation, description?: string | null, sortOrder: number, beds: Array<{ __typename?: 'Bed', id: string, name: string, description?: string | null, sunlight: Sunlight, moisture: Moisture, sortOrder: number, geometry?: unknown | null, yard: { __typename?: 'Yard', id: string } }> }> } | null };
 
 export type CreateHomeMutationVariables = Exact<{
   input: CreateHomeInput;
@@ -875,6 +909,17 @@ export type ImportParcelMutationVariables = Exact<{
 
 export type ImportParcelMutation = { __typename?: 'Mutation', importParcel: { __typename?: 'Home', id: string, parcelGeoJson?: unknown | null, updatedAt: string } };
 
+export const IrrigationLayerFieldsFragmentDoc = gql`
+    fragment IrrigationLayerFields on IrrigationLayer {
+  id
+  featureCollection
+  updatedAt
+  updatedBy {
+    id
+    displayName
+  }
+}
+    `;
 export const CatalogSpeciesSummaryFragmentDoc = gql`
     fragment CatalogSpeciesSummary on CatalogSpecies {
   id
@@ -1181,6 +1226,45 @@ export function useAddBedCommentMutation(baseOptions?: Apollo.MutationHookOption
 export type AddBedCommentMutationHookResult = ReturnType<typeof useAddBedCommentMutation>;
 export type AddBedCommentMutationResult = Apollo.MutationResult<AddBedCommentMutation>;
 export type AddBedCommentMutationOptions = Apollo.BaseMutationOptions<AddBedCommentMutation, AddBedCommentMutationVariables>;
+export const SaveIrrigationLayerDocument = gql`
+    mutation SaveIrrigationLayer($homeId: ID!, $featureCollection: JSON!, $baseUpdatedAt: DateTime) {
+  saveIrrigationLayer(
+    homeId: $homeId
+    featureCollection: $featureCollection
+    baseUpdatedAt: $baseUpdatedAt
+  ) {
+    ...IrrigationLayerFields
+  }
+}
+    ${IrrigationLayerFieldsFragmentDoc}`;
+export type SaveIrrigationLayerMutationFn = Apollo.MutationFunction<SaveIrrigationLayerMutation, SaveIrrigationLayerMutationVariables>;
+
+/**
+ * __useSaveIrrigationLayerMutation__
+ *
+ * To run a mutation, you first call `useSaveIrrigationLayerMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useSaveIrrigationLayerMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [saveIrrigationLayerMutation, { data, loading, error }] = useSaveIrrigationLayerMutation({
+ *   variables: {
+ *      homeId: // value for 'homeId'
+ *      featureCollection: // value for 'featureCollection'
+ *      baseUpdatedAt: // value for 'baseUpdatedAt'
+ *   },
+ * });
+ */
+export function useSaveIrrigationLayerMutation(baseOptions?: Apollo.MutationHookOptions<SaveIrrigationLayerMutation, SaveIrrigationLayerMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<SaveIrrigationLayerMutation, SaveIrrigationLayerMutationVariables>(SaveIrrigationLayerDocument, options);
+      }
+export type SaveIrrigationLayerMutationHookResult = ReturnType<typeof useSaveIrrigationLayerMutation>;
+export type SaveIrrigationLayerMutationResult = Apollo.MutationResult<SaveIrrigationLayerMutation>;
+export type SaveIrrigationLayerMutationOptions = Apollo.BaseMutationOptions<SaveIrrigationLayerMutation, SaveIrrigationLayerMutationVariables>;
 export const PlantingDetailDocument = gql`
     query PlantingDetail($id: ID!) {
   planting(id: $id) {
@@ -1894,12 +1978,16 @@ export const HomeDocument = gql`
   home(id: $id) {
     ...HomeSummary
     parcelGeoJson
+    irrigationLayer {
+      ...IrrigationLayerFields
+    }
     yards {
       ...YardFields
     }
   }
 }
     ${HomeSummaryFragmentDoc}
+${IrrigationLayerFieldsFragmentDoc}
 ${YardFieldsFragmentDoc}`;
 
 /**

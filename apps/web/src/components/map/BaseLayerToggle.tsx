@@ -18,7 +18,7 @@ export function BaseLayerToggle() {
   }, [map, baseLayer]);
 
   return (
-    <div role="group" aria-label="Base map" style={{ position: "absolute", top: 10, left: 10, display: "flex" }}>
+    <div role="group" aria-label="Base map" style={{ display: "flex" }}>
       {OPTIONS.map(({ value, label }) => (
         <button
           key={value}

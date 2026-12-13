@@ -10,6 +10,12 @@ import { BaseLayerToggle } from "../../components/map/BaseLayerToggle";
 import { BedLayer } from "../../components/map/BedLayer";
 import { BedDrawControl } from "../../components/map/BedDrawControl";
 import { MapLegend } from "../../components/map/MapLegend";
+import { IrrigationLayer } from "../../components/irrigation/IrrigationLayer";
+import { IrrigationDrawControl } from "../../components/irrigation/IrrigationDrawControl";
+import { IrrigationEditor } from "../../components/irrigation/IrrigationEditor";
+import { IrrigationToggle } from "../../components/irrigation/IrrigationToggle";
+import { useIrrigationStore } from "../../stores/irrigationStore";
+import { layerFeatures } from "../../lib/irrigation";
 import { errorText } from "../../components/ui/styles";
 import { geometryBounds } from "../../lib/geo";
 import { canEdit } from "../../lib/roles";
@@ -27,6 +33,9 @@ export default function HomeMap() {
   const { data, loading, error } = useHomeQuery({ variables: { id: homeId } });
   const home = data?.home;
   const beds = useMemo(() => home?.yards.flatMap((yard) => yard.beds) ?? [], [home]);
+  const irrigation = useMemo(() => layerFeatures(home?.irrigationLayer?.featureCollection), [home]);
+  const editingIrrigation = useIrrigationStore((s) => s.editing);
+  const showIrrigation = useIrrigationStore((s) => s.visible) && irrigation.length > 0;
 
   if (loading || error || !home) {
     return (
@@ -38,6 +47,7 @@ export default function HomeMap() {
     );
   }
 
+  const editable = canEdit(home.myRole);
   return (
     <div className="home-map">
       <AppHeader />
@@ -47,12 +57,21 @@ export default function HomeMap() {
           <YardMap initialBounds={geometryBounds(home.parcelGeoJson)}>
             <ParcelLayer geometry={home.parcelGeoJson} />
             <BedLayer beds={beds} selectedId={bedId} onSelect={(id) => navigate(`/homes/${home.id}/beds/${id}`)} />
+            <IrrigationLayer saved={irrigation} />
             <BedDrawControl />
-            <BaseLayerToggle />
+            <IrrigationDrawControl />
+            <div className="map-toolbar">
+              <BaseLayerToggle />
+              <IrrigationToggle layer={home.irrigationLayer} editable={editable} />
+            </div>
           </YardMap>
-          {beds.length > 0 && <MapLegend showParcel={!!home.parcelGeoJson} />}
+          {editingIrrigation ? (
+            <IrrigationEditor homeId={home.id} />
+          ) : (
+            (beds.length > 0 || showIrrigation) && <MapLegend showBeds={beds.length > 0} showParcel={!!home.parcelGeoJson} showIrrigation={showIrrigation} />
+          )}
         </div>
-        <Outlet context={{ home, editable: canEdit(home.myRole) } satisfies HomeOutletContext} />
+        <Outlet context={{ home, editable } satisfies HomeOutletContext} />
       </div>
     </div>
   );

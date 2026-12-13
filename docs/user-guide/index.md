@@ -64,6 +64,21 @@ A planting is a plant from the catalog growing (or planned) in a bed: for exampl
 - **Comments:** keep a dated log for each plant, such as first bloom, pests, or how it came through the winter.
 - **Edit or delete a planting:** in the planting panel, click **⋯** and choose **Edit planting** or **Delete planting**. Deleting also deletes its photos and comments.
 
+### Irrigation sketch
+
+Each home can have a sketch of its irrigation drawn over the map: drip zones, pipe runs, sprinkler heads, valves, spigots, and rain barrels. It's a picture for planning and remembering where things are; it doesn't track flow or coverage.
+
+- **Show or hide it:** click **Irrigation** at the top of the map. Hover over any pipe, zone, or marker to see what it is.
+- **Start editing:** click **Sketch irrigation** (or **Edit irrigation** once one exists). A toolbar appears at the bottom of the map; on a phone it sits at the top. Drawing is easiest on a computer.
+- **Draw a pipe:** choose the curved-line tool, click along the route, and click the last point again (or double-click) to finish.
+- **Draw a zone:** choose the shape tool, click each corner, and click the first corner to finish.
+- **Place a marker:** choose a sprinkler head, valve, spigot, rain barrel, or general marker, then click the map.
+- **Label and color:** a new item is selected straight away; type a label such as "Zone A" and pick a color. Click any item later with the arrow tool to change it, drag it to move it, or drag its points to reshape it. The trash icon deletes the selected item.
+- **Save:** nothing is kept until you click **Save**. **Cancel** throws away your changes. If you try to leave the home with unsaved changes, you'll be asked first.
+- **If someone else saved first:** when two people edit the same sketch, the second save is refused rather than overwriting the first. Click **Discard mine and reload** to see their version, then make your changes again.
+
+While you're editing irrigation, beds can't be clicked or drawn; save or cancel first.
+
 ### Plant catalog
 
 The plant catalog is a shared list of plant species, open from **Plant catalog** in the top bar. It starts with 45 plants native to Virginia, from wildflowers to shade trees, and everyone who uses the app shares the same catalog.
@@ -80,14 +95,13 @@ Each plant in the list shows its sunlight and moisture as icons, its size, and a
 
 Each scientific name can only be in the catalog once.
 
-People with view-only access to a home can see it, its yards, its beds, and bed comments but won't see the edit, delete, drawing, or comment controls.
+People with view-only access to a home can see it, its yards, its beds, bed comments, and the irrigation sketch but won't see the edit, delete, drawing, or comment controls.
 
 ## What's coming
 
 The planned application lets you:
 
 - Manage multiple properties ("homes"), each broken into yards (front/back/side).
-- Sketch an irrigation annotation layer over the map.
 - Run cross-property reports (e.g., "what did well at home A that might work at home B?").
 
 See the [product concept](../../concept.md) for the full vision and the [roadmap](../../plan.md) for delivery order. This page will grow section by section as each sprint ships.

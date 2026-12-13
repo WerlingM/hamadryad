@@ -892,7 +892,7 @@ Also added: a `planting(id)` query, a warning icon when a species' sun or moistu
 
 ---
 
-### Sprint 7 — Irrigation Overlay
+### Sprint 7 — Irrigation Overlay ✅ COMPLETE (built 2026-12-13)
 
 **Goal:** Sketch irrigation annotations on the map; toggleable layer.
 
@@ -907,6 +907,15 @@ Also added: a `planting(id)` query, a warning icon when a species' sun or moistu
 - Distinct styling: blue/teal palette, dashed lines for pipes
 
 **Done when:** Sketch a drip zone polygon labeled "Zone A", save, toggle off/on, reload and see it persist.
+
+**Build notes:** Verified end to end through the UI on a temporary home. Changes from the plan:
+
+- **Conflict check.** `saveIrrigationLayer` takes `baseUpdatedAt` and refuses a save with `CONFLICT` if someone else saved since editing began, instead of last-save-wins.
+- **Typed markers.** Points carry a `markerType` (sprinkler head, valve, spigot, rain barrel, other), each with its own icon, plus a free-text label. Colors are a fixed set of four named blues and slate rather than free hex.
+- **Unsaved changes.** Leaving the home, closing the tab, or clicking Cancel with unsaved changes asks first.
+- **Server-side normalization.** The API validates geometry and keeps only known properties, so drawing-tool state never reaches the database.
+
+Also added hover tooltips naming each irrigation item on the map, and legend entries for pipes and zones. Bed clicks and bed drawing are disabled while editing irrigation, and the reverse. Details in the [API docs](docs/architecture/api.md#irrigation-layer-saves) and [data model](docs/architecture/data-model.md#irrigationlayer-implemented).
 
 ---
 

@@ -32,6 +32,9 @@ query Home($id: ID!) {
   home(id: $id) {
     ...HomeSummary
     parcelGeoJson
+    irrigationLayer {
+      ...IrrigationLayerFields
+    }
     yards {
       ...YardFields
     }

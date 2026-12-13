@@ -15,7 +15,7 @@ apps/
     src/
       index.ts          Express + Apollo Server entry point
       context.ts        per-request GraphQL context (auth lookup, prisma client)
-      lib/               auth (JWT/bcrypt), prisma client, home access checks, input validation, photo storage and signed URLs
+      lib/               auth (JWT/bcrypt), prisma client, home access checks, input validation (incl. GeoJSON), photo storage and signed URLs
       routes/            REST routes outside GraphQL (photo upload and serving)
       schema/
         builder.ts       the single Pothos SchemaBuilder instance
@@ -37,9 +37,9 @@ apps/
       theme.css          fonts, design tokens (CSS variables), base element styles; see Visual Design in the architecture docs
       apollo.ts          Apollo Client instance (auth header, token refresh + retry)
       router.tsx         React Router route table
-      stores/            Zustand stores (auth token, map UI state)
+      stores/            Zustand stores (auth token, map UI state, irrigation editing)
       pages/             route-level components, with co-located .graphql operations
-      components/        reusable pieces (layout, ui styles, homes, yards, beds, map, catalog)
+      components/        reusable pieces (layout, ui styles, homes, yards, beds, plantings, irrigation, map, catalog)
       lib/               small shared helpers (labels, roles, error messages)
       gql/graphql.ts      generated types + Apollo hooks — do not hand-edit
 docs/                   this documentation
@@ -81,6 +81,8 @@ The returned `token` can be passed as `Authorization: Bearer <token>` on a follo
 ### MapLibre's web worker
 
 MapLibre GL 6 loads a separate worker file (`maplibre-gl-worker.mjs`) that it normally finds next to its own module. Bundling breaks that, so `apps/web/src/components/map/maplibre.ts` imports the worker as a Vite `?url` asset and passes it to `setWorkerUrl`. The package's `exports` map hides its `dist/` folder, so `vite.config.ts` defines a `~maplibre-gl-dist` alias (the `~` stops Vite from pre-bundling it in dev). The worker is an ES module, so it must be served with a JavaScript MIME type: `apps/web/nginx.conf` sets that for `.mjs`, which nginx doesn't map by default. Always import MapLibre through `components/map/maplibre.ts`.
+
+Bed drawing and irrigation editing each create their own Terra Draw instance, and only while that edit is active, so Terra Draw never intercepts ordinary map clicks. The two never run at once: each one's start button is disabled while the other is in progress, and bed clicks are ignored during either. Terra Draw reserves some feature property names (`mode`, `selected`, `marker`, and others), which is why irrigation markers use `markerType`.
 
 ## Deployment
 

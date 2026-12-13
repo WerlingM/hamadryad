@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useCreateBedMutation } from "../../gql/graphql";
 import { useMapStore } from "../../stores/mapStore";
+import { useIrrigationStore } from "../../stores/irrigationStore";
 import { button, card, muted, primaryButton } from "../ui/styles";
 import { BedForm, type BedFormValues } from "./BedForm";
 
@@ -14,15 +15,19 @@ export function AddBedPanel({ homeId, yards }: AddBedPanelProps) {
   const navigate = useNavigate();
   const draw = useMapStore((s) => s.draw);
   const { startDrawing, resetDrawing } = useMapStore.getState();
+  const editingIrrigation = useIrrigationStore((s) => s.editing);
   const [createBed] = useCreateBedMutation({ refetchQueries: ["Home"], awaitRefetchQueries: true });
 
   if (yards.length === 0) return <p style={muted}>Add a yard below before drawing beds.</p>;
 
   if (draw.step === "idle") {
     return (
-      <button style={primaryButton} onClick={startDrawing}>
-        Draw a bed
-      </button>
+      <>
+        <button style={primaryButton} onClick={startDrawing} disabled={editingIrrigation}>
+          Draw a bed
+        </button>
+        {editingIrrigation && <p style={muted}>Save or cancel the irrigation sketch to draw a bed.</p>}
+      </>
     );
   }
 

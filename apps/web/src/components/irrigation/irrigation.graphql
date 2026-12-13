@@ -1,0 +1,15 @@
+fragment IrrigationLayerFields on IrrigationLayer {
+  id
+  featureCollection
+  updatedAt
+  updatedBy {
+    id
+    displayName
+  }
+}
+
+mutation SaveIrrigationLayer($homeId: ID!, $featureCollection: JSON!, $baseUpdatedAt: DateTime) {
+  saveIrrigationLayer(homeId: $homeId, featureCollection: $featureCollection, baseUpdatedAt: $baseUpdatedAt) {
+    ...IrrigationLayerFields
+  }
+}

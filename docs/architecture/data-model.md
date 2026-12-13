@@ -119,8 +119,18 @@ Same shape and rules as `BedComment`, keyed by `plantingId`.
 
 Photo files live on disk (the `uploads` volume in production), not in the database. The API deletes a photo's file after deleting its row, including when the row goes because its planting, bed, yard, or home was deleted. See [API Design](api.md#photos) for upload and serving.
 
-### IrrigationLayer *(planned)*
-One row per home: a single JSONB `featureCollection` (full GeoJSON) that's replaced wholesale on every save. No structured model — it's an annotation layer, not tracked irrigation infrastructure.
+### IrrigationLayer *(implemented)*
+One row per home (`homeId` unique, cascades with the home), created on the first save. It's an annotation layer, not tracked irrigation infrastructure, so there's no structured model for pipes or heads.
+
+| Column | Type | Notes |
+|---|---|---|
+| id | UUID PK | |
+| homeId | UUID FK → Home | unique |
+| featureCollection | JSONB | GeoJSON FeatureCollection, replaced wholesale on every save |
+| updatedAt | TIMESTAMPTZ | also the version for conflict checks |
+| updatedById | UUID FK → User | nullable; set null if that user is deleted |
+
+Each feature is a Point (marker), LineString (pipe), or Polygon (zone), with a string `id` and only these properties: `label` (up to 100 characters, or null), `color` (`blue`, `cyan`, `navy`, or `slate`), and for points `markerType` (`SPRINKLER`, `VALVE`, `SPIGOT`, `RAIN_BARREL`, or `OTHER`). The property is `markerType` rather than `marker` because the map drawing library reserves `marker`. A layer holds up to 500 features and 20,000 points.
 
 ## Indexing notes
 

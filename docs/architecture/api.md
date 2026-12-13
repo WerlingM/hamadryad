@@ -55,6 +55,7 @@ Error codes the client can rely on: `UNAUTHENTICATED` (missing/expired token —
 - **Sprint 4:** `bed(id)`, `Bed.comments` (newest first), `createBed(yardId, input)`, `updateBed(id, input)` (can move a bed to another yard in the same home and replace its outline), `deleteBed`, and `addBedComment(bedId, body)`.
 - **Sprint 5:** `catalog(filter, first, after)`, `catalogSpecies(id)`, `catalogTags`, `createCatalogSpecies(input)`, and `updateCatalogSpecies(id, input)`. Any signed-in user can read and edit the shared catalog.
 - **Sprint 6:** `planting(id)`, `Bed.plantings(filter: PlantingFilter)` (by `status` and/or `speciesId`, oldest first), `Planting.photos` (oldest first) and `Planting.comments` (newest first), `createPlanting(bedId, input)`, `updatePlanting(id, input)`, `deletePlanting`, `addPlantingComment`, `addPlantingPhoto(plantingId, input)`, `deletePlantingPhoto`, `deleteCatalogSpecies`, and `CatalogSpecies.plantingCount`. Relation fields (`Bed.plantings`, `Planting.species`, and so on) are batched by the Pothos Prisma plugin's query planning, so a bed list doesn't cost a query per bed and no hand-written DataLoader is needed. A planting's species must exist in the catalog; `quantity` is 1 or more; `pricePaidCents` is the total for the planting.
+- **Sprint 7:** `Home.irrigationLayer` (null until first saved) and `saveIrrigationLayer(homeId, featureCollection, baseUpdatedAt)` for owners and editors. See [Irrigation layer saves](#irrigation-layer-saves).
 
 ### Catalog search and pagination
 
@@ -79,8 +80,14 @@ Adding a photo takes two steps:
 
 Files uploaded but never attached aren't cleaned up yet; see the [backlog](../developer-guide/backlog.md).
 
+### Irrigation layer saves
+
+`saveIrrigationLayer` replaces the home's whole sketch. To keep one person's save from silently overwriting another's, the client sends `baseUpdatedAt`: the layer's `updatedAt` when editing began, or null if the home had no sketch. If the stored layer has changed since then, the save fails with error code `CONFLICT` and nothing is written. The check and the write run in one transaction, and the update is conditional on the version just read, so two saves that land together can't both succeed.
+
+The server validates and normalizes the collection before storing it: geometry must be a Point, LineString (2+ points), or Polygon in WGS 84; ids must be unique; unknown properties are dropped, and unknown colors or marker types fall back to `blue` and `OTHER`. The format is described in the [data model](data-model.md#irrigationlayer-implemented). Logic lives in `apps/api/src/lib/irrigationLayer.ts` and `apps/api/src/schema/mutations/irrigation.ts`.
+
 `importParcel` accepts a FeatureCollection, Feature, or bare Polygon/MultiPolygon in WGS 84 longitude/latitude. It rejects files in other coordinate systems (a common county GIS default) with a message asking for an EPSG:4326 export, drops elevation values, closes open rings, and caps files at 100,000 points (requests are capped at 5 MB).
 
-Bed outlines (`geometry` on `createBed` / `updateBed`) must be a GeoJSON Polygon (or a Feature wrapping one) in WGS 84, up to 5,000 points. Unlike parcels, they aren't auto-repaired: a shape PostGIS considers invalid, such as one whose edges cross, is rejected so the user can redraw it. Both parsers share the ring checks in `apps/api/src/lib/geojson.ts`.
+Bed outlines (`geometry` on `createBed` / `updateBed`) must be a GeoJSON Polygon (or a Feature wrapping one) in WGS 84, up to 5,000 points. Unlike parcels, they aren't auto-repaired: a shape PostGIS considers invalid, such as one whose edges cross, is rejected so the user can redraw it. Bed, parcel, and irrigation parsers share the coordinate and ring checks in `apps/api/src/lib/geojson.ts`.
 
 The live schema is the source of truth — introspect `http://localhost:3001/graphql` or read `apps/api/src/schema/`. The full target schema (beds, plantings, catalog, irrigation, reports) is specified in the [roadmap](../../plan.md#4-backend-api-design--graphql) and lands incrementally over the following sprints.
