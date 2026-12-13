@@ -77,6 +77,7 @@ Conventions:
 - **Bloom calendar** (`components/catalog/BloomCalendar.tsx`): a twelve-month strip with the bloom months filled in aster violet, on catalog cards and, larger, on the plant page. The current month's initial is bold so "what's flowering now" reads at a glance. Windows that wrap the year (Nov–Feb) are handled.
 - **Lot thumbnails** (`components/homes/LotThumbnail.tsx`): each home in the list shows its lot outline, drawn from the imported parcel geometry.
 - **Map legend**: explains bed colors, the lot line, and irrigation pipes and zones, showing only what the map has; it sits bottom-left on wide screens and under the map toolbar on phones.
+- **Month strip** (maintenance calendar): twelve month buttons echoing the bloom calendar, each with its task count; the current month is outlined in goldenrod and the selected one filled forest green.
 - **Irrigation sketch**: water reads in blues and slate (`lib/irrigation.ts`), kept apart from the bed sunlight colors. Pipes are dashed lines and zones are tinted areas with dashed edges. Markers are white Lucide icons on a colored disc with a white rim, so they hold up on street and satellite maps; the discs are drawn to canvas at runtime (`components/irrigation/markerImages.ts`). The selected item is outlined in goldenrod, the focus color.
 
 ## Interaction patterns
@@ -86,6 +87,8 @@ Conventions:
 - **Responsive layout.** Below 768px the home map page stacks the map (55% of the screen), then the selected bed, then the home's details. Below 640px the header drops the wordmark and user name.
 - **Map hover tooltips.** Map features that carry meaning (irrigation pipes, zones, and markers) name themselves on hover in a dark bubble styled like `Tooltip`, using MapLibre popups with the `map-tooltip` class.
 - **Floating editors.** Map editing tools (irrigation) float over the map in a white panel: bottom-center on wide screens, under the toolbar on phones so the attribution stays visible. Map toolbar buttons drop their text below 768px.
+- **Print.** Pages print without the header, back links, filters' chrome, or buttons (`.no-print` plus print rules in `theme.css`). Report tables avoid splitting rows across pages.
+- **Narrow phones.** Below 480px the header's nav links show only their icons, except for the current page.
 - **Hover and disabled states.** Shared button styles are inline, so `theme.css` darkens hovered buttons with a filter. Links styled as buttons carry a `data-button` attribute to get the same hover.
 
 ## Other graphics

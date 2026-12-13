@@ -1,0 +1,105 @@
+query ReportHomes {
+  homes {
+    id
+    name
+  }
+}
+
+fragment ReportPlantingPlace on Planting {
+  id
+  quantity
+  bed {
+    id
+    name
+    yard {
+      id
+      name
+      home {
+        id
+        name
+      }
+    }
+  }
+}
+
+query PurchaseHistory($filter: PurchaseHistoryFilter) {
+  purchaseHistory(filter: $filter) {
+    ...ReportPlantingPlace
+    datePurchased
+    source
+    pricePaidCents
+    status
+    nickname
+    species {
+      id
+      commonName
+      scientificName
+    }
+  }
+}
+
+query BedSummary($homeId: ID!) {
+  bedSummary(homeId: $homeId) {
+    bed {
+      id
+      name
+      sunlight
+      moisture
+      yard {
+        id
+        name
+      }
+    }
+    plantedCount
+    plannedCount
+    removedCount
+    plantCount
+    speciesCount
+    totalSpentCents
+  }
+}
+
+query CrossHomeCandidates($sourceHomeId: ID!, $targetHomeId: ID!) {
+  crossHomeCandidates(sourceHomeId: $sourceHomeId, targetHomeId: $targetHomeId) {
+    species {
+      id
+      commonName
+      scientificName
+      sunlight
+      moisture
+      bloomMonthStart
+      bloomMonthEnd
+    }
+    sourcePlantings {
+      ...ReportPlantingPlace
+    }
+    fittingBeds {
+      id
+      name
+      sunlight
+      moisture
+      yard {
+        id
+        name
+      }
+    }
+  }
+}
+
+query MaintenanceCalendar($homeId: ID) {
+  maintenanceCalendar(homeId: $homeId) {
+    month
+    task
+    detail
+    species {
+      id
+      commonName
+      scientificName
+    }
+    plantings {
+      ...ReportPlantingPlace
+      status
+      maintenanceNotes
+    }
+  }
+}

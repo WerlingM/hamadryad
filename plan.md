@@ -919,7 +919,7 @@ Also added hover tooltips naming each irrigation item on the map, and legend ent
 
 ---
 
-### Sprint 8 — Reports
+### Sprint 8 — Reports ✅ COMPLETE (built 2026-12-13)
 
 **Goal:** Cross-home and cross-yard queries for planning new plantings.
 
@@ -936,6 +936,14 @@ Also added hover tooltips naming each irrigation item on the map, and legend ent
 - Print-friendly CSS
 
 **Done when:** `crossHomeCandidates` returns native species from the suburban home as candidates for the Richmond rental; maintenance calendar renders for spring.
+
+**Build notes:** Verified through the API and the UI on temporary test homes. Changes from the plan:
+
+- **Maintenance calendar from plant type, not notes.** `maintenanceNotes` is free text that can't be scheduled, so tasks come from rules on each species' plant-type tag and bloom months, with native-garden practice (leave stems and seed heads over winter, cut back in spring). The notes are shown beside each task. The rules are listed in the [API docs](docs/architecture/api.md#reports).
+- **Richer result types.** `crossHomeCandidates` returns `CrossHomeCandidate` (species, where it grows, and which target beds suit it) rather than bare species, and skips species already at the target.
+- **Separate report routes** (`/reports/maintenance`, `/candidates`, `/purchases`, `/beds`) instead of `/reports/:reportType`, with filters kept in the URL.
+
+Also added: a Reports link in the header, a printable whole-year view of the calendar, and print styles for all pages.
 
 ---
 

@@ -55,6 +55,7 @@ Error codes the client can rely on: `UNAUTHENTICATED` (missing/expired token —
 - **Sprint 4:** `bed(id)`, `Bed.comments` (newest first), `createBed(yardId, input)`, `updateBed(id, input)` (can move a bed to another yard in the same home and replace its outline), `deleteBed`, and `addBedComment(bedId, body)`.
 - **Sprint 5:** `catalog(filter, first, after)`, `catalogSpecies(id)`, `catalogTags`, `createCatalogSpecies(input)`, and `updateCatalogSpecies(id, input)`. Any signed-in user can read and edit the shared catalog.
 - **Sprint 6:** `planting(id)`, `Bed.plantings(filter: PlantingFilter)` (by `status` and/or `speciesId`, oldest first), `Planting.photos` (oldest first) and `Planting.comments` (newest first), `createPlanting(bedId, input)`, `updatePlanting(id, input)`, `deletePlanting`, `addPlantingComment`, `addPlantingPhoto(plantingId, input)`, `deletePlantingPhoto`, `deleteCatalogSpecies`, and `CatalogSpecies.plantingCount`. Relation fields (`Bed.plantings`, `Planting.species`, and so on) are batched by the Pothos Prisma plugin's query planning, so a bed list doesn't cost a query per bed and no hand-written DataLoader is needed. A planting's species must exist in the catalog; `quantity` is 1 or more; `pricePaidCents` is the total for the planting.
+- **Sprint 8:** the report queries `purchaseHistory(filter)`, `bedSummary(homeId)`, `crossHomeCandidates(sourceHomeId, targetHomeId)`, and `maintenanceCalendar(homeId, month)`. See [Reports](#reports).
 - **Sprint 7:** `Home.irrigationLayer` (null until first saved) and `saveIrrigationLayer(homeId, featureCollection, baseUpdatedAt)` for owners and editors. See [Irrigation layer saves](#irrigation-layer-saves).
 
 ### Catalog search and pagination
@@ -79,6 +80,30 @@ Adding a photo takes two steps:
 `PlantingPhoto.url` is a signed URL, `/uploads/<name>?expires=…&sig=…`. Signing is needed because `<img>` tags can't send the `Authorization` header and the access token lives only in memory. Only people who can see the planting receive URLs. The signature is an HMAC keyed from `JWT_SECRET`, and links expire at the end of the next UTC day. Expiry is rounded to a day so a photo's URL stays stable and browsers can cache it (`Cache-Control: private`). `GET /uploads/:name` returns 404 for a bad, tampered, or expired signature. Logic lives in `apps/api/src/lib/photoStorage.ts` and `apps/api/src/routes/uploads.ts`.
 
 Files uploaded but never attached aren't cleaned up yet; see the [backlog](../developer-guide/backlog.md).
+
+### Reports
+
+All report queries cover only homes the user is a member of (any role). `purchaseHistory` and `maintenanceCalendar` take an optional home and otherwise span all of the user's homes; the other two name their homes, and a home the user can't see returns `NOT_FOUND`.
+
+- `purchaseHistory(filter)` returns plantings with any purchase detail (date, price, or source), removed ones included, newest purchase first. Filters: `homeId`, `from` / `to` (purchase date, inclusive), and `source` (case-insensitive substring).
+- `bedSummary(homeId)` returns one `BedSummary` per bed: planted, planned, and removed planting counts, `plantCount` (sum of quantities of planted ones), `speciesCount` (distinct species planted), and `totalSpentCents` (all plantings, removed included).
+- `crossHomeCandidates` returns each species marked Planted at the source home and not already planted or planned at the target, with the source plantings and the target beds it suits. A species suits a bed when its sunlight and moisture each match the bed's or are `VARIABLE`, the same rule as the planting fit warning. Species are listed with the most suitable beds first.
+- `maintenanceCalendar` returns `MaintenanceItem`s (month, task, detail, species, plantings), one per month, task, and species. Tasks come from rules in `apps/api/src/lib/reports/maintenanceRules.ts`, based on the species' plant-type tag and bloom months, plus planting status and date. Removed plantings are skipped. The rules give mid-Atlantic, native-garden guidance:
+
+| Plant type tag | Tasks |
+|---|---|
+| `tree` | Prune (January) |
+| `shrub` | Prune after flowering if it blooms by June, otherwise in February |
+| `vine` | Prune (February) |
+| `grass` | Cut back (March); leave standing (November) |
+| `fern` | Cut back old fronds (March) |
+| `spring-ephemeral` | Let foliage die back (May) |
+| `perennial` | Cut back (April); leave standing (November) |
+| Flowering perennials, groundcovers, untyped | Leave seed heads the month after bloom if tagged `bird-food`, otherwise optional deadheading during bloom |
+| Any planned planting | Plant (April and October) |
+| Any planting in its first summer | Water (June to August), until the first summer after planting has passed |
+
+The first matching type wins, in the order shown. A planting's own `maintenanceNotes` aren't parsed; the web app shows them beside each task.
 
 ### Irrigation layer saves
 

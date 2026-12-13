@@ -9,6 +9,11 @@ import { PlantingDetailPanel } from "./components/plantings/PlantingDetailPanel"
 import { CatalogBrowse } from "./pages/catalog/CatalogBrowse";
 import { SpeciesDetail } from "./pages/catalog/SpeciesDetail";
 import { SpeciesFormPage } from "./pages/catalog/SpeciesFormPage";
+import { ReportsHub } from "./pages/reports/ReportsHub";
+import { PurchaseHistoryReport } from "./pages/reports/PurchaseHistoryReport";
+import { BedSummaryReport } from "./pages/reports/BedSummaryReport";
+import { CrossHomeReport } from "./pages/reports/CrossHomeReport";
+import { MaintenanceReport } from "./pages/reports/MaintenanceReport";
 
 // The map page pulls in MapLibre (~1 MB), so load it only when needed.
 const HomeMap = lazy(() => import("./pages/homes/HomeMap"));
@@ -37,4 +42,9 @@ export const router = createBrowserRouter([
   { path: "/catalog/new", element: protect(<SpeciesFormPage />) },
   { path: "/catalog/:speciesId", element: protect(<SpeciesDetail />) },
   { path: "/catalog/:speciesId/edit", element: protect(<SpeciesFormPage />) },
+  { path: "/reports", element: protect(<ReportsHub />) },
+  { path: "/reports/maintenance", element: protect(<MaintenanceReport />) },
+  { path: "/reports/candidates", element: protect(<CrossHomeReport />) },
+  { path: "/reports/purchases", element: protect(<PurchaseHistoryReport />) },
+  { path: "/reports/beds", element: protect(<BedSummaryReport />) },
 ]);

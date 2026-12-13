@@ -79,6 +79,15 @@ Each home can have a sketch of its irrigation drawn over the map: drip zones, pi
 
 While you're editing irrigation, beds can't be clicked or drawn; save or cancel first.
 
+### Reports
+
+Click **Reports** in the top bar. Every report covers only homes you're a member of, and keeps its choices in the page address, so you can bookmark it or reload without losing them. Click **Print** for a clean printout without the app's menus and buttons.
+
+- **Maintenance calendar:** what to do each month for the plants you have: prune, cut back, leave stems and seed heads standing for wildlife, water new plantings in their first summer, and plant what's planned. Pick a home or all homes, then click a month; the number under each month is how many tasks it has, and this month is outlined in gold. **Whole year** lists every month that has tasks, which is the view to print. Your own maintenance notes for a planting appear under its task. The timing suits the mid-Atlantic; shift it a few weeks earlier in warmer areas and later in colder ones.
+- **Plants to try elsewhere:** pick the home where plants are doing well and the home you're planning for. It lists plants marked Planted at the first home that aren't yet at the second, and which of the second home's beds have the sun and moisture they need. The swap button reverses the two homes.
+- **Purchase history:** every planting with a purchase date, source, or price, newest first, including removed ones, with the total spent. Filter by home, purchase dates, or source (for example a nursery's name).
+- **Bed summary:** for one home, each bed's growing, planned, and removed plantings, how many plants and species it has, and what was spent on it, with totals.
+
 ### Plant catalog
 
 The plant catalog is a shared list of plant species, open from **Plant catalog** in the top bar. It starts with 45 plants native to Virginia, from wildflowers to shade trees, and everyone who uses the app shares the same catalog.
@@ -102,6 +111,5 @@ People with view-only access to a home can see it, its yards, its beds, bed comm
 The planned application lets you:
 
 - Manage multiple properties ("homes"), each broken into yards (front/back/side).
-- Run cross-property reports (e.g., "what did well at home A that might work at home B?").
 
 See the [product concept](../../concept.md) for the full vision and the [roadmap](../../plan.md) for delivery order. This page will grow section by section as each sprint ships.

@@ -64,6 +64,22 @@ export type BedFilter = {
   sunlight?: InputMaybe<Sunlight>;
 };
 
+/** Counts and spend for one bed. Counts are plantings (rows); plantCount sums their quantities. */
+export type BedSummary = {
+  __typename?: 'BedSummary';
+  bed: Bed;
+  plannedCount: Scalars['Int']['output'];
+  /** Plants currently growing (sum of quantities). */
+  plantCount: Scalars['Int']['output'];
+  /** Plantings currently growing. */
+  plantedCount: Scalars['Int']['output'];
+  removedCount: Scalars['Int']['output'];
+  /** Distinct species currently growing. */
+  speciesCount: Scalars['Int']['output'];
+  /** Total paid across all plantings, including removed ones. */
+  totalSpentCents: Scalars['Int']['output'];
+};
+
 export type CatalogConnection = {
   __typename?: 'CatalogConnection';
   edges: Array<CatalogEdge>;
@@ -177,6 +193,16 @@ export type CreateYardInput = {
   sortOrder?: InputMaybe<Scalars['Int']['input']>;
 };
 
+/** A species growing at the source home that suits one or more beds at the target home. */
+export type CrossHomeCandidate = {
+  __typename?: 'CrossHomeCandidate';
+  /** Target beds whose sun and moisture suit it. */
+  fittingBeds: Array<Bed>;
+  /** Where it's growing at the source home. */
+  sourcePlantings: Array<Planting>;
+  species: CatalogSpecies;
+};
+
 export type ExternalLink = {
   __typename?: 'ExternalLink';
   label: Scalars['String']['output'];
@@ -232,6 +258,26 @@ export type LoginInput = {
   email: Scalars['String']['input'];
   password: Scalars['String']['input'];
 };
+
+/** One seasonal task for one species, covering every planting of it in scope. */
+export type MaintenanceItem = {
+  __typename?: 'MaintenanceItem';
+  detail: Scalars['String']['output'];
+  /** 1–12. */
+  month: Scalars['Int']['output'];
+  plantings: Array<Planting>;
+  species: CatalogSpecies;
+  task: MaintenanceTask;
+};
+
+export type MaintenanceTask =
+  | 'CUT_BACK'
+  | 'DEADHEAD'
+  | 'LEAVE_SEEDHEADS'
+  | 'LEAVE_STANDING'
+  | 'PLANT'
+  | 'PRUNE'
+  | 'WATER';
 
 export type MemberRole =
   | 'EDITOR'
@@ -505,27 +551,52 @@ export type PlantingStatus =
   | 'PLANTED'
   | 'REMOVED';
 
+export type PurchaseHistoryFilter = {
+  /** Purchased on or after. */
+  from?: InputMaybe<Scalars['Date']['input']>;
+  /** Limit to one home; all your homes when omitted. */
+  homeId?: InputMaybe<Scalars['ID']['input']>;
+  /** Source contains this text (case-insensitive). */
+  source?: InputMaybe<Scalars['String']['input']>;
+  /** Purchased on or before. */
+  to?: InputMaybe<Scalars['Date']['input']>;
+};
+
 /** Root query type */
 export type Query = {
   __typename?: 'Query';
   bed?: Maybe<Bed>;
+  /** Per-bed planting counts and spend for a home, in yard and bed order. */
+  bedSummary: Array<BedSummary>;
   /** Browse and search the shared species catalog, sorted by common name. */
   catalog: CatalogConnection;
   catalogSpecies?: Maybe<CatalogSpecies>;
   /** Every tag used in the catalog, alphabetically, for filter pickers. */
   catalogTags: Array<Scalars['String']['output']>;
+  /** Species growing (PLANTED) at the source home, not already planted or planned at the target, that suit at least one target bed's sun and moisture. */
+  crossHomeCandidates: Array<CrossHomeCandidate>;
   home?: Maybe<Home>;
   /** Homes the current user is a member of. */
   homes: Array<Home>;
+  /** Seasonal tasks for current and planned plantings, from plant type and bloom time (mid-Atlantic native-garden guidance). All your homes when homeId is omitted; all months when month is omitted. */
+  maintenanceCalendar: Array<MaintenanceItem>;
   /** Returns the currently authenticated user, or null. */
   me?: Maybe<User>;
   planting?: Maybe<Planting>;
+  /** Plantings with any purchase details (date, price, or source), newest purchase first, including removed ones. */
+  purchaseHistory: Array<Planting>;
 };
 
 
 /** Root query type */
 export type QueryBedArgs = {
   id: Scalars['ID']['input'];
+};
+
+
+/** Root query type */
+export type QueryBedSummaryArgs = {
+  homeId: Scalars['ID']['input'];
 };
 
 
@@ -544,14 +615,34 @@ export type QueryCatalogSpeciesArgs = {
 
 
 /** Root query type */
+export type QueryCrossHomeCandidatesArgs = {
+  sourceHomeId: Scalars['ID']['input'];
+  targetHomeId: Scalars['ID']['input'];
+};
+
+
+/** Root query type */
 export type QueryHomeArgs = {
   id: Scalars['ID']['input'];
 };
 
 
 /** Root query type */
+export type QueryMaintenanceCalendarArgs = {
+  homeId?: InputMaybe<Scalars['ID']['input']>;
+  month?: InputMaybe<Scalars['Int']['input']>;
+};
+
+
+/** Root query type */
 export type QueryPlantingArgs = {
   id: Scalars['ID']['input'];
+};
+
+
+/** Root query type */
+export type QueryPurchaseHistoryArgs = {
+  filter?: InputMaybe<PurchaseHistoryFilter>;
 };
 
 export type RegisterInput = {
@@ -909,6 +1000,42 @@ export type ImportParcelMutationVariables = Exact<{
 
 export type ImportParcelMutation = { __typename?: 'Mutation', importParcel: { __typename?: 'Home', id: string, parcelGeoJson?: unknown | null, updatedAt: string } };
 
+export type ReportHomesQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type ReportHomesQuery = { __typename?: 'Query', homes: Array<{ __typename?: 'Home', id: string, name: string }> };
+
+export type ReportPlantingPlaceFragment = { __typename?: 'Planting', id: string, quantity: number, bed: { __typename?: 'Bed', id: string, name: string, yard: { __typename?: 'Yard', id: string, name: string, home: { __typename?: 'Home', id: string, name: string } } } };
+
+export type PurchaseHistoryQueryVariables = Exact<{
+  filter?: InputMaybe<PurchaseHistoryFilter>;
+}>;
+
+
+export type PurchaseHistoryQuery = { __typename?: 'Query', purchaseHistory: Array<{ __typename?: 'Planting', datePurchased?: string | null, source?: string | null, pricePaidCents?: number | null, status: PlantingStatus, nickname?: string | null, id: string, quantity: number, species: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string }, bed: { __typename?: 'Bed', id: string, name: string, yard: { __typename?: 'Yard', id: string, name: string, home: { __typename?: 'Home', id: string, name: string } } } }> };
+
+export type BedSummaryQueryVariables = Exact<{
+  homeId: Scalars['ID']['input'];
+}>;
+
+
+export type BedSummaryQuery = { __typename?: 'Query', bedSummary: Array<{ __typename?: 'BedSummary', plantedCount: number, plannedCount: number, removedCount: number, plantCount: number, speciesCount: number, totalSpentCents: number, bed: { __typename?: 'Bed', id: string, name: string, sunlight: Sunlight, moisture: Moisture, yard: { __typename?: 'Yard', id: string, name: string } } }> };
+
+export type CrossHomeCandidatesQueryVariables = Exact<{
+  sourceHomeId: Scalars['ID']['input'];
+  targetHomeId: Scalars['ID']['input'];
+}>;
+
+
+export type CrossHomeCandidatesQuery = { __typename?: 'Query', crossHomeCandidates: Array<{ __typename?: 'CrossHomeCandidate', species: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, sunlight: SunlightExt, moisture: MoistureExt, bloomMonthStart?: number | null, bloomMonthEnd?: number | null }, sourcePlantings: Array<{ __typename?: 'Planting', id: string, quantity: number, bed: { __typename?: 'Bed', id: string, name: string, yard: { __typename?: 'Yard', id: string, name: string, home: { __typename?: 'Home', id: string, name: string } } } }>, fittingBeds: Array<{ __typename?: 'Bed', id: string, name: string, sunlight: Sunlight, moisture: Moisture, yard: { __typename?: 'Yard', id: string, name: string } }> }> };
+
+export type MaintenanceCalendarQueryVariables = Exact<{
+  homeId?: InputMaybe<Scalars['ID']['input']>;
+}>;
+
+
+export type MaintenanceCalendarQuery = { __typename?: 'Query', maintenanceCalendar: Array<{ __typename?: 'MaintenanceItem', month: number, task: MaintenanceTask, detail: string, species: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string }, plantings: Array<{ __typename?: 'Planting', status: PlantingStatus, maintenanceNotes?: string | null, id: string, quantity: number, bed: { __typename?: 'Bed', id: string, name: string, yard: { __typename?: 'Yard', id: string, name: string, home: { __typename?: 'Home', id: string, name: string } } } }> }> };
+
 export const IrrigationLayerFieldsFragmentDoc = gql`
     fragment IrrigationLayerFields on IrrigationLayer {
   id
@@ -1033,6 +1160,24 @@ export const YardFieldsFragmentDoc = gql`
   }
 }
     ${BedFieldsFragmentDoc}`;
+export const ReportPlantingPlaceFragmentDoc = gql`
+    fragment ReportPlantingPlace on Planting {
+  id
+  quantity
+  bed {
+    id
+    name
+    yard {
+      id
+      name
+      home {
+        id
+        name
+      }
+    }
+  }
+}
+    `;
 export const BedDetailDocument = gql`
     query BedDetail($id: ID!) {
   bed(id: $id) {
@@ -2159,3 +2304,277 @@ export function useImportParcelMutation(baseOptions?: Apollo.MutationHookOptions
 export type ImportParcelMutationHookResult = ReturnType<typeof useImportParcelMutation>;
 export type ImportParcelMutationResult = Apollo.MutationResult<ImportParcelMutation>;
 export type ImportParcelMutationOptions = Apollo.BaseMutationOptions<ImportParcelMutation, ImportParcelMutationVariables>;
+export const ReportHomesDocument = gql`
+    query ReportHomes {
+  homes {
+    id
+    name
+  }
+}
+    `;
+
+/**
+ * __useReportHomesQuery__
+ *
+ * To run a query within a React component, call `useReportHomesQuery` and pass it any options that fit your needs.
+ * When your component renders, `useReportHomesQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useReportHomesQuery({
+ *   variables: {
+ *   },
+ * });
+ */
+export function useReportHomesQuery(baseOptions?: Apollo.QueryHookOptions<ReportHomesQuery, ReportHomesQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<ReportHomesQuery, ReportHomesQueryVariables>(ReportHomesDocument, options);
+      }
+export function useReportHomesLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<ReportHomesQuery, ReportHomesQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<ReportHomesQuery, ReportHomesQueryVariables>(ReportHomesDocument, options);
+        }
+// @ts-ignore
+export function useReportHomesSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<ReportHomesQuery, ReportHomesQueryVariables>): Apollo.UseSuspenseQueryResult<ReportHomesQuery, ReportHomesQueryVariables>;
+export function useReportHomesSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<ReportHomesQuery, ReportHomesQueryVariables>): Apollo.UseSuspenseQueryResult<ReportHomesQuery | undefined, ReportHomesQueryVariables>;
+export function useReportHomesSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<ReportHomesQuery, ReportHomesQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<ReportHomesQuery, ReportHomesQueryVariables>(ReportHomesDocument, options);
+        }
+export type ReportHomesQueryHookResult = ReturnType<typeof useReportHomesQuery>;
+export type ReportHomesLazyQueryHookResult = ReturnType<typeof useReportHomesLazyQuery>;
+export type ReportHomesSuspenseQueryHookResult = ReturnType<typeof useReportHomesSuspenseQuery>;
+export type ReportHomesQueryResult = Apollo.QueryResult<ReportHomesQuery, ReportHomesQueryVariables>;
+export const PurchaseHistoryDocument = gql`
+    query PurchaseHistory($filter: PurchaseHistoryFilter) {
+  purchaseHistory(filter: $filter) {
+    ...ReportPlantingPlace
+    datePurchased
+    source
+    pricePaidCents
+    status
+    nickname
+    species {
+      id
+      commonName
+      scientificName
+    }
+  }
+}
+    ${ReportPlantingPlaceFragmentDoc}`;
+
+/**
+ * __usePurchaseHistoryQuery__
+ *
+ * To run a query within a React component, call `usePurchaseHistoryQuery` and pass it any options that fit your needs.
+ * When your component renders, `usePurchaseHistoryQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = usePurchaseHistoryQuery({
+ *   variables: {
+ *      filter: // value for 'filter'
+ *   },
+ * });
+ */
+export function usePurchaseHistoryQuery(baseOptions?: Apollo.QueryHookOptions<PurchaseHistoryQuery, PurchaseHistoryQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<PurchaseHistoryQuery, PurchaseHistoryQueryVariables>(PurchaseHistoryDocument, options);
+      }
+export function usePurchaseHistoryLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<PurchaseHistoryQuery, PurchaseHistoryQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<PurchaseHistoryQuery, PurchaseHistoryQueryVariables>(PurchaseHistoryDocument, options);
+        }
+// @ts-ignore
+export function usePurchaseHistorySuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<PurchaseHistoryQuery, PurchaseHistoryQueryVariables>): Apollo.UseSuspenseQueryResult<PurchaseHistoryQuery, PurchaseHistoryQueryVariables>;
+export function usePurchaseHistorySuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<PurchaseHistoryQuery, PurchaseHistoryQueryVariables>): Apollo.UseSuspenseQueryResult<PurchaseHistoryQuery | undefined, PurchaseHistoryQueryVariables>;
+export function usePurchaseHistorySuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<PurchaseHistoryQuery, PurchaseHistoryQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<PurchaseHistoryQuery, PurchaseHistoryQueryVariables>(PurchaseHistoryDocument, options);
+        }
+export type PurchaseHistoryQueryHookResult = ReturnType<typeof usePurchaseHistoryQuery>;
+export type PurchaseHistoryLazyQueryHookResult = ReturnType<typeof usePurchaseHistoryLazyQuery>;
+export type PurchaseHistorySuspenseQueryHookResult = ReturnType<typeof usePurchaseHistorySuspenseQuery>;
+export type PurchaseHistoryQueryResult = Apollo.QueryResult<PurchaseHistoryQuery, PurchaseHistoryQueryVariables>;
+export const BedSummaryDocument = gql`
+    query BedSummary($homeId: ID!) {
+  bedSummary(homeId: $homeId) {
+    bed {
+      id
+      name
+      sunlight
+      moisture
+      yard {
+        id
+        name
+      }
+    }
+    plantedCount
+    plannedCount
+    removedCount
+    plantCount
+    speciesCount
+    totalSpentCents
+  }
+}
+    `;
+
+/**
+ * __useBedSummaryQuery__
+ *
+ * To run a query within a React component, call `useBedSummaryQuery` and pass it any options that fit your needs.
+ * When your component renders, `useBedSummaryQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useBedSummaryQuery({
+ *   variables: {
+ *      homeId: // value for 'homeId'
+ *   },
+ * });
+ */
+export function useBedSummaryQuery(baseOptions: Apollo.QueryHookOptions<BedSummaryQuery, BedSummaryQueryVariables> & ({ variables: BedSummaryQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<BedSummaryQuery, BedSummaryQueryVariables>(BedSummaryDocument, options);
+      }
+export function useBedSummaryLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<BedSummaryQuery, BedSummaryQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<BedSummaryQuery, BedSummaryQueryVariables>(BedSummaryDocument, options);
+        }
+// @ts-ignore
+export function useBedSummarySuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<BedSummaryQuery, BedSummaryQueryVariables>): Apollo.UseSuspenseQueryResult<BedSummaryQuery, BedSummaryQueryVariables>;
+export function useBedSummarySuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<BedSummaryQuery, BedSummaryQueryVariables>): Apollo.UseSuspenseQueryResult<BedSummaryQuery | undefined, BedSummaryQueryVariables>;
+export function useBedSummarySuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<BedSummaryQuery, BedSummaryQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<BedSummaryQuery, BedSummaryQueryVariables>(BedSummaryDocument, options);
+        }
+export type BedSummaryQueryHookResult = ReturnType<typeof useBedSummaryQuery>;
+export type BedSummaryLazyQueryHookResult = ReturnType<typeof useBedSummaryLazyQuery>;
+export type BedSummarySuspenseQueryHookResult = ReturnType<typeof useBedSummarySuspenseQuery>;
+export type BedSummaryQueryResult = Apollo.QueryResult<BedSummaryQuery, BedSummaryQueryVariables>;
+export const CrossHomeCandidatesDocument = gql`
+    query CrossHomeCandidates($sourceHomeId: ID!, $targetHomeId: ID!) {
+  crossHomeCandidates(sourceHomeId: $sourceHomeId, targetHomeId: $targetHomeId) {
+    species {
+      id
+      commonName
+      scientificName
+      sunlight
+      moisture
+      bloomMonthStart
+      bloomMonthEnd
+    }
+    sourcePlantings {
+      ...ReportPlantingPlace
+    }
+    fittingBeds {
+      id
+      name
+      sunlight
+      moisture
+      yard {
+        id
+        name
+      }
+    }
+  }
+}
+    ${ReportPlantingPlaceFragmentDoc}`;
+
+/**
+ * __useCrossHomeCandidatesQuery__
+ *
+ * To run a query within a React component, call `useCrossHomeCandidatesQuery` and pass it any options that fit your needs.
+ * When your component renders, `useCrossHomeCandidatesQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useCrossHomeCandidatesQuery({
+ *   variables: {
+ *      sourceHomeId: // value for 'sourceHomeId'
+ *      targetHomeId: // value for 'targetHomeId'
+ *   },
+ * });
+ */
+export function useCrossHomeCandidatesQuery(baseOptions: Apollo.QueryHookOptions<CrossHomeCandidatesQuery, CrossHomeCandidatesQueryVariables> & ({ variables: CrossHomeCandidatesQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<CrossHomeCandidatesQuery, CrossHomeCandidatesQueryVariables>(CrossHomeCandidatesDocument, options);
+      }
+export function useCrossHomeCandidatesLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<CrossHomeCandidatesQuery, CrossHomeCandidatesQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<CrossHomeCandidatesQuery, CrossHomeCandidatesQueryVariables>(CrossHomeCandidatesDocument, options);
+        }
+// @ts-ignore
+export function useCrossHomeCandidatesSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<CrossHomeCandidatesQuery, CrossHomeCandidatesQueryVariables>): Apollo.UseSuspenseQueryResult<CrossHomeCandidatesQuery, CrossHomeCandidatesQueryVariables>;
+export function useCrossHomeCandidatesSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<CrossHomeCandidatesQuery, CrossHomeCandidatesQueryVariables>): Apollo.UseSuspenseQueryResult<CrossHomeCandidatesQuery | undefined, CrossHomeCandidatesQueryVariables>;
+export function useCrossHomeCandidatesSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<CrossHomeCandidatesQuery, CrossHomeCandidatesQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<CrossHomeCandidatesQuery, CrossHomeCandidatesQueryVariables>(CrossHomeCandidatesDocument, options);
+        }
+export type CrossHomeCandidatesQueryHookResult = ReturnType<typeof useCrossHomeCandidatesQuery>;
+export type CrossHomeCandidatesLazyQueryHookResult = ReturnType<typeof useCrossHomeCandidatesLazyQuery>;
+export type CrossHomeCandidatesSuspenseQueryHookResult = ReturnType<typeof useCrossHomeCandidatesSuspenseQuery>;
+export type CrossHomeCandidatesQueryResult = Apollo.QueryResult<CrossHomeCandidatesQuery, CrossHomeCandidatesQueryVariables>;
+export const MaintenanceCalendarDocument = gql`
+    query MaintenanceCalendar($homeId: ID) {
+  maintenanceCalendar(homeId: $homeId) {
+    month
+    task
+    detail
+    species {
+      id
+      commonName
+      scientificName
+    }
+    plantings {
+      ...ReportPlantingPlace
+      status
+      maintenanceNotes
+    }
+  }
+}
+    ${ReportPlantingPlaceFragmentDoc}`;
+
+/**
+ * __useMaintenanceCalendarQuery__
+ *
+ * To run a query within a React component, call `useMaintenanceCalendarQuery` and pass it any options that fit your needs.
+ * When your component renders, `useMaintenanceCalendarQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useMaintenanceCalendarQuery({
+ *   variables: {
+ *      homeId: // value for 'homeId'
+ *   },
+ * });
+ */
+export function useMaintenanceCalendarQuery(baseOptions?: Apollo.QueryHookOptions<MaintenanceCalendarQuery, MaintenanceCalendarQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<MaintenanceCalendarQuery, MaintenanceCalendarQueryVariables>(MaintenanceCalendarDocument, options);
+      }
+export function useMaintenanceCalendarLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<MaintenanceCalendarQuery, MaintenanceCalendarQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<MaintenanceCalendarQuery, MaintenanceCalendarQueryVariables>(MaintenanceCalendarDocument, options);
+        }
+// @ts-ignore
+export function useMaintenanceCalendarSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<MaintenanceCalendarQuery, MaintenanceCalendarQueryVariables>): Apollo.UseSuspenseQueryResult<MaintenanceCalendarQuery, MaintenanceCalendarQueryVariables>;
+export function useMaintenanceCalendarSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<MaintenanceCalendarQuery, MaintenanceCalendarQueryVariables>): Apollo.UseSuspenseQueryResult<MaintenanceCalendarQuery | undefined, MaintenanceCalendarQueryVariables>;
+export function useMaintenanceCalendarSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<MaintenanceCalendarQuery, MaintenanceCalendarQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<MaintenanceCalendarQuery, MaintenanceCalendarQueryVariables>(MaintenanceCalendarDocument, options);
+        }
+export type MaintenanceCalendarQueryHookResult = ReturnType<typeof useMaintenanceCalendarQuery>;
+export type MaintenanceCalendarLazyQueryHookResult = ReturnType<typeof useMaintenanceCalendarLazyQuery>;
+export type MaintenanceCalendarSuspenseQueryHookResult = ReturnType<typeof useMaintenanceCalendarSuspenseQuery>;
+export type MaintenanceCalendarQueryResult = Apollo.QueryResult<MaintenanceCalendarQuery, MaintenanceCalendarQueryVariables>;

@@ -2,7 +2,7 @@ import { builder } from "../builder";
 import { MoistureEnum, SunlightEnum } from "../enums";
 import { PlantingFilter } from "./planting";
 
-builder.prismaObject("Bed", {
+export const BedRef = builder.prismaObject("Bed", {
   fields: (t) => ({
     id: t.exposeID("id"),
     yard: t.relation("yard"),

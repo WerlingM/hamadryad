@@ -17,14 +17,14 @@ export function PageLayout({ title, actions, back, children }: PageLayoutProps) 
       <AppHeader />
       <main style={{ maxWidth: "800px", margin: "0 auto", padding: "24px" }}>
         {back && (
-          <Link to={back.to} style={{ ...row, gap: "4px", display: "inline-flex", marginBottom: "8px" }}>
+          <Link to={back.to} className="no-print" style={{ ...row, gap: "4px", display: "inline-flex", marginBottom: "8px" }}>
             <ArrowLeft size={16} aria-hidden />
             {back.label}
           </Link>
         )}
         <div style={{ ...row, justifyContent: "space-between", marginBottom: "16px" }}>
           <h1 style={{ margin: 0 }}>{title}</h1>
-          {actions && <div style={row}>{actions}</div>}
+          {actions && <div className="no-print" style={row}>{actions}</div>}
         </div>
         {children}
       </main>

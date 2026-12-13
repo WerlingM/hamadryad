@@ -15,7 +15,7 @@ export const ExternalLinkRef = builder.objectRef<ExternalLinkShape>("ExternalLin
   }),
 });
 
-const CatalogSpeciesRef = builder.prismaObject("CatalogSpecies", {
+export const CatalogSpeciesRef = builder.prismaObject("CatalogSpecies", {
   description: "A plant species in the shared catalog.",
   fields: (t) => ({
     id: t.exposeID("id"),

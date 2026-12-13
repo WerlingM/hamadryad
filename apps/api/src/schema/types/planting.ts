@@ -10,7 +10,7 @@ export const PlantingFilter = builder.inputType("PlantingFilter", {
   }),
 });
 
-builder.prismaObject("Planting", {
+export const PlantingRef = builder.prismaObject("Planting", {
   description: "A catalog species growing (or planned) in a bed.",
   fields: (t) => ({
     id: t.exposeID("id"),
