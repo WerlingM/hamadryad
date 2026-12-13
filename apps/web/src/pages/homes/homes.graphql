@@ -20,6 +20,7 @@ fragment YardFields on Yard {
 query Homes {
   homes {
     ...HomeSummary
+    parcelGeoJson
     yards {
       id
       name

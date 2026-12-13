@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import type { GeoJSONSource } from "maplibre-gl";
 import { useMap } from "./MapContext";
 import { geometryBounds } from "../../lib/geo";
+import { PARCEL_FILL, PARCEL_LINE } from "./mapColors";
 
 const SOURCE_ID = "parcel";
 const EMPTY = { type: "FeatureCollection" as const, features: [] };
@@ -22,13 +23,13 @@ export function ParcelLayer({ geometry }: ParcelLayerProps) {
       id: "parcel-fill",
       type: "fill",
       source: SOURCE_ID,
-      paint: { "fill-color": "#f5d76e", "fill-opacity": 0.15 },
+      paint: { "fill-color": PARCEL_FILL, "fill-opacity": 0.15 },
     });
     map.addLayer({
       id: "parcel-outline",
       type: "line",
       source: SOURCE_ID,
-      paint: { "line-color": "#e0a800", "line-width": 3 },
+      paint: { "line-color": PARCEL_LINE, "line-width": 3 },
     });
     return () => {
       // The map may already be gone if the whole page unmounted.

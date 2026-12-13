@@ -1,17 +1,14 @@
 import { useRef, useState, type ChangeEvent } from "react";
 import { useImportParcelMutation } from "../../gql/graphql";
 import { errorMessage } from "../../lib/errors";
-import { button, errorText, muted } from "../ui/styles";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 
-interface ParcelImportProps {
-  homeId: string;
-  hasParcel: boolean;
-}
-
-/** Upload a GeoJSON file to set or replace the home's lot boundary. */
-export function ParcelImport({ homeId, hasParcel }: ParcelImportProps) {
+/**
+ * File picking and upload for a home's lot boundary. Render `fileInput` somewhere in the tree,
+ * then call `choose()` from any button or menu item to open the file dialog.
+ */
+export function useParcelImport(homeId: string) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [importParcel, { loading }] = useImportParcelMutation();
@@ -33,20 +30,15 @@ export function ParcelImport({ homeId, hasParcel }: ParcelImportProps) {
     }
   };
 
-  return (
-    <div>
-      <input
-        ref={inputRef}
-        type="file"
-        accept=".geojson,.json,application/geo+json,application/json"
-        onChange={handleFile}
-        hidden
-      />
-      <button style={button} onClick={() => inputRef.current?.click()} disabled={loading}>
-        {loading ? "Importing…" : hasParcel ? "Replace lot boundary" : "Import lot boundary"}
-      </button>
-      {!hasParcel && <p style={muted}>Upload a GeoJSON file of your lot, e.g. from your county GIS site.</p>}
-      {error && <p style={errorText}>{error}</p>}
-    </div>
+  const fileInput = (
+    <input
+      ref={inputRef}
+      type="file"
+      accept=".geojson,.json,application/geo+json,application/json"
+      onChange={handleFile}
+      hidden
+    />
   );
+
+  return { fileInput, choose: () => inputRef.current?.click(), loading, error };
 }

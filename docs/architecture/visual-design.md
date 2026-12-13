@@ -2,7 +2,7 @@
 
 [Architecture & Design](index.md) · [Docs home](../index.md)
 
-How Hamadryad looks: the logo, color tokens, icons, and where to get other graphics.
+How Hamadryad looks: the design direction, logo, typography, color tokens, icons, and shared interaction patterns.
 
 ## Logo
 
@@ -23,17 +23,37 @@ Kept here in case the brand direction changes. Swapping one in means copying it 
 | ![Leaf pin](../assets/logo-options/a-leaf-pin.svg) | ![Tree tile](../assets/logo-options/b-tree-tile.svg) | ![Oak leaf](../assets/logo-options/c-oak-leaf.svg) |
 | Strong "map-first" message; leaf veins blur below 32px | Clearest at 16px; works as an app tile | Most on-theme for the name; pale circle disappears on light browser tabs |
 
+## Direction: a field guide
+
+The users are home gardeners planning native plantings, so the UI borrows from field guides and herbarium labels: a serif for names, italic scientific names (the botanical convention), specimen facts in labeled rows, and earthy neutrals. Boldness is spent in one place, the bloom calendar. Everything else stays quiet.
+
+## Typography
+
+Both faces are self-hosted from `@fontsource` packages, imported in `apps/web/src/theme.css`, so the app makes no requests to Google Fonts.
+
+- **Alegreya** (serif): headings, home and plant names, and scientific names in italic (the `.scientific-name` class).
+- **Alegreya Sans**: everything else.
+
+Body text is 17px because Alegreya Sans runs small. Headings follow a 1.25 ratio (h3 1.25rem, h2 1.6rem, h1 2.15rem). Long text such as plant descriptions is capped at about 68 characters per line.
+
 ## Color tokens
 
-UI colors are CSS custom properties in `apps/web/src/theme.css`. Inline styles reference them as `var(--color-…)`, so a palette change happens in one file. The tokens fall into three groups:
+UI colors are CSS custom properties in `apps/web/src/theme.css`. Inline styles reference them as `var(--color-…)`, so a palette change happens in one file.
 
-- **Brand:** primary forest green, soft and border tints of it for chips and highlights, a leaf green, and a cream used inside the logo.
-- **Neutrals:** page background, surface (cards, panels), text, muted text, and three border strengths.
-- **Status:** danger, for destructive actions and errors.
+| Token | Value | Role |
+|---|---|---|
+| `--color-primary` | forest `#2f6b3a` | Brand, primary actions, the header |
+| `--color-text` | bark `#2d2a24` | Body text |
+| `--color-text-muted` | loam `#6b665a` | Secondary text, labels |
+| `--color-bg` | lichen `#f1f3ec` | Page background |
+| `--color-goldenrod` | `#c4922a` | Sunlight icons, the lot boundary, the focus ring |
+| `--color-water` | `#3d7ea6` | Moisture icons |
+| `--color-bloom` | aster violet `#8b5d9a` | Bloom calendar only |
+| `--color-danger` | rust `#a4452c` | Destructive actions and errors |
 
-Use `--color-on-primary` for text and icons placed on the primary green, not `--color-surface`.
+Use `--color-on-primary` for text and icons placed on the primary green, not `--color-surface`. Terracotta was ruled out on purpose: on a cream background with a serif, it's the stock look of generated designs.
 
-**Exception: map layers.** MapLibre paint properties can't read CSS variables, so the colors for parcel outlines, bed fills, the draw tool, and sunlight swatches stay as hex values in the map components and `lib/bedAttributes.ts`. Those colors are picked for contrast against street and satellite base maps, not to match the UI palette.
+**Exception: map layers.** MapLibre paint properties can't read CSS variables, so map colors are hex values: the lot boundary in `components/map/mapColors.ts`, bed fills (`SUNLIGHT_COLORS`) in `lib/bedAttributes.ts`. They're picked for contrast against street and satellite base maps. The lot line matches the goldenrod token.
 
 ## Icons
 
@@ -42,11 +62,26 @@ UI icons come from [Lucide](https://lucide.dev) (`lucide-react`, ISC license). L
 Conventions:
 
 - Use Lucide only. Don't mix in other icon sets or Unicode symbols used as icons (▸, ×, ←).
-- Sizes: 16px inside buttons and links, 18px for navigation and panel controls.
-- Decorative icons that sit next to a text label get `aria-hidden`. An icon-only button needs an `aria-label`.
-- Shared button styles are `inline-flex` with a gap, so an icon and its label line up without extra wrapping markup.
+- Sizes: 16px inside buttons and links, 18–20px for navigation and panel controls.
+- **An icon that carries information gets a tooltip.** Use `InfoIcon` (or `Tooltip` directly) from `components/ui/`: it shows the label on hover and on keyboard focus, and gives the icon an accessible name. The sunlight and moisture icons (`ConditionIcons.tsx`), the bed color swatch, the bloom calendar, and the "no lot boundary" placeholder all follow this rule.
+- An icon next to a visible text label is decorative: it gets `aria-hidden` and no tooltip. An icon-only button needs an `aria-label`.
+
+**Sunlight and moisture.** Sunlight is a sun, a cloud with sun, or a cloud. Moisture is a gauge of one to three drops, with waves for wet. A "variable" value shows both ends of its range (sun and cloud; drop and waves).
 
 **Map symbols (future).** Point markers for plantings (Sprint 6) should start from the same Lucide glyphs, registered with MapLibre as images, so the map and the UI share one visual language.
+
+## Signature elements
+
+- **Bloom calendar** (`components/catalog/BloomCalendar.tsx`): a twelve-month strip with the bloom months filled in aster violet, on catalog cards and, larger, on the plant page. The current month's initial is bold so "what's flowering now" reads at a glance. Windows that wrap the year (Nov–Feb) are handled.
+- **Lot thumbnails** (`components/homes/LotThumbnail.tsx`): each home in the list shows its lot outline, drawn from the imported parcel geometry.
+- **Map legend**: explains bed colors and the lot line; it sits bottom-left on wide screens and under the base map toggle on phones.
+
+## Interaction patterns
+
+- **Actions menu.** Edit, delete, and rarely used actions for a home, yard, or bed live behind a "⋯" button (`components/ui/ActionMenu.tsx`), with destructive items in rust at the bottom. This keeps one primary action visible (for example **Draw a bed**). The menu supports Escape and the arrow keys.
+- **Account menu.** The header's user menu holds **Sign out**, which calls `POST /auth/logout` to clear the httpOnly refresh cookie.
+- **Responsive layout.** Below 768px the home map page stacks the map (55% of the screen), then the selected bed, then the home's details. Below 640px the header drops the wordmark and user name.
+- **Hover and disabled states.** Shared button styles are inline, so `theme.css` darkens hovered buttons with a filter. Links styled as buttons carry a `data-button` attribute to get the same hover.
 
 ## Other graphics
 

@@ -1,41 +1,149 @@
 /*
- * Design tokens for the web UI. Inline styles reference these as var(--...).
- * MapLibre paint properties can't read CSS variables, so map layer colors are
- * set in the map components instead. See docs/architecture/visual-design.md.
+ * Design tokens and base element styles for the web UI. Inline styles reference the
+ * tokens as var(--...). MapLibre paint properties can't read CSS variables, so map
+ * layer colors live in components/map/mapColors.ts. See docs/architecture/visual-design.md.
  */
+@import "@fontsource/alegreya/500.css";
+@import "@fontsource/alegreya/700.css";
+@import "@fontsource/alegreya/400-italic.css";
+@import "@fontsource/alegreya-sans/400.css";
+@import "@fontsource/alegreya-sans/400-italic.css";
+@import "@fontsource/alegreya-sans/500.css";
+@import "@fontsource/alegreya-sans/700.css";
+
 :root {
   /* Brand */
-  --color-primary: #2f6b3a;
-  --color-primary-soft: #eef3ea;
-  --color-primary-border: #cdd8c8;
+  --color-primary: #2f6b3a; /* forest */
+  --color-primary-soft: #e3ebdc;
+  --color-primary-border: #c5d3bd;
   --color-leaf: #a9cf8f;
   --color-cream: #f4f1e6;
+  --color-goldenrod: #c4922a;
+  --color-water: #3d7ea6;
+  --color-bloom: #8b5d9a; /* aster violet: bloom calendar only */
 
   /* Neutrals */
-  --color-bg: #f6f7f4;
+  --color-bg: #f1f3ec; /* lichen */
   --color-surface: #fff;
-  --color-text: #222;
-  --color-text-muted: #666;
-  --color-border: #ddd;
-  --color-border-subtle: #eee;
-  --color-border-strong: #888;
+  --color-text: #2d2a24; /* bark */
+  --color-text-muted: #6b665a; /* loam */
+  --color-border: #d9dbcf;
+  --color-border-subtle: #e9eae2;
+  --color-border-strong: #9a9789;
   --color-on-primary: #fff;
 
   /* Status */
-  --color-danger: #a33;
+  --color-danger: #a4452c; /* rust */
 
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --focus-ring: var(--color-goldenrod);
+
+  --font-serif: "Alegreya", Georgia, serif;
+  --font-sans: "Alegreya Sans", system-ui, sans-serif;
+
+  --radius: 6px;
+  --shadow-menu: 0 6px 20px rgb(45 42 36 / 0.16);
 }
 
 body {
   margin: 0;
   font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.45;
   color: var(--color-text);
   background: var(--color-bg);
+}
+
+/* Type scale (1.25 ratio). Headings and plant names use the serif. */
+h1,
+h2,
+h3 {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+h1 {
+  font-size: 2.15rem;
+}
+h2 {
+  font-size: 1.6rem;
+}
+h3 {
+  font-size: 1.25rem;
+}
+
+/* Scientific names follow botanical convention: italic serif. */
+.scientific-name {
+  font-family: var(--font-serif);
+  font-style: italic;
+  color: var(--color-text-muted);
+}
+
+a,
+a:visited {
+  color: var(--color-primary);
+}
+
+/* A heading-style link (e.g. a plant name on a card): underline only on hover. */
+.title-link,
+.title-link:visited {
+  color: var(--color-text);
+  text-decoration: none;
+}
+.title-link:hover {
+  text-decoration: underline;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+input,
+select,
+textarea {
+  border: 1px solid var(--color-border-strong);
+  border-radius: 4px;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+}
+
+select {
+  appearance: none;
+  padding-right: 32px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b665a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+}
+
+/* Shared button styles are inline, so hover and disabled states darken via filter. */
+button:not(:disabled):hover,
+a[data-button]:hover {
+  filter: brightness(0.93);
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 /* Lucide icons sit inline with text and never shrink in flex rows. */
 .lucide {
   flex-shrink: 0;
   vertical-align: -0.125em;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
 }

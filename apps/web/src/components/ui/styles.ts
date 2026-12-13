@@ -16,12 +16,15 @@ export const button: CSSProperties = {
   display: "inline-flex",
   alignItems: "center",
   gap: "6px",
-  padding: "8px 14px",
+  padding: "7px 14px",
   border: "1px solid var(--color-border-strong)",
-  borderRadius: "4px",
+  borderRadius: "var(--radius)",
   background: "var(--color-surface)",
+  color: "var(--color-text)",
   cursor: "pointer",
   font: "inherit",
+  fontWeight: 500,
+  textDecoration: "none",
 };
 
 export const primaryButton: CSSProperties = {
@@ -33,9 +36,18 @@ export const primaryButton: CSSProperties = {
 
 export const dangerButton: CSSProperties = { ...button, borderColor: "var(--color-danger)", color: "var(--color-danger)" };
 
+/** A borderless button for icon-only controls (close, more actions). */
+export const iconButton: CSSProperties = {
+  ...button,
+  padding: "4px",
+  border: "1px solid transparent",
+  background: "transparent",
+  color: "var(--color-text-muted)",
+};
+
 export const card: CSSProperties = {
   border: "1px solid var(--color-border)",
-  borderRadius: "6px",
+  borderRadius: "var(--radius)",
   padding: "16px",
   marginBottom: "12px",
   background: "var(--color-surface)",

@@ -18,6 +18,7 @@ Collection fields (`yards`, `beds`, `plantings`) accept a filter argument so the
 Two things don't fit GraphQL cleanly and stay as plain REST:
 
 - `POST /auth/refresh` — reads the httpOnly refresh cookie, returns a new access token, and rotates the refresh cookie. GraphQL's JSON transport isn't a good fit for setting cookies from a mutation response the way the browser needs.
+- `POST /auth/logout` — clears the refresh cookie (the browser can't, since it's httpOnly) and returns 204. Refresh tokens are stateless JWTs, so this doesn't revoke one that was already copied elsewhere.
 - `POST /upload` *(planned)* — multipart file upload, returns a storage path; a GraphQL mutation then references that path. GraphQL multipart upload support is comparatively finicky for the value it adds here.
 
 ## Auth approach

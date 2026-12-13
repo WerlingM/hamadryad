@@ -1,0 +1,48 @@
+.bloom {
+  display: inline-grid;
+  grid-template-columns: repeat(12, 13px);
+  gap: 2px;
+}
+
+.bloom--large {
+  grid-template-columns: repeat(12, 26px);
+  gap: 3px;
+}
+
+.bloom__month {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.bloom__cell {
+  width: 100%;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--color-border-subtle);
+}
+
+.bloom--large .bloom__cell {
+  height: 14px;
+}
+
+.bloom__cell--on {
+  background: var(--color-bloom);
+}
+
+.bloom__initial {
+  font-size: 0.68rem;
+  line-height: 1;
+  color: var(--color-text-muted);
+}
+
+.bloom--large .bloom__initial {
+  font-size: 0.8rem;
+}
+
+/* The current month: bold, so "what's in bloom now" reads at a glance. */
+.bloom__initial--now {
+  font-weight: 700;
+  color: var(--color-text);
+}

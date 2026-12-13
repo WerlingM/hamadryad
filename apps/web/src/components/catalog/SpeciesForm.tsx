@@ -43,9 +43,9 @@ export const EMPTY_SPECIES: SpeciesFormValues = {
   bloomMonthStart: "",
   bloomMonthEnd: "",
   matureHeight: "",
-  heightUnit: "cm",
+  heightUnit: "ft",
   matureSpread: "",
-  spreadUnit: "cm",
+  spreadUnit: "ft",
   tags: "",
   externalLinks: [],
 };

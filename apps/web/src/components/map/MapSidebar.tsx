@@ -1,23 +1,25 @@
 import type { MapHome } from "../../pages/homes/homeOutlet";
-import { HomeActions } from "../homes/HomeActions";
-import { ParcelImport } from "../homes/ParcelImport";
+import { useHomeActions } from "../homes/useHomeActions";
 import { YardList } from "../yards/YardList";
 import { AddBedPanel } from "../beds/AddBedPanel";
-import { muted } from "../ui/styles";
+import { muted, row } from "../ui/styles";
 import { canEdit } from "../../lib/roles";
 
 export function MapSidebar({ home }: { home: MapHome }) {
   const editable = canEdit(home.myRole);
+  const actions = useHomeActions(home);
 
   return (
-    <aside style={{ width: "360px", flexShrink: 0, overflowY: "auto", padding: "16px", background: "var(--color-bg)", borderRight: "1px solid var(--color-border)" }}>
-      <h1 style={{ margin: "0 0 4px" }}>{home.name}</h1>
+    <aside className="home-map__sidebar">
+      <div style={{ ...row, justifyContent: "space-between", alignItems: "flex-start" }}>
+        <h1 style={{ margin: "0 0 2px" }}>{home.name}</h1>
+        {actions.menu}
+      </div>
       <p style={muted}>{home.address}</p>
       {home.notes && <p style={{ whiteSpace: "pre-wrap" }}>{home.notes}</p>}
-      <HomeActions home={home} />
+      {actions.body}
       {editable && (
-        <div style={{ margin: "16px 0", display: "grid", gap: "12px", justifyItems: "start" }}>
-          <ParcelImport homeId={home.id} hasParcel={!!home.parcelGeoJson} />
+        <div style={{ margin: "16px 0" }}>
           <AddBedPanel homeId={home.id} yards={home.yards} />
         </div>
       )}

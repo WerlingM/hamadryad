@@ -79,6 +79,13 @@ async function main() {
     }
   });
 
+  // ── REST: sign out ─────────────────────────────────────────────────────────
+  // The refresh cookie is httpOnly, so only the server can clear it.
+  app.post("/auth/logout", (_req, res) => {
+    res.clearCookie("refresh_token", { path: "/auth/refresh" });
+    res.status(204).end();
+  });
+
   // ── Apollo Server ──────────────────────────────────────────────────────────
   const server = new ApolloServer({
     schema,

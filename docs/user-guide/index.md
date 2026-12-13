@@ -9,21 +9,24 @@
 1. Navigate to the app; you're redirected to the login page if you don't have a valid session.
 2. Sign in with the email/password for your account (an administrator provisions accounts — there is no public sign-up).
 3. Your session refreshes automatically in the background; you generally don't need to log in again unless 30 days pass without using the app.
+4. To sign out, click your name at the top right and choose **Sign out**. On a phone, it's the person icon.
+
+Wherever the app uses an icon to show information, such as a sun for sunlight or drops for moisture, hover over it (or tab to it with the keyboard) to see what it means.
 
 ### Homes
 
-After signing in you land on **Your homes**, a list of every property you have access to, with its address and yards.
+After signing in you land on **Your homes**, a list of every property you have access to, with its address, its yards, and a small drawing of its lot outline once you've imported one.
 
 - **Add a home:** click **Add home**, enter a name and address (notes are optional), and click **Create home**. You become its owner.
 - **Open a home:** click it in the list to open its map, with the home's details and yards in the panel on the left.
-- **Edit a home:** in the panel, click **Edit** to change its name, address, or notes.
-- **Delete a home:** in the panel, click **Delete**. This also deletes all of its yards and beds and can't be undone. Only the home's owner can do this.
+- **Edit a home:** in the panel, click **⋯** next to the home's name and choose **Edit home** to change its name, address, or notes.
+- **Delete a home:** click **⋯** next to the home's name and choose **Delete home**. This also deletes all of its yards and beds and can't be undone. Only the home's owner can do this.
 
 ### The home map
 
-The map shows the area around the home. Use the **Map** / **Satellite** buttons at the top left to switch between a street map and aerial imagery, and the controls at the top right to zoom and rotate (drag with the right mouse button, or two fingers, to tilt or turn).
+The map shows the area around the home. On a phone, the map sits at the top of the page with the home's details below it. Use the **Map** / **Satellite** buttons at the top left to switch between a street map and aerial imagery, and the controls at the top right to zoom and rotate (drag with the right mouse button, or two fingers, to tilt or turn).
 
-**Importing your lot boundary:** click **Import lot boundary** and choose a GeoJSON file (`.geojson` or `.json`) of your property. Many county GIS websites let you download a parcel this way. The map zooms to the lot and outlines it in yellow. To fix a wrong boundary, click **Replace lot boundary** and pick another file.
+**Importing your lot boundary:** click **Import lot boundary** and choose a GeoJSON file (`.geojson` or `.json`) of your property. Many county GIS websites let you download a parcel this way. The map zooms to the lot and outlines it in gold. To fix a wrong boundary, click **⋯** next to the home's name, choose **Replace lot boundary**, and pick another file.
 
 If the import is rejected:
 - *"Coordinates don't look like longitude/latitude"* or *"uses coordinate system …"* — the file is in a local survey coordinate system. Look for a download option labelled WGS 84, EPSG:4326, or "latitude/longitude", or convert the file with a free tool such as QGIS or mapshaper.org.
@@ -35,29 +38,31 @@ Each home is divided into yards, such as the front yard and back yard. They're l
 
 - **See a yard's beds:** each yard lists its beds; click the yard's name to collapse or expand the list.
 - **Add a yard:** fill in the **Add a yard** form with a name and location (front, back, left side, right side, or other) and an optional description.
-- **Rename or change a yard:** click **Edit** next to the yard, change it, and click **Save**.
-- **Delete a yard:** click **Delete** next to the yard. This also deletes the yard's beds.
+- **Rename or change a yard:** click **⋯** next to the yard, choose **Edit yard**, change it, and click **Save**.
+- **Delete a yard:** click **⋯** next to the yard and choose **Delete yard**. This also deletes the yard's beds.
 
 ### Garden beds
 
-Beds are the planted areas within a yard, drawn as shapes on the map. Each bed is colored by how much sun it gets: **orange** for full sun, **teal** for part shade, and **blue** for full shade.
+Beds are the planted areas within a yard, drawn as shapes on the map. Each bed is colored by how much sun it gets: **orange** for full sun, **teal** for part shade, and **blue** for full shade. The legend in the corner of the map shows the colors.
 
 - **Draw a bed:** click **Draw a bed** (you need at least one yard first). Click on the map to place each corner, then click the first point again to close the shape. Press **Esc** or click **Cancel** to stop. Zooming in and switching to **Satellite** makes it easier to trace a bed you can see from above.
 - **Name it:** after you close the shape, fill in the bed's name, which yard it's in, its sunlight and moisture, and an optional description, then click **Save bed**. Click **Redraw** to start the shape over. If the edges of the shape cross each other, the bed is rejected and you'll need to redraw it.
-- **Open a bed:** click it on the map, or click its name under its yard. Its details open in a panel to the right of the map. Click **×** to close the panel.
-- **Edit a bed:** in the bed panel, click **Edit** to change its name, yard, sunlight, moisture, or description.
+- **Open a bed:** click it on the map, or click its name under its yard. Its details open in a panel to the right of the map (below the map on a phone). Click **×** to close the panel.
+- **Edit a bed:** in the bed panel, click **⋯** and choose **Edit bed** to change its name, yard, sunlight, moisture, or description.
 - **Comments:** use the bed panel to keep a dated log of notes, such as what you planted or how it's doing. Newest notes appear first.
-- **Delete a bed:** in the bed panel, click **Delete**. This also deletes its comments.
+- **Delete a bed:** in the bed panel, click **⋯** and choose **Delete bed**. This also deletes its comments.
 
 ### Plant catalog
 
 The plant catalog is a shared list of plant species, open from **Plant catalog** in the top bar. It starts with 45 plants native to Virginia, from wildflowers to shade trees, and everyone who uses the app shares the same catalog.
 
+Each plant in the list shows its sunlight and moisture as icons, its size, and a **bloom calendar**: a strip of twelve months with the bloom months filled in. The current month's letter is bold, so you can see what's flowering now.
+
 - **Search:** type in the search box to match common or scientific names, native range, or description. Partial words work, so "cone" finds Purple Coneflower.
-- **Filter:** pick a **Sunlight** or **Moisture** value to narrow the list. Plants marked "Sun to shade" or "Dry to wet" tolerate a range, so they show up under any specific choice. Click tags such as *pollinator* or *rain-garden* to show only plants with all of the selected tags; click a tag again to remove it.
+- **Filter:** click a **Sunlight** or **Moisture** choice to narrow the list, and click it again to clear it. Plants marked "Sun to shade" or "Dry to wet" tolerate a range, so they show up under any specific choice. Tags are grouped into **Plant type** (tree, shrub, fern…) and **Wildlife and uses** (pollinator, rain-garden…). Click tags to show only plants with all of the selected tags; click a tag again to remove it.
 - **More results:** the list shows 20 plants at a time; click **Load more** at the bottom for the next 20.
-- **See a plant:** click it for its full details: bloom time, mature height and spread, native range, description, tags, and reference links. Going back with **← Plant catalog** or the browser's back button returns you to the list with your search and filters still applied.
-- **Add a plant:** click **Add species**. Common name, scientific name, sunlight, and moisture are required. Set both bloom months or neither; a start month later than the end month (Nov to Feb) means it blooms over the winter. Enter the mature height and mature spread (how wide the plant gets) in cm, m, in, or ft using the unit picker next to each; changing the unit converts the number you typed. Spread is what sets how much room a plant needs in a bed, or how far a shade tree reaches beyond it. Enter tags separated by commas.
+- **See a plant:** click its name for its full details: bloom time, mature height and spread, native range, description, tags, and reference links. Going back with **← Plant catalog** or the browser's back button returns you to the list with your search and filters still applied.
+- **Add a plant:** click **Add species**. Common name, scientific name, sunlight, and moisture are required. Set both bloom months or neither; a start month later than the end month (Nov to Feb) means it blooms over the winter. Enter the mature height and mature spread (how wide the plant gets) in ft, in, m, or cm using the unit picker next to each (feet is the default); changing the unit converts the number you typed. Spread is what sets how much room a plant needs in a bed, or how far a shade tree reaches beyond it. Enter tags separated by commas.
 - **Edit a plant:** on the plant's page, click **Edit**.
 
 Each scientific name can only be in the catalog once.

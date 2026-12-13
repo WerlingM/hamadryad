@@ -1,8 +1,11 @@
+import type { ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useCatalogSpeciesQuery } from "../../gql/graphql";
 import { PageLayout } from "../../components/layout/PageLayout";
 import { TagList } from "../../components/catalog/TagList";
-import { button, card, errorText, muted } from "../../components/ui/styles";
+import { BloomCalendar } from "../../components/catalog/BloomCalendar";
+import { MoistureIcon, SunlightIcon } from "../../components/ui/ConditionIcons";
+import { button, card, errorText, row } from "../../components/ui/styles";
 import { MOISTURE_EXT_LABELS, SUNLIGHT_EXT_LABELS, formatBloom } from "../../lib/catalogAttributes";
 import { formatLength } from "../../lib/lengthUnits";
 import { useCatalogListPath } from "../../stores/catalogStore";
@@ -14,11 +17,27 @@ export function SpeciesDetail() {
   const species = data?.catalogSpecies;
   const catalogPath = useCatalogListPath();
 
-  const facts: [string, string | null][] = species
+  const withIcon = (icon: ReactNode, text: string) => (
+    <span style={{ ...row, gap: "8px" }}>
+      {icon}
+      {text}
+    </span>
+  );
+  const bloom = species && formatBloom(species.bloomMonthStart, species.bloomMonthEnd);
+
+  const facts: [string, ReactNode][] = species
     ? [
-        ["Sunlight", SUNLIGHT_EXT_LABELS[species.sunlight]],
-        ["Moisture", MOISTURE_EXT_LABELS[species.moisture]],
-        ["Bloom time", formatBloom(species.bloomMonthStart, species.bloomMonthEnd)],
+        ["Sunlight", withIcon(<SunlightIcon value={species.sunlight} />, SUNLIGHT_EXT_LABELS[species.sunlight])],
+        ["Moisture", withIcon(<MoistureIcon value={species.moisture} />, MOISTURE_EXT_LABELS[species.moisture])],
+        [
+          "Bloom time",
+          bloom && (
+            <span style={{ display: "grid", gap: "6px", justifyItems: "start" }}>
+              {bloom}
+              <BloomCalendar start={species.bloomMonthStart} end={species.bloomMonthEnd} large />
+            </span>
+          ),
+        ],
         ["Mature height", formatLength(species.matureHeightCm)],
         ["Mature spread", formatLength(species.matureSpreadCm)],
         ["Native range", species.nativeRange ?? null],
@@ -31,7 +50,7 @@ export function SpeciesDetail() {
       back={{ to: catalogPath, label: "Plant catalog" }}
       actions={
         species && (
-          <Link to={`/catalog/${species.id}/edit`} style={{ ...button, textDecoration: "none", color: "inherit" }}>
+          <Link to={`/catalog/${species.id}/edit`} style={button} data-button>
             Edit
           </Link>
         )
@@ -42,10 +61,10 @@ export function SpeciesDetail() {
       {!loading && !error && !species && <p style={errorText}>Species not found.</p>}
       {species && (
         <div style={card}>
-          <p style={{ ...muted, marginTop: 0 }}>
-            <em>{species.scientificName}</em>
+          <p className="scientific-name" style={{ marginTop: 0, fontSize: "1.2rem" }}>
+            {species.scientificName}
           </p>
-          <dl style={{ display: "grid", gridTemplateColumns: "max-content 1fr", gap: "6px 16px", margin: "12px 0" }}>
+          <dl style={{ display: "grid", gridTemplateColumns: "max-content 1fr", gap: "10px 20px", margin: "12px 0" }}>
             {facts
               .filter(([, value]) => value)
               .map(([label, value]) => (
@@ -55,7 +74,7 @@ export function SpeciesDetail() {
                 </div>
               ))}
           </dl>
-          {species.description && <p style={{ whiteSpace: "pre-wrap" }}>{species.description}</p>}
+          {species.description && <p style={{ whiteSpace: "pre-wrap", maxWidth: "68ch" }}>{species.description}</p>}
           <TagList tags={species.tags} />
           {species.externalLinks.length > 0 && (
             <ul style={{ paddingLeft: "20px" }}>

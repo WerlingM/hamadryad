@@ -45,7 +45,7 @@ export function CatalogBrowse() {
     <PageLayout
       title="Plant catalog"
       actions={
-        <Link to="/catalog/new" style={{ ...primaryButton, textDecoration: "none" }}>
+        <Link to="/catalog/new" style={primaryButton} data-button>
           <Plus size={16} aria-hidden />
           Add species
         </Link>

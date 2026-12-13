@@ -2,7 +2,8 @@ import { Link } from "react-router-dom";
 import { Plus } from "lucide-react";
 import { useHomesQuery } from "../../gql/graphql";
 import { PageLayout } from "../../components/layout/PageLayout";
-import { card, errorText, muted, primaryButton } from "../../components/ui/styles";
+import { card, errorText, muted, primaryButton, row } from "../../components/ui/styles";
+import { LotThumbnail } from "../../components/homes/LotThumbnail";
 
 export function HomesList() {
   const { data, loading, error } = useHomesQuery();
@@ -12,7 +13,7 @@ export function HomesList() {
     <PageLayout
       title="Your homes"
       actions={
-        <Link to="/homes/new" style={{ ...primaryButton, textDecoration: "none" }}>
+        <Link to="/homes/new" style={primaryButton} data-button>
           <Plus size={16} aria-hidden />
           Add home
         </Link>
@@ -25,14 +26,15 @@ export function HomesList() {
       )}
       {homes.map((home) => (
         <Link key={home.id} to={`/homes/${home.id}`} style={{ color: "inherit", textDecoration: "none" }}>
-          <div style={card}>
-            <strong>{home.name}</strong>
-            <p style={muted}>{home.address}</p>
-            <p style={muted}>
-              {home.yards.length === 0
-                ? "No yards"
-                : home.yards.map((yard) => yard.name).join(" · ")}
-            </p>
+          <div style={{ ...card, ...row, gap: "16px" }}>
+            <LotThumbnail geometry={home.parcelGeoJson} />
+            <div>
+              <h2 style={{ margin: 0, fontSize: "1.3rem" }}>{home.name}</h2>
+              <p style={muted}>{home.address}</p>
+              <p style={{ ...muted, fontSize: "0.95rem" }}>
+                {home.yards.length === 0 ? "No yards yet" : home.yards.map((yard) => yard.name).join(", ")}
+              </p>
+            </div>
           </div>
         </Link>
       ))}

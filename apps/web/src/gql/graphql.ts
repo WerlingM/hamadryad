@@ -597,7 +597,7 @@ export type YardFieldsFragment = { __typename?: 'Yard', id: string, name: string
 export type HomesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type HomesQuery = { __typename?: 'Query', homes: Array<{ __typename?: 'Home', id: string, name: string, address: string, notes?: string | null, myRole?: MemberRole | null, yards: Array<{ __typename?: 'Yard', id: string, name: string }> }> };
+export type HomesQuery = { __typename?: 'Query', homes: Array<{ __typename?: 'Home', parcelGeoJson?: unknown | null, id: string, name: string, address: string, notes?: string | null, myRole?: MemberRole | null, yards: Array<{ __typename?: 'Yard', id: string, name: string }> }> };
 
 export type HomeQueryVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -1232,6 +1232,7 @@ export const HomesDocument = gql`
     query Homes {
   homes {
     ...HomeSummary
+    parcelGeoJson
     yards {
       id
       name

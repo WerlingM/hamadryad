@@ -24,14 +24,14 @@ export function toCm(value: string, unit: LengthUnit): number | null {
 /** Centimeters -> a form value in `unit`, at that unit's precision. */
 export const fromCm = (cm: number, unit: LengthUnit): string => trim(cm / UNITS[unit].cm, UNITS[unit].decimals);
 
-/** Sensible unit for showing a stored length: meters for trees and large shrubs, centimeters below 1 m. */
-export const defaultLengthUnit = (cm?: number | null): LengthUnit => (cm && cm >= 100 ? "m" : "cm");
+/** Sensible unit for entering a stored length: feet from 1 ft up, inches below (and for a blank field). */
+export const defaultLengthUnit = (cm?: number | null): LengthUnit => (cm && cm >= UNITS.ft.cm ? "ft" : "in");
 
-/** "75 cm (2.5 ft)", "27 m (89 ft)", "25 cm (10 in)"; null when nothing is recorded. */
+/** Imperial first, for US gardeners: "2.5 ft (75 cm)", "89 ft (27 m)", "10 in (25 cm)"; null when nothing is recorded. */
 export function formatLength(cm?: number | null): string | null {
   if (!cm) return null;
   const metric = cm >= 100 ? `${trim(cm / 100, 1)} m` : `${cm} cm`;
   const feet = cm / UNITS.ft.cm;
   const imperial = feet < 1 ? `${Math.round(cm / UNITS.in.cm)} in` : `${trim(feet, feet < 10 ? 1 : 0)} ft`;
-  return `${metric} (${imperial})`;
+  return `${imperial} (${metric})`;
 }

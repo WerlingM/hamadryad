@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { ChevronDown, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronRight, Pencil, Trash2 } from "lucide-react";
 import { useDeleteYardMutation, useUpdateYardMutation, type YardFieldsFragment } from "../../gql/graphql";
 import { errorMessage } from "../../lib/errors";
 import { YARD_LOCATION_LABELS } from "../../lib/yardLocation";
-import { button, card, dangerButton, errorText, muted, row } from "../ui/styles";
+import { card, errorText, muted, row } from "../ui/styles";
+import { ActionMenu } from "../ui/ActionMenu";
 import { YardForm, type YardFormValues } from "./YardForm";
 import { BedList } from "../beds/BedList";
 
@@ -62,13 +63,13 @@ export function YardRow({ homeId, yard, editable }: YardRowProps) {
 
   return (
     <li style={card}>
-      <div style={{ ...row, justifyContent: "space-between" }}>
+      <div style={{ ...row, justifyContent: "space-between", alignItems: "flex-start" }}>
         <button
           onClick={() => setExpanded((v) => !v)}
           aria-expanded={expanded}
           style={{ background: "none", border: "none", padding: 0, textAlign: "left", cursor: "pointer", font: "inherit" }}
         >
-          <strong style={{ ...row, gap: "4px" }}>
+          <strong style={{ ...row, gap: "4px", fontFamily: "var(--font-serif)", fontSize: "1.15rem" }}>
             {expanded ? <ChevronDown size={18} aria-hidden /> : <ChevronRight size={18} aria-hidden />}
             {yard.name}
           </strong>
@@ -77,14 +78,13 @@ export function YardRow({ homeId, yard, editable }: YardRowProps) {
           </p>
         </button>
         {editable && (
-          <div style={row}>
-            <button style={button} onClick={() => setEditing(true)}>
-              Edit
-            </button>
-            <button style={dangerButton} onClick={handleDelete} disabled={deleting}>
-              Delete
-            </button>
-          </div>
+          <ActionMenu
+            label={`Actions for ${yard.name}`}
+            items={[
+              { label: "Edit yard", icon: Pencil, onSelect: () => setEditing(true) },
+              { label: "Delete yard", icon: Trash2, onSelect: handleDelete, danger: true, disabled: deleting },
+            ]}
+          />
         )}
       </div>
       {expanded && (

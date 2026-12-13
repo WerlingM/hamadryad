@@ -1,0 +1,68 @@
+.app-header {
+  --focus-ring: var(--color-on-primary);
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 10px 24px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.app-header__brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.app-header__brand,
+.app-header__brand:visited {
+  color: var(--color-on-primary);
+}
+
+.app-header__nav {
+  display: flex;
+  gap: 20px;
+  flex: 1;
+}
+
+.app-header__link,
+.app-header__link:visited {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  border-bottom: 2px solid transparent;
+  color: var(--color-on-primary);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.app-header__link.active {
+  border-bottom-color: var(--color-leaf);
+}
+
+.app-header__user-name {
+  max-width: 12em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Phones: drop the wordmark and user name, keeping the logo, both nav links, and the account icon. */
+@media (max-width: 640px) {
+  .app-header {
+    gap: 16px;
+    padding: 8px 12px;
+  }
+  .app-header__wordmark,
+  .app-header__user-name {
+    display: none;
+  }
+  .app-header__nav {
+    gap: 14px;
+  }
+}

@@ -1,6 +1,14 @@
+import type { ReactNode } from "react";
 import { useCatalogTagsQuery, type MoistureExt, type SunlightExt } from "../../gql/graphql";
-import { MOISTURE_EXT_LABELS, MOISTURE_EXT_VALUES, SUNLIGHT_EXT_LABELS, SUNLIGHT_EXT_VALUES } from "../../lib/catalogAttributes";
-import { field, input, row } from "../ui/styles";
+import {
+  MOISTURE_EXT_LABELS,
+  MOISTURE_EXT_VALUES,
+  PLANT_TYPE_TAGS,
+  SUNLIGHT_EXT_LABELS,
+  SUNLIGHT_EXT_VALUES,
+} from "../../lib/catalogAttributes";
+import { ConditionGlyphs, MOISTURE_ICONS, SUNLIGHT_ICONS } from "../ui/ConditionIcons";
+import { input } from "../ui/styles";
 import { selectedChip, tagChip } from "./TagList";
 
 export interface CatalogFilterValues {
@@ -17,18 +25,25 @@ interface CatalogFiltersProps {
   onChange: (values: CatalogFilterValues) => void;
 }
 
-/** Search box, sunlight/moisture selects, and toggleable tag chips for the catalog browser. */
+/** Search box plus rows of toggle chips: sunlight, moisture, plant type, and wildlife/use tags. */
 export function CatalogFilters({ values, onChange }: CatalogFiltersProps) {
   const { data } = useCatalogTagsQuery();
+  const tags = data?.catalogTags ?? [];
   const set = <K extends keyof CatalogFilterValues>(key: K, value: CatalogFilterValues[K]) =>
     onChange({ ...values, [key]: value });
   const toggleTag = (tag: string) =>
     set("tags", values.tags.includes(tag) ? values.tags.filter((t) => t !== tag) : [...values.tags, tag]);
+  const tagChips = (list: string[]) =>
+    list.map((tag) => (
+      <Chip key={tag} pressed={values.tags.includes(tag)} onClick={() => toggleTag(tag)}>
+        {tag}
+      </Chip>
+    ));
 
   return (
-    <div style={{ marginBottom: "16px" }}>
+    <div style={{ marginBottom: "16px", display: "grid", gap: "6px" }}>
       <input
-        style={{ ...input, marginTop: 0, marginBottom: "12px" }}
+        style={{ ...input, marginTop: 0, marginBottom: "6px" }}
         type="search"
         placeholder="Search by name, range, or description (e.g. coneflower)"
         value={values.search}
@@ -36,45 +51,50 @@ export function CatalogFilters({ values, onChange }: CatalogFiltersProps) {
         aria-label="Search the catalog"
         autoFocus
       />
-      <div style={row}>
-        <label style={{ ...field, flex: 1 }}>
-          Sunlight
-          <select style={input} value={values.sunlight} onChange={(e) => set("sunlight", e.target.value as SunlightExt | "")}>
-            <option value="">Any</option>
-            {SUNLIGHT_EXT_VALUES.map((v) => (
-              <option key={v} value={v}>
-                {SUNLIGHT_EXT_LABELS[v]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label style={{ ...field, flex: 1 }}>
-          Moisture
-          <select style={input} value={values.moisture} onChange={(e) => set("moisture", e.target.value as MoistureExt | "")}>
-            <option value="">Any</option>
-            {MOISTURE_EXT_VALUES.map((v) => (
-              <option key={v} value={v}>
-                {MOISTURE_EXT_LABELS[v]}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-      {!!data?.catalogTags.length && (
-        <div role="group" aria-label="Filter by tag">
-          {data.catalogTags.map((tag) => (
-            <button
-              key={tag}
-              type="button"
-              style={{ ...(values.tags.includes(tag) ? selectedChip : tagChip), cursor: "pointer" }}
-              aria-pressed={values.tags.includes(tag)}
-              onClick={() => toggleTag(tag)}
-            >
-              {tag}
-            </button>
-          ))}
-        </div>
+      <FilterRow label="Sunlight">
+        {SUNLIGHT_EXT_VALUES.map((v) => (
+          <Chip key={v} pressed={values.sunlight === v} onClick={() => set("sunlight", values.sunlight === v ? "" : v)}>
+            <ConditionGlyphs icons={SUNLIGHT_ICONS[v]} size={14} />
+            {SUNLIGHT_EXT_LABELS[v]}
+          </Chip>
+        ))}
+      </FilterRow>
+      <FilterRow label="Moisture">
+        {MOISTURE_EXT_VALUES.map((v) => (
+          <Chip key={v} pressed={values.moisture === v} onClick={() => set("moisture", values.moisture === v ? "" : v)}>
+            <ConditionGlyphs icons={MOISTURE_ICONS[v]} size={14} />
+            {MOISTURE_EXT_LABELS[v]}
+          </Chip>
+        ))}
+      </FilterRow>
+      {tags.length > 0 && (
+        <>
+          <FilterRow label="Plant type">{tagChips(tags.filter((t) => PLANT_TYPE_TAGS.has(t)))}</FilterRow>
+          <FilterRow label="Wildlife and uses">{tagChips(tags.filter((t) => !PLANT_TYPE_TAGS.has(t)))}</FilterRow>
+        </>
       )}
     </div>
+  );
+}
+
+function FilterRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div role="group" aria-label={label} style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", columnGap: "4px" }}>
+      <span style={{ width: "9.5rem", flexShrink: 0, fontWeight: 500 }}>{label}</span>
+      <div style={{ flex: "1 1 18rem" }}>{children}</div>
+    </div>
+  );
+}
+
+function Chip({ pressed, onClick, children }: { pressed: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      style={{ ...(pressed ? selectedChip : tagChip), display: "inline-flex", alignItems: "center", gap: "4px", cursor: "pointer" }}
+      aria-pressed={pressed}
+      onClick={onClick}
+    >
+      {children}
+    </button>
   );
 }

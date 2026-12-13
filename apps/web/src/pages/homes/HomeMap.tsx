@@ -9,14 +9,17 @@ import { ParcelLayer } from "../../components/map/ParcelLayer";
 import { BaseLayerToggle } from "../../components/map/BaseLayerToggle";
 import { BedLayer } from "../../components/map/BedLayer";
 import { BedDrawControl } from "../../components/map/BedDrawControl";
+import { MapLegend } from "../../components/map/MapLegend";
 import { errorText } from "../../components/ui/styles";
 import { geometryBounds } from "../../lib/geo";
 import { canEdit } from "../../lib/roles";
 import type { HomeOutletContext } from "./homeOutlet";
+import "./homeMap.css";
 
 /**
  * Core page for a home: sidebar with details and yards beside a full-screen map.
  * Child routes (bed details) render in the <Outlet> to the right of the map.
+ * On phones the map sits on top, followed by the bed panel and then the sidebar.
  */
 export default function HomeMap() {
   const { homeId = "", bedId } = useParams();
@@ -36,17 +39,18 @@ export default function HomeMap() {
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", height: "100vh" }}>
+    <div className="home-map">
       <AppHeader />
-      <div style={{ display: "flex", flex: 1, minHeight: 0 }}>
+      <div className="home-map__body">
         <MapSidebar home={home} />
-        <div style={{ flex: 1, position: "relative" }}>
+        <div className="home-map__map">
           <YardMap initialBounds={geometryBounds(home.parcelGeoJson)}>
             <ParcelLayer geometry={home.parcelGeoJson} />
             <BedLayer beds={beds} selectedId={bedId} onSelect={(id) => navigate(`/homes/${home.id}/beds/${id}`)} />
             <BedDrawControl />
             <BaseLayerToggle />
           </YardMap>
+          {beds.length > 0 && <MapLegend showParcel={!!home.parcelGeoJson} />}
         </div>
         <Outlet context={{ home, editable: canEdit(home.myRole) } satisfies HomeOutletContext} />
       </div>

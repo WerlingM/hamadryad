@@ -32,7 +32,7 @@ apps/
     public/              logo.svg (source of truth for the logo), generated app-icon PNGs, web manifest
     scripts/             build-icons.sh: regenerates the PNG icons from logo.svg
     src/
-      theme.css          design tokens (CSS variables); see Visual Design in the architecture docs
+      theme.css          fonts, design tokens (CSS variables), base element styles; see Visual Design in the architecture docs
       apollo.ts          Apollo Client instance (auth header, token refresh + retry)
       router.tsx         React Router route table
       stores/            Zustand stores (auth token, map UI state)

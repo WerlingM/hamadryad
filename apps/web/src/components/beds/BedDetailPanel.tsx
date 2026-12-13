@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { X } from "lucide-react";
+import { Pencil, Trash2, X } from "lucide-react";
 import { useBedDetailQuery, useDeleteBedMutation, useUpdateBedMutation } from "../../gql/graphql";
 import { errorMessage } from "../../lib/errors";
 import { MOISTURE_LABELS, SUNLIGHT_LABELS } from "../../lib/bedAttributes";
+import { MoistureIcon, SunlightIcon } from "../ui/ConditionIcons";
+import { ActionMenu } from "../ui/ActionMenu";
 import { useHomeOutlet } from "../../pages/homes/homeOutlet";
-import { button, dangerButton, errorText, muted, row } from "../ui/styles";
+import { errorText, iconButton, muted, row } from "../ui/styles";
 import { BedComments } from "./BedComments";
 import { BedForm, type BedFormValues } from "./BedForm";
 import { SunlightSwatch } from "./SunlightSwatch";
@@ -49,15 +51,23 @@ function BedDetail({ bedId }: { bedId: string }) {
   };
 
   return (
-    <aside
-      aria-label="Bed details"
-      style={{ width: "360px", flexShrink: 0, overflowY: "auto", padding: "16px", background: "var(--color-surface)", borderLeft: "1px solid var(--color-border)" }}
-    >
+    <aside aria-label="Bed details" className="home-map__panel">
       <div style={{ ...row, justifyContent: "space-between", alignItems: "flex-start" }}>
         <h2 style={{ margin: 0 }}>{bed?.name ?? "Bed"}</h2>
-        <button style={{ ...button, padding: "4px" }} onClick={close} aria-label="Close bed details">
-          <X size={18} aria-hidden />
-        </button>
+        <div style={{ ...row, gap: "2px" }}>
+          {bed && editable && !editing && (
+            <ActionMenu
+              label={`Actions for ${bed.name}`}
+              items={[
+                { label: "Edit bed", icon: Pencil, onSelect: () => setEditing(true) },
+                { label: "Delete bed", icon: Trash2, onSelect: handleDelete, danger: true, disabled: deleting },
+              ]}
+            />
+          )}
+          <button style={iconButton} onClick={close} aria-label="Close bed details">
+            <X size={20} aria-hidden />
+          </button>
+        </div>
       </div>
 
       {loading && <p>Loading…</p>}
@@ -85,26 +95,20 @@ function BedDetail({ bedId }: { bedId: string }) {
       {bed && !editing && (
         <>
           <p style={muted}>{bed.yard.name}</p>
-          <dl style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: "4px 12px", margin: "12px 0" }}>
-            <dt>Sunlight</dt>
-            <dd style={{ margin: 0 }}>
+          <dl style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: "8px 16px", alignItems: "center", margin: "12px 0" }}>
+            <dt style={{ color: "var(--color-text-muted)" }}>Sunlight</dt>
+            <dd style={{ ...row, margin: 0 }}>
               <SunlightSwatch sunlight={bed.sunlight} />
+              <SunlightIcon value={bed.sunlight} />
               {SUNLIGHT_LABELS[bed.sunlight]}
             </dd>
-            <dt>Moisture</dt>
-            <dd style={{ margin: 0 }}>{MOISTURE_LABELS[bed.moisture]}</dd>
+            <dt style={{ color: "var(--color-text-muted)" }}>Moisture</dt>
+            <dd style={{ ...row, margin: 0 }}>
+              <MoistureIcon value={bed.moisture} />
+              {MOISTURE_LABELS[bed.moisture]}
+            </dd>
           </dl>
           {bed.description && <p style={{ whiteSpace: "pre-wrap" }}>{bed.description}</p>}
-          {editable && (
-            <div style={row}>
-              <button style={button} onClick={() => setEditing(true)}>
-                Edit
-              </button>
-              <button style={dangerButton} onClick={handleDelete} disabled={deleting}>
-                Delete
-              </button>
-            </div>
-          )}
           {error && <p style={errorText}>{error}</p>}
           <BedComments bedId={bed.id} comments={bed.comments} editable={editable} />
         </>
