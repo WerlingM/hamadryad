@@ -861,7 +861,7 @@ Each sprint delivers working, deployable software. Sized for roughly one focused
 
 ---
 
-### Sprint 6 — Plantings
+### Sprint 6 — Plantings ✅ COMPLETE (built 2026-12-13)
 
 **Goal:** Assign plants to beds; track purchase info, photos, and comments.
 
@@ -878,6 +878,17 @@ Each sprint delivers working, deployable software. Sized for roughly one focused
 - Species search picker in "Add Planting" form (queries `catalog`)
 
 **Done when:** Add "3x Echinacea purpurea, purchased from Strange's Nurseries, planted 2024-05-10, $12" to the Front Rain Garden bed, upload a photo, add a comment.
+
+**Build notes:** Verified end to end through the UI on a seed bed. Changes from the plan:
+
+- **No hand-written DataLoader.** The Pothos Prisma plugin already batches relation fields, so `plantingsByBedId` wasn't needed.
+- **Raw upload body, not multer.** `POST /upload` takes the image bytes as the request body, checks the file type by its leading bytes, and needs no new dependency.
+- **Photos are served by signed URL.** The "auth-checked" `GET /uploads/:path` became signed, expiring URLs, because `<img>` can't send the access token. `PlantingPhoto` exposes `url` instead of `storagePath`.
+- **Photos shrink in the browser.** They're cut to 2048 px JPEG before upload, which keeps server storage small and strips location data.
+- **Species deletion.** `deleteCatalogSpecies`, deferred from Sprint 5, is refused while plantings use the species.
+- **Photo files are deleted** whenever their rows go, including by cascade from a bed, yard, or home delete.
+
+Also added: a `planting(id)` query, a warning icon when a species' sun or moisture needs don't match the bed, and a shared comment log component for beds and plantings. Details in the [API docs](docs/architecture/api.md#photos) and [data model](docs/architecture/data-model.md#planting-implemented).
 
 ---
 

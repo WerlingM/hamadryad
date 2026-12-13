@@ -9,6 +9,7 @@ import { ActionMenu } from "../ui/ActionMenu";
 import { useHomeOutlet } from "../../pages/homes/homeOutlet";
 import { errorText, iconButton, muted, row } from "../ui/styles";
 import { BedComments } from "./BedComments";
+import { PlantingList } from "../plantings/PlantingList";
 import { BedForm, type BedFormValues } from "./BedForm";
 import { SunlightSwatch } from "./SunlightSwatch";
 
@@ -110,6 +111,7 @@ function BedDetail({ bedId }: { bedId: string }) {
           </dl>
           {bed.description && <p style={{ whiteSpace: "pre-wrap" }}>{bed.description}</p>}
           {error && <p style={errorText}>{error}</p>}
+          <PlantingList homeId={home.id} bed={bed} plantings={bed.plantings} editable={editable} />
           <BedComments bedId={bed.id} comments={bed.comments} editable={editable} />
         </>
       )}

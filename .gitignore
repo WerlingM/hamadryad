@@ -80,3 +80,6 @@ node_modules
 
 # Build output
 dist
+
+# Uploaded photos in local dev (production uses the uploads volume)
+apps/api/uploads/

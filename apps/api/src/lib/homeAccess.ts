@@ -85,3 +85,25 @@ export function requireBedRole(ctx: GraphQLContext, bedId: string, allowed: Memb
     return bed?.yard.homeId ?? null;
   });
 }
+
+/** Check the user's role on a planting's home. Returns the home ID. */
+export function requirePlantingRole(ctx: GraphQLContext, plantingId: string, allowed: MemberRole[]): Promise<string> {
+  return requireChildRole(ctx, "Planting", plantingId, allowed, async (id) => {
+    const planting = await ctx.prisma.planting.findUnique({
+      where: { id },
+      select: { bed: { select: { yard: { select: { homeId: true } } } } },
+    });
+    return planting?.bed.yard.homeId ?? null;
+  });
+}
+
+/** Check the user's role on a planting photo's home. Returns the home ID. */
+export function requirePlantingPhotoRole(ctx: GraphQLContext, photoId: string, allowed: MemberRole[]): Promise<string> {
+  return requireChildRole(ctx, "Photo", photoId, allowed, async (id) => {
+    const photo = await ctx.prisma.plantingPhoto.findUnique({
+      where: { id },
+      select: { planting: { select: { bed: { select: { yard: { select: { homeId: true } } } } } } },
+    });
+    return photo?.planting.bed.yard.homeId ?? null;
+  });
+}

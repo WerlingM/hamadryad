@@ -15,7 +15,8 @@ apps/
     src/
       index.ts          Express + Apollo Server entry point
       context.ts        per-request GraphQL context (auth lookup, prisma client)
-      lib/               auth (JWT/bcrypt), prisma client, home access checks, input validation
+      lib/               auth (JWT/bcrypt), prisma client, home access checks, input validation, photo storage and signed URLs
+      routes/            REST routes outside GraphQL (photo upload and serving)
       schema/
         builder.ts       the single Pothos SchemaBuilder instance
         scalars.ts       DateTime / Date / JSON scalars
@@ -23,6 +24,7 @@ apps/
         types/           Pothos object types (one file per GraphQL type)
         queries/         root Query fields
         mutations/       root Mutation fields
+    uploads/            uploaded photos in local dev (gitignored; production uses the `uploads` volume, set by UPLOAD_DIR)
     prisma/
       schema.prisma      database schema (source of truth)
       migrations/

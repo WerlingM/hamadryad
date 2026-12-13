@@ -27,7 +27,7 @@ export function SpeciesCard({ species }: { species: CatalogSpeciesSummaryFragmen
         </div>
         <div style={{ ...row, gap: "12px" }}>
           <SunlightIcon value={species.sunlight} />
-          <MoistureIcon value={species.moisture} />
+          <MoistureIcon value={species.moisture} align="end" />
         </div>
       </div>
       <div style={{ ...row, flexWrap: "wrap", gap: "4px 20px" }}>

@@ -15,11 +15,11 @@ Collection fields (`yards`, `beds`, `plantings`) accept a filter argument so the
 
 ## REST endpoints (alongside GraphQL)
 
-Two things don't fit GraphQL cleanly and stay as plain REST:
+A few things don't fit GraphQL cleanly and stay as plain REST:
 
 - `POST /auth/refresh` — reads the httpOnly refresh cookie, returns a new access token, and rotates the refresh cookie. GraphQL's JSON transport isn't a good fit for setting cookies from a mutation response the way the browser needs.
 - `POST /auth/logout` — clears the refresh cookie (the browser can't, since it's httpOnly) and returns 204. Refresh tokens are stateless JWTs, so this doesn't revoke one that was already copied elsewhere.
-- `POST /upload` *(planned)* — multipart file upload, returns a storage path; a GraphQL mutation then references that path. GraphQL multipart upload support is comparatively finicky for the value it adds here.
+- `POST /upload` and `GET /uploads/:name` — photo upload and serving; see [Photos](#photos). GraphQL multipart upload support is comparatively finicky for the value it adds here.
 
 ## Auth approach
 
@@ -38,8 +38,8 @@ Every home-related query and mutation requires sign-in and checks the caller's `
 | Action | Allowed roles |
 |---|---|
 | See a home and its yards (`homes`, `home`) | Owner, Editor, Viewer |
-| See beds and their comments (`bed`) | Owner, Editor, Viewer |
-| Edit a home, add/edit/delete yards and beds, comment on beds | Owner, Editor |
+| See beds, plantings, their comments and photos (`bed`, `planting`) | Owner, Editor, Viewer |
+| Edit a home; add, edit, or delete yards, beds, and plantings; comment; add or delete photos | Owner, Editor |
 | Delete a home | Owner |
 
 Non-members get `NOT_FOUND` (not `FORBIDDEN`) so home, yard, and bed IDs aren't confirmed to people who can't see them; `home(id)` simply returns `null`. Members with too low a role get `FORBIDDEN`. `Home.myRole` exposes the caller's role so the UI can hide actions they can't take.
@@ -54,6 +54,7 @@ Error codes the client can rely on: `UNAUTHENTICATED` (missing/expired token —
 
 - **Sprint 4:** `bed(id)`, `Bed.comments` (newest first), `createBed(yardId, input)`, `updateBed(id, input)` (can move a bed to another yard in the same home and replace its outline), `deleteBed`, and `addBedComment(bedId, body)`.
 - **Sprint 5:** `catalog(filter, first, after)`, `catalogSpecies(id)`, `catalogTags`, `createCatalogSpecies(input)`, and `updateCatalogSpecies(id, input)`. Any signed-in user can read and edit the shared catalog.
+- **Sprint 6:** `planting(id)`, `Bed.plantings(filter: PlantingFilter)` (by `status` and/or `speciesId`, oldest first), `Planting.photos` (oldest first) and `Planting.comments` (newest first), `createPlanting(bedId, input)`, `updatePlanting(id, input)`, `deletePlanting`, `addPlantingComment`, `addPlantingPhoto(plantingId, input)`, `deletePlantingPhoto`, `deleteCatalogSpecies`, and `CatalogSpecies.plantingCount`. Relation fields (`Bed.plantings`, `Planting.species`, and so on) are batched by the Pothos Prisma plugin's query planning, so a bed list doesn't cost a query per bed and no hand-written DataLoader is needed. A planting's species must exist in the catalog; `quantity` is 1 or more; `pricePaidCents` is the total for the planting.
 
 ### Catalog search and pagination
 
@@ -66,6 +67,17 @@ Error codes the client can rely on: `UNAUTHENTICATED` (missing/expired token —
 - `tags` — species having every listed tag. Tags are normalized the same way as on save.
 
 A duplicate `scientificName` on create or update returns `BAD_USER_INPUT`.
+
+### Photos
+
+Adding a photo takes two steps:
+
+1. `POST /upload` with the raw image bytes as the body (`Content-Type: image/jpeg`, `image/png`, or `image/webp`; up to 10 MB) and the access token in `Authorization`. The server checks the file's leading bytes (never the client's content type), saves it under a random name, and returns `201 { storagePath }`. It returns 401 without a valid token and 400 for anything that isn't one of those image types. The web client first shrinks photos to at most 2048 px on the long edge and re-encodes them as JPEG, which also strips EXIF data such as location.
+2. `addPlantingPhoto(plantingId, { storagePath, caption, takenAt })`, where the home's access rules apply. A path that doesn't name an uploaded file, or one already attached, is rejected.
+
+`PlantingPhoto.url` is a signed URL, `/uploads/<name>?expires=…&sig=…`. Signing is needed because `<img>` tags can't send the `Authorization` header and the access token lives only in memory. Only people who can see the planting receive URLs. The signature is an HMAC keyed from `JWT_SECRET`, and links expire at the end of the next UTC day. Expiry is rounded to a day so a photo's URL stays stable and browsers can cache it (`Cache-Control: private`). `GET /uploads/:name` returns 404 for a bad, tampered, or expired signature. Logic lives in `apps/api/src/lib/photoStorage.ts` and `apps/api/src/routes/uploads.ts`.
+
+Files uploaded but never attached aren't cleaned up yet; see the [backlog](../developer-guide/backlog.md).
 
 `importParcel` accepts a FeatureCollection, Feature, or bare Polygon/MultiPolygon in WGS 84 longitude/latitude. It rejects files in other coordinate systems (a common county GIS default) with a message asking for an EPSG:4326 export, drops elevation values, closes open rings, and caps files at 100,000 points (requests are capped at 5 MB).
 

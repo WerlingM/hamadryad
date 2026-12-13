@@ -16,9 +16,9 @@ const lengthCm = z
   .max(10000, "must be 100 m (328 ft) or less")
   .nullable()
   .optional();
-const optionalText = (max: number) => z.string().trim().max(max).nullable().optional().transform((v) => v || null);
+export const optionalText = (max: number) => z.string().trim().max(max).nullable().optional().transform((v) => v || null);
 
-const externalLink = z.object({
+export const externalLink = z.object({
   label: z.string().trim().min(1, "is required").max(100),
   url: z
     .string()

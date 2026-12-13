@@ -2,6 +2,7 @@ import { z } from "zod";
 import { builder } from "../builder";
 import { CAN_EDIT, OWNER_ONLY, requireHomeRole, requireUser } from "../../lib/homeAccess";
 import { parseInput } from "../../lib/validation";
+import { deleteWithPhotos } from "../../lib/photoCleanup";
 
 const name = z.string().trim().min(1, "is required").max(200);
 const address = z.string().trim().min(1, "is required").max(500);
@@ -68,7 +69,9 @@ builder.mutationField("deleteHome", (t) =>
     args: { id: t.arg.id({ required: true }) },
     resolve: async (_root, { id }, ctx) => {
       await requireHomeRole(ctx, String(id), OWNER_ONLY);
-      await ctx.prisma.home.delete({ where: { id: String(id) } });
+      await deleteWithPhotos(ctx, { planting: { bed: { yard: { homeId: String(id) } } } }, () =>
+        ctx.prisma.home.delete({ where: { id: String(id) } })
+      );
       return true;
     },
   })

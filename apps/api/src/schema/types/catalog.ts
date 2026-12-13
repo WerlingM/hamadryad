@@ -8,7 +8,7 @@ export interface ExternalLinkShape {
   url: string;
 }
 
-const ExternalLinkRef = builder.objectRef<ExternalLinkShape>("ExternalLink").implement({
+export const ExternalLinkRef = builder.objectRef<ExternalLinkShape>("ExternalLink").implement({
   fields: (t) => ({
     label: t.exposeString("label"),
     url: t.exposeString("url"),
@@ -39,6 +39,9 @@ const CatalogSpeciesRef = builder.prismaObject("CatalogSpecies", {
     externalLinks: t.field({
       type: [ExternalLinkRef],
       resolve: (species) => (Array.isArray(species.externalLinks) ? species.externalLinks : []) as unknown as ExternalLinkShape[],
+    }),
+    plantingCount: t.relationCount("plantings", {
+      description: "Plantings of this species across all homes; it can't be deleted while this is above zero.",
     }),
     createdAt: t.expose("createdAt", { type: "DateTime" }),
     updatedAt: t.expose("updatedAt", { type: "DateTime" }),

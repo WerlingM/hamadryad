@@ -5,6 +5,7 @@ import { HomesList } from "./pages/homes/HomesList";
 import { HomeFormPage } from "./pages/homes/HomeFormPage";
 import { ProtectedRoute } from "./components/layout/ProtectedRoute";
 import { BedDetailPanel } from "./components/beds/BedDetailPanel";
+import { PlantingDetailPanel } from "./components/plantings/PlantingDetailPanel";
 import { CatalogBrowse } from "./pages/catalog/CatalogBrowse";
 import { SpeciesDetail } from "./pages/catalog/SpeciesDetail";
 import { SpeciesFormPage } from "./pages/catalog/SpeciesFormPage";
@@ -26,7 +27,10 @@ export const router = createBrowserRouter([
   {
     path: "/homes/:homeId",
     element: protect(<HomeMap />),
-    children: [{ path: "beds/:bedId", element: <BedDetailPanel /> }],
+    children: [
+      { path: "beds/:bedId", element: <BedDetailPanel /> },
+      { path: "beds/:bedId/plantings/:plantingId", element: <PlantingDetailPanel /> },
+    ],
   },
   { path: "/homes/:homeId/edit", element: protect(<HomeFormPage />) },
   { path: "/catalog", element: protect(<CatalogBrowse />) },

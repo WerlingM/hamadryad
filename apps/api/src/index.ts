@@ -12,6 +12,7 @@ import {
   signRefreshToken,
 } from "./lib/auth";
 import { prisma } from "./lib/prisma";
+import { registerUploadRoutes } from "./routes/uploads";
 
 const PORT = parseInt(process.env.API_PORT ?? "3001", 10);
 const IS_DEV = process.env.NODE_ENV !== "production";
@@ -85,6 +86,9 @@ async function main() {
     res.clearCookie("refresh_token", { path: "/auth/refresh" });
     res.status(204).end();
   });
+
+  // ── REST: photo upload and serving ─────────────────────────────────────────
+  registerUploadRoutes(app);
 
   // ── Apollo Server ──────────────────────────────────────────────────────────
   const server = new ApolloServer({

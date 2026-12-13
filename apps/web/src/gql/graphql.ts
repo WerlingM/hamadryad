@@ -38,10 +38,17 @@ export type Bed = {
   id: Scalars['ID']['output'];
   moisture: Moisture;
   name: Scalars['String']['output'];
+  /** Plantings in this bed, oldest first. */
+  plantings: Array<Planting>;
   sortOrder: Scalars['Int']['output'];
   sunlight: Sunlight;
   updatedAt: Scalars['DateTime']['output'];
   yard: Yard;
+};
+
+
+export type BedPlantingsArgs = {
+  filter?: InputMaybe<PlantingFilter>;
 };
 
 export type BedComment = {
@@ -99,6 +106,8 @@ export type CatalogSpecies = {
   matureSpreadCm?: Maybe<Scalars['Int']['output']>;
   moisture: MoistureExt;
   nativeRange?: Maybe<Scalars['String']['output']>;
+  /** Plantings of this species across all homes; it can't be deleted while this is above zero. */
+  plantingCount: Scalars['Int']['output'];
   scientificName: Scalars['String']['output'];
   sunlight: SunlightExt;
   tags: Array<Scalars['String']['output']>;
@@ -140,6 +149,24 @@ export type CreateHomeInput = {
   address: Scalars['String']['input'];
   name: Scalars['String']['input'];
   notes?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type CreatePlantingInput = {
+  datePlanted?: InputMaybe<Scalars['Date']['input']>;
+  datePurchased?: InputMaybe<Scalars['Date']['input']>;
+  /** Replaces the full list. */
+  externalLinks?: InputMaybe<Array<ExternalLinkInput>>;
+  maintenanceNotes?: InputMaybe<Scalars['String']['input']>;
+  nickname?: InputMaybe<Scalars['String']['input']>;
+  /** Total for all plants in this planting, in cents. */
+  pricePaidCents?: InputMaybe<Scalars['Int']['input']>;
+  /** Defaults to 1. */
+  quantity?: InputMaybe<Scalars['Int']['input']>;
+  /** Where it came from, e.g. a nursery. */
+  source?: InputMaybe<Scalars['String']['input']>;
+  speciesId: Scalars['ID']['input'];
+  /** Defaults to PLANTED. */
+  status?: InputMaybe<PlantingStatus>;
 };
 
 export type CreateYardInput = {
@@ -216,12 +243,19 @@ export type MoistureExt =
 export type Mutation = {
   __typename?: 'Mutation';
   addBedComment: BedComment;
+  addPlantingComment: PlantingComment;
+  addPlantingPhoto: PlantingPhoto;
   createBed: Bed;
   createCatalogSpecies: CatalogSpecies;
   createHome: Home;
+  createPlanting: Planting;
   createYard: Yard;
   deleteBed: Scalars['Boolean']['output'];
+  /** Refused while any planting uses the species; remove or change those plantings first. */
+  deleteCatalogSpecies: Scalars['Boolean']['output'];
   deleteHome: Scalars['Boolean']['output'];
+  deletePlanting: Scalars['Boolean']['output'];
+  deletePlantingPhoto: Scalars['Boolean']['output'];
   deleteYard: Scalars['Boolean']['output'];
   /** Replace the home's parcel boundary from GeoJSON text (FeatureCollection, Feature, or Polygon/MultiPolygon in WGS 84). */
   importParcel: Home;
@@ -230,6 +264,7 @@ export type Mutation = {
   updateBed: Bed;
   updateCatalogSpecies: CatalogSpecies;
   updateHome: Home;
+  updatePlanting: Planting;
   updateYard: Yard;
 };
 
@@ -238,6 +273,20 @@ export type Mutation = {
 export type MutationAddBedCommentArgs = {
   bedId: Scalars['ID']['input'];
   body: Scalars['String']['input'];
+};
+
+
+/** Root mutation type */
+export type MutationAddPlantingCommentArgs = {
+  body: Scalars['String']['input'];
+  plantingId: Scalars['ID']['input'];
+};
+
+
+/** Root mutation type */
+export type MutationAddPlantingPhotoArgs = {
+  input: PlantingPhotoInput;
+  plantingId: Scalars['ID']['input'];
 };
 
 
@@ -261,6 +310,13 @@ export type MutationCreateHomeArgs = {
 
 
 /** Root mutation type */
+export type MutationCreatePlantingArgs = {
+  bedId: Scalars['ID']['input'];
+  input: CreatePlantingInput;
+};
+
+
+/** Root mutation type */
 export type MutationCreateYardArgs = {
   homeId: Scalars['ID']['input'];
   input: CreateYardInput;
@@ -274,7 +330,25 @@ export type MutationDeleteBedArgs = {
 
 
 /** Root mutation type */
+export type MutationDeleteCatalogSpeciesArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+/** Root mutation type */
 export type MutationDeleteHomeArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+/** Root mutation type */
+export type MutationDeletePlantingArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+/** Root mutation type */
+export type MutationDeletePlantingPhotoArgs = {
   id: Scalars['ID']['input'];
 };
 
@@ -326,6 +400,13 @@ export type MutationUpdateHomeArgs = {
 
 
 /** Root mutation type */
+export type MutationUpdatePlantingArgs = {
+  id: Scalars['ID']['input'];
+  input: UpdatePlantingInput;
+};
+
+
+/** Root mutation type */
 export type MutationUpdateYardArgs = {
   id: Scalars['ID']['input'];
   input: UpdateYardInput;
@@ -338,6 +419,68 @@ export type PageInfo = {
   hasPreviousPage: Scalars['Boolean']['output'];
   startCursor?: Maybe<Scalars['String']['output']>;
 };
+
+/** A catalog species growing (or planned) in a bed. */
+export type Planting = {
+  __typename?: 'Planting';
+  bed: Bed;
+  /** Comment log, newest first. */
+  comments: Array<PlantingComment>;
+  createdAt: Scalars['DateTime']['output'];
+  datePlanted?: Maybe<Scalars['Date']['output']>;
+  datePurchased?: Maybe<Scalars['Date']['output']>;
+  externalLinks: Array<ExternalLink>;
+  id: Scalars['ID']['output'];
+  maintenanceNotes?: Maybe<Scalars['String']['output']>;
+  nickname?: Maybe<Scalars['String']['output']>;
+  /** Oldest first. */
+  photos: Array<PlantingPhoto>;
+  /** Total paid for this planting (all `quantity` plants), in cents. */
+  pricePaidCents?: Maybe<Scalars['Int']['output']>;
+  quantity: Scalars['Int']['output'];
+  /** Where it came from, e.g. a nursery. */
+  source?: Maybe<Scalars['String']['output']>;
+  species: CatalogSpecies;
+  status: PlantingStatus;
+  updatedAt: Scalars['DateTime']['output'];
+};
+
+export type PlantingComment = {
+  __typename?: 'PlantingComment';
+  author: User;
+  body: Scalars['String']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  id: Scalars['ID']['output'];
+};
+
+export type PlantingFilter = {
+  speciesId?: InputMaybe<Scalars['ID']['input']>;
+  status?: InputMaybe<PlantingStatus>;
+};
+
+export type PlantingPhoto = {
+  __typename?: 'PlantingPhoto';
+  caption?: Maybe<Scalars['String']['output']>;
+  createdAt: Scalars['DateTime']['output'];
+  id: Scalars['ID']['output'];
+  takenAt?: Maybe<Scalars['Date']['output']>;
+  uploadedBy: User;
+  /** Signed URL for the image, valid until the end of the next UTC day. */
+  url: Scalars['String']['output'];
+};
+
+export type PlantingPhotoInput = {
+  caption?: InputMaybe<Scalars['String']['input']>;
+  /** As returned by POST /upload. */
+  storagePath: Scalars['String']['input'];
+  takenAt?: InputMaybe<Scalars['Date']['input']>;
+};
+
+/** PLANNED: not in the ground yet. PLANTED: growing. REMOVED: died or taken out, kept for history. */
+export type PlantingStatus =
+  | 'PLANNED'
+  | 'PLANTED'
+  | 'REMOVED';
 
 /** Root query type */
 export type Query = {
@@ -353,6 +496,7 @@ export type Query = {
   homes: Array<Home>;
   /** Returns the currently authenticated user, or null. */
   me?: Maybe<User>;
+  planting?: Maybe<Planting>;
 };
 
 
@@ -378,6 +522,12 @@ export type QueryCatalogSpeciesArgs = {
 
 /** Root query type */
 export type QueryHomeArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+/** Root query type */
+export type QueryPlantingArgs = {
   id: Scalars['ID']['input'];
 };
 
@@ -437,6 +587,24 @@ export type UpdateHomeInput = {
   notes?: InputMaybe<Scalars['String']['input']>;
 };
 
+export type UpdatePlantingInput = {
+  datePlanted?: InputMaybe<Scalars['Date']['input']>;
+  datePurchased?: InputMaybe<Scalars['Date']['input']>;
+  /** Replaces the full list. */
+  externalLinks?: InputMaybe<Array<ExternalLinkInput>>;
+  maintenanceNotes?: InputMaybe<Scalars['String']['input']>;
+  nickname?: InputMaybe<Scalars['String']['input']>;
+  /** Total for all plants in this planting, in cents. */
+  pricePaidCents?: InputMaybe<Scalars['Int']['input']>;
+  /** Defaults to 1. */
+  quantity?: InputMaybe<Scalars['Int']['input']>;
+  /** Where it came from, e.g. a nursery. */
+  source?: InputMaybe<Scalars['String']['input']>;
+  speciesId?: InputMaybe<Scalars['ID']['input']>;
+  /** Defaults to PLANTED. */
+  status?: InputMaybe<PlantingStatus>;
+};
+
 export type UpdateYardInput = {
   description?: InputMaybe<Scalars['String']['input']>;
   location?: InputMaybe<YardLocation>;
@@ -487,7 +655,7 @@ export type BedDetailQueryVariables = Exact<{
 }>;
 
 
-export type BedDetailQuery = { __typename?: 'Query', bed?: { __typename?: 'Bed', id: string, name: string, description?: string | null, sunlight: Sunlight, moisture: Moisture, sortOrder: number, geometry?: unknown | null, yard: { __typename?: 'Yard', id: string, name: string }, comments: Array<{ __typename?: 'BedComment', id: string, body: string, createdAt: string, author: { __typename?: 'User', id: string, displayName: string } }> } | null };
+export type BedDetailQuery = { __typename?: 'Query', bed?: { __typename?: 'Bed', id: string, name: string, description?: string | null, sunlight: Sunlight, moisture: Moisture, sortOrder: number, geometry?: unknown | null, yard: { __typename?: 'Yard', id: string, name: string }, comments: Array<{ __typename?: 'BedComment', id: string, body: string, createdAt: string, author: { __typename?: 'User', id: string, displayName: string } }>, plantings: Array<{ __typename?: 'Planting', id: string, nickname?: string | null, quantity: number, status: PlantingStatus, datePlanted?: string | null, species: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, sunlight: SunlightExt, moisture: MoistureExt, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, matureHeightCm?: number | null, matureSpreadCm?: number | null, tags: Array<string> }, photos: Array<{ __typename?: 'PlantingPhoto', id: string, url: string }> }> } | null };
 
 export type CreateBedMutationVariables = Exact<{
   yardId: Scalars['ID']['input'];
@@ -519,6 +687,70 @@ export type AddBedCommentMutationVariables = Exact<{
 
 
 export type AddBedCommentMutation = { __typename?: 'Mutation', addBedComment: { __typename?: 'BedComment', id: string } };
+
+export type PlantingSummaryFragment = { __typename?: 'Planting', id: string, nickname?: string | null, quantity: number, status: PlantingStatus, datePlanted?: string | null, species: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, sunlight: SunlightExt, moisture: MoistureExt, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, matureHeightCm?: number | null, matureSpreadCm?: number | null, tags: Array<string> }, photos: Array<{ __typename?: 'PlantingPhoto', id: string, url: string }> };
+
+export type PlantingFieldsFragment = { __typename?: 'Planting', datePurchased?: string | null, source?: string | null, pricePaidCents?: number | null, maintenanceNotes?: string | null, id: string, nickname?: string | null, quantity: number, status: PlantingStatus, datePlanted?: string | null, externalLinks: Array<{ __typename?: 'ExternalLink', label: string, url: string }>, bed: { __typename?: 'Bed', id: string, name: string, sunlight: Sunlight, moisture: Moisture }, photos: Array<{ __typename?: 'PlantingPhoto', id: string, url: string, caption?: string | null, takenAt?: string | null, createdAt: string }>, comments: Array<{ __typename?: 'PlantingComment', id: string, body: string, createdAt: string, author: { __typename?: 'User', id: string, displayName: string } }>, species: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, sunlight: SunlightExt, moisture: MoistureExt, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, matureHeightCm?: number | null, matureSpreadCm?: number | null, tags: Array<string> } };
+
+export type PlantingDetailQueryVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type PlantingDetailQuery = { __typename?: 'Query', planting?: { __typename?: 'Planting', datePurchased?: string | null, source?: string | null, pricePaidCents?: number | null, maintenanceNotes?: string | null, id: string, nickname?: string | null, quantity: number, status: PlantingStatus, datePlanted?: string | null, externalLinks: Array<{ __typename?: 'ExternalLink', label: string, url: string }>, bed: { __typename?: 'Bed', id: string, name: string, sunlight: Sunlight, moisture: Moisture }, photos: Array<{ __typename?: 'PlantingPhoto', id: string, url: string, caption?: string | null, takenAt?: string | null, createdAt: string }>, comments: Array<{ __typename?: 'PlantingComment', id: string, body: string, createdAt: string, author: { __typename?: 'User', id: string, displayName: string } }>, species: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, sunlight: SunlightExt, moisture: MoistureExt, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, matureHeightCm?: number | null, matureSpreadCm?: number | null, tags: Array<string> } } | null };
+
+export type SpeciesPickerQueryVariables = Exact<{
+  search: Scalars['String']['input'];
+}>;
+
+
+export type SpeciesPickerQuery = { __typename?: 'Query', catalog: { __typename?: 'CatalogConnection', edges: Array<{ __typename?: 'CatalogEdge', node: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, sunlight: SunlightExt, moisture: MoistureExt, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, matureHeightCm?: number | null, matureSpreadCm?: number | null, tags: Array<string> } }> } };
+
+export type CreatePlantingMutationVariables = Exact<{
+  bedId: Scalars['ID']['input'];
+  input: CreatePlantingInput;
+}>;
+
+
+export type CreatePlantingMutation = { __typename?: 'Mutation', createPlanting: { __typename?: 'Planting', datePurchased?: string | null, source?: string | null, pricePaidCents?: number | null, maintenanceNotes?: string | null, id: string, nickname?: string | null, quantity: number, status: PlantingStatus, datePlanted?: string | null, externalLinks: Array<{ __typename?: 'ExternalLink', label: string, url: string }>, bed: { __typename?: 'Bed', id: string, name: string, sunlight: Sunlight, moisture: Moisture }, photos: Array<{ __typename?: 'PlantingPhoto', id: string, url: string, caption?: string | null, takenAt?: string | null, createdAt: string }>, comments: Array<{ __typename?: 'PlantingComment', id: string, body: string, createdAt: string, author: { __typename?: 'User', id: string, displayName: string } }>, species: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, sunlight: SunlightExt, moisture: MoistureExt, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, matureHeightCm?: number | null, matureSpreadCm?: number | null, tags: Array<string> } } };
+
+export type UpdatePlantingMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  input: UpdatePlantingInput;
+}>;
+
+
+export type UpdatePlantingMutation = { __typename?: 'Mutation', updatePlanting: { __typename?: 'Planting', datePurchased?: string | null, source?: string | null, pricePaidCents?: number | null, maintenanceNotes?: string | null, id: string, nickname?: string | null, quantity: number, status: PlantingStatus, datePlanted?: string | null, externalLinks: Array<{ __typename?: 'ExternalLink', label: string, url: string }>, bed: { __typename?: 'Bed', id: string, name: string, sunlight: Sunlight, moisture: Moisture }, photos: Array<{ __typename?: 'PlantingPhoto', id: string, url: string, caption?: string | null, takenAt?: string | null, createdAt: string }>, comments: Array<{ __typename?: 'PlantingComment', id: string, body: string, createdAt: string, author: { __typename?: 'User', id: string, displayName: string } }>, species: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, sunlight: SunlightExt, moisture: MoistureExt, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, matureHeightCm?: number | null, matureSpreadCm?: number | null, tags: Array<string> } } };
+
+export type DeletePlantingMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type DeletePlantingMutation = { __typename?: 'Mutation', deletePlanting: boolean };
+
+export type AddPlantingCommentMutationVariables = Exact<{
+  plantingId: Scalars['ID']['input'];
+  body: Scalars['String']['input'];
+}>;
+
+
+export type AddPlantingCommentMutation = { __typename?: 'Mutation', addPlantingComment: { __typename?: 'PlantingComment', id: string } };
+
+export type AddPlantingPhotoMutationVariables = Exact<{
+  plantingId: Scalars['ID']['input'];
+  input: PlantingPhotoInput;
+}>;
+
+
+export type AddPlantingPhotoMutation = { __typename?: 'Mutation', addPlantingPhoto: { __typename?: 'PlantingPhoto', id: string } };
+
+export type DeletePlantingPhotoMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type DeletePlantingPhotoMutation = { __typename?: 'Mutation', deletePlantingPhoto: boolean };
 
 export type CreateYardMutationVariables = Exact<{
   homeId: Scalars['ID']['input'];
@@ -552,7 +784,7 @@ export type LoginMutation = { __typename?: 'Mutation', login: { __typename?: 'Au
 
 export type CatalogSpeciesSummaryFragment = { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, sunlight: SunlightExt, moisture: MoistureExt, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, matureHeightCm?: number | null, matureSpreadCm?: number | null, tags: Array<string> };
 
-export type CatalogSpeciesFieldsFragment = { __typename?: 'CatalogSpecies', description?: string | null, nativeRange?: string | null, updatedAt: string, id: string, commonName: string, scientificName: string, sunlight: SunlightExt, moisture: MoistureExt, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, matureHeightCm?: number | null, matureSpreadCm?: number | null, tags: Array<string>, externalLinks: Array<{ __typename?: 'ExternalLink', label: string, url: string }> };
+export type CatalogSpeciesFieldsFragment = { __typename?: 'CatalogSpecies', description?: string | null, nativeRange?: string | null, plantingCount: number, updatedAt: string, id: string, commonName: string, scientificName: string, sunlight: SunlightExt, moisture: MoistureExt, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, matureHeightCm?: number | null, matureSpreadCm?: number | null, tags: Array<string>, externalLinks: Array<{ __typename?: 'ExternalLink', label: string, url: string }> };
 
 export type CatalogQueryVariables = Exact<{
   filter?: InputMaybe<CatalogFilter>;
@@ -573,14 +805,14 @@ export type CatalogSpeciesQueryVariables = Exact<{
 }>;
 
 
-export type CatalogSpeciesQuery = { __typename?: 'Query', catalogSpecies?: { __typename?: 'CatalogSpecies', description?: string | null, nativeRange?: string | null, updatedAt: string, id: string, commonName: string, scientificName: string, sunlight: SunlightExt, moisture: MoistureExt, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, matureHeightCm?: number | null, matureSpreadCm?: number | null, tags: Array<string>, externalLinks: Array<{ __typename?: 'ExternalLink', label: string, url: string }> } | null };
+export type CatalogSpeciesQuery = { __typename?: 'Query', catalogSpecies?: { __typename?: 'CatalogSpecies', description?: string | null, nativeRange?: string | null, plantingCount: number, updatedAt: string, id: string, commonName: string, scientificName: string, sunlight: SunlightExt, moisture: MoistureExt, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, matureHeightCm?: number | null, matureSpreadCm?: number | null, tags: Array<string>, externalLinks: Array<{ __typename?: 'ExternalLink', label: string, url: string }> } | null };
 
 export type CreateCatalogSpeciesMutationVariables = Exact<{
   input: CreateCatalogSpeciesInput;
 }>;
 
 
-export type CreateCatalogSpeciesMutation = { __typename?: 'Mutation', createCatalogSpecies: { __typename?: 'CatalogSpecies', description?: string | null, nativeRange?: string | null, updatedAt: string, id: string, commonName: string, scientificName: string, sunlight: SunlightExt, moisture: MoistureExt, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, matureHeightCm?: number | null, matureSpreadCm?: number | null, tags: Array<string>, externalLinks: Array<{ __typename?: 'ExternalLink', label: string, url: string }> } };
+export type CreateCatalogSpeciesMutation = { __typename?: 'Mutation', createCatalogSpecies: { __typename?: 'CatalogSpecies', description?: string | null, nativeRange?: string | null, plantingCount: number, updatedAt: string, id: string, commonName: string, scientificName: string, sunlight: SunlightExt, moisture: MoistureExt, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, matureHeightCm?: number | null, matureSpreadCm?: number | null, tags: Array<string>, externalLinks: Array<{ __typename?: 'ExternalLink', label: string, url: string }> } };
 
 export type UpdateCatalogSpeciesMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -588,7 +820,14 @@ export type UpdateCatalogSpeciesMutationVariables = Exact<{
 }>;
 
 
-export type UpdateCatalogSpeciesMutation = { __typename?: 'Mutation', updateCatalogSpecies: { __typename?: 'CatalogSpecies', description?: string | null, nativeRange?: string | null, updatedAt: string, id: string, commonName: string, scientificName: string, sunlight: SunlightExt, moisture: MoistureExt, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, matureHeightCm?: number | null, matureSpreadCm?: number | null, tags: Array<string>, externalLinks: Array<{ __typename?: 'ExternalLink', label: string, url: string }> } };
+export type UpdateCatalogSpeciesMutation = { __typename?: 'Mutation', updateCatalogSpecies: { __typename?: 'CatalogSpecies', description?: string | null, nativeRange?: string | null, plantingCount: number, updatedAt: string, id: string, commonName: string, scientificName: string, sunlight: SunlightExt, moisture: MoistureExt, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, matureHeightCm?: number | null, matureSpreadCm?: number | null, tags: Array<string>, externalLinks: Array<{ __typename?: 'ExternalLink', label: string, url: string }> } };
+
+export type DeleteCatalogSpeciesMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type DeleteCatalogSpeciesMutation = { __typename?: 'Mutation', deleteCatalogSpecies: boolean };
 
 export type HomeSummaryFragment = { __typename?: 'Home', id: string, name: string, address: string, notes?: string | null, myRole?: MemberRole | null };
 
@@ -650,6 +889,57 @@ export const CatalogSpeciesSummaryFragmentDoc = gql`
   tags
 }
     `;
+export const PlantingSummaryFragmentDoc = gql`
+    fragment PlantingSummary on Planting {
+  id
+  nickname
+  quantity
+  status
+  datePlanted
+  species {
+    ...CatalogSpeciesSummary
+  }
+  photos {
+    id
+    url
+  }
+}
+    ${CatalogSpeciesSummaryFragmentDoc}`;
+export const PlantingFieldsFragmentDoc = gql`
+    fragment PlantingFields on Planting {
+  ...PlantingSummary
+  datePurchased
+  source
+  pricePaidCents
+  maintenanceNotes
+  externalLinks {
+    label
+    url
+  }
+  bed {
+    id
+    name
+    sunlight
+    moisture
+  }
+  photos {
+    id
+    url
+    caption
+    takenAt
+    createdAt
+  }
+  comments {
+    id
+    body
+    createdAt
+    author {
+      id
+      displayName
+    }
+  }
+}
+    ${PlantingSummaryFragmentDoc}`;
 export const CatalogSpeciesFieldsFragmentDoc = gql`
     fragment CatalogSpeciesFields on CatalogSpecies {
   ...CatalogSpeciesSummary
@@ -659,6 +949,7 @@ export const CatalogSpeciesFieldsFragmentDoc = gql`
     label
     url
   }
+  plantingCount
   updatedAt
 }
     ${CatalogSpeciesSummaryFragmentDoc}`;
@@ -714,9 +1005,13 @@ export const BedDetailDocument = gql`
         displayName
       }
     }
+    plantings {
+      ...PlantingSummary
+    }
   }
 }
-    ${BedFieldsFragmentDoc}`;
+    ${BedFieldsFragmentDoc}
+${PlantingSummaryFragmentDoc}`;
 
 /**
  * __useBedDetailQuery__
@@ -886,6 +1181,294 @@ export function useAddBedCommentMutation(baseOptions?: Apollo.MutationHookOption
 export type AddBedCommentMutationHookResult = ReturnType<typeof useAddBedCommentMutation>;
 export type AddBedCommentMutationResult = Apollo.MutationResult<AddBedCommentMutation>;
 export type AddBedCommentMutationOptions = Apollo.BaseMutationOptions<AddBedCommentMutation, AddBedCommentMutationVariables>;
+export const PlantingDetailDocument = gql`
+    query PlantingDetail($id: ID!) {
+  planting(id: $id) {
+    ...PlantingFields
+  }
+}
+    ${PlantingFieldsFragmentDoc}`;
+
+/**
+ * __usePlantingDetailQuery__
+ *
+ * To run a query within a React component, call `usePlantingDetailQuery` and pass it any options that fit your needs.
+ * When your component renders, `usePlantingDetailQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = usePlantingDetailQuery({
+ *   variables: {
+ *      id: // value for 'id'
+ *   },
+ * });
+ */
+export function usePlantingDetailQuery(baseOptions: Apollo.QueryHookOptions<PlantingDetailQuery, PlantingDetailQueryVariables> & ({ variables: PlantingDetailQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<PlantingDetailQuery, PlantingDetailQueryVariables>(PlantingDetailDocument, options);
+      }
+export function usePlantingDetailLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<PlantingDetailQuery, PlantingDetailQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<PlantingDetailQuery, PlantingDetailQueryVariables>(PlantingDetailDocument, options);
+        }
+// @ts-ignore
+export function usePlantingDetailSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<PlantingDetailQuery, PlantingDetailQueryVariables>): Apollo.UseSuspenseQueryResult<PlantingDetailQuery, PlantingDetailQueryVariables>;
+export function usePlantingDetailSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<PlantingDetailQuery, PlantingDetailQueryVariables>): Apollo.UseSuspenseQueryResult<PlantingDetailQuery | undefined, PlantingDetailQueryVariables>;
+export function usePlantingDetailSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<PlantingDetailQuery, PlantingDetailQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<PlantingDetailQuery, PlantingDetailQueryVariables>(PlantingDetailDocument, options);
+        }
+export type PlantingDetailQueryHookResult = ReturnType<typeof usePlantingDetailQuery>;
+export type PlantingDetailLazyQueryHookResult = ReturnType<typeof usePlantingDetailLazyQuery>;
+export type PlantingDetailSuspenseQueryHookResult = ReturnType<typeof usePlantingDetailSuspenseQuery>;
+export type PlantingDetailQueryResult = Apollo.QueryResult<PlantingDetailQuery, PlantingDetailQueryVariables>;
+export const SpeciesPickerDocument = gql`
+    query SpeciesPicker($search: String!) {
+  catalog(filter: {search: $search}, first: 8) {
+    edges {
+      node {
+        ...CatalogSpeciesSummary
+      }
+    }
+  }
+}
+    ${CatalogSpeciesSummaryFragmentDoc}`;
+
+/**
+ * __useSpeciesPickerQuery__
+ *
+ * To run a query within a React component, call `useSpeciesPickerQuery` and pass it any options that fit your needs.
+ * When your component renders, `useSpeciesPickerQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useSpeciesPickerQuery({
+ *   variables: {
+ *      search: // value for 'search'
+ *   },
+ * });
+ */
+export function useSpeciesPickerQuery(baseOptions: Apollo.QueryHookOptions<SpeciesPickerQuery, SpeciesPickerQueryVariables> & ({ variables: SpeciesPickerQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<SpeciesPickerQuery, SpeciesPickerQueryVariables>(SpeciesPickerDocument, options);
+      }
+export function useSpeciesPickerLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<SpeciesPickerQuery, SpeciesPickerQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<SpeciesPickerQuery, SpeciesPickerQueryVariables>(SpeciesPickerDocument, options);
+        }
+// @ts-ignore
+export function useSpeciesPickerSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<SpeciesPickerQuery, SpeciesPickerQueryVariables>): Apollo.UseSuspenseQueryResult<SpeciesPickerQuery, SpeciesPickerQueryVariables>;
+export function useSpeciesPickerSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<SpeciesPickerQuery, SpeciesPickerQueryVariables>): Apollo.UseSuspenseQueryResult<SpeciesPickerQuery | undefined, SpeciesPickerQueryVariables>;
+export function useSpeciesPickerSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<SpeciesPickerQuery, SpeciesPickerQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<SpeciesPickerQuery, SpeciesPickerQueryVariables>(SpeciesPickerDocument, options);
+        }
+export type SpeciesPickerQueryHookResult = ReturnType<typeof useSpeciesPickerQuery>;
+export type SpeciesPickerLazyQueryHookResult = ReturnType<typeof useSpeciesPickerLazyQuery>;
+export type SpeciesPickerSuspenseQueryHookResult = ReturnType<typeof useSpeciesPickerSuspenseQuery>;
+export type SpeciesPickerQueryResult = Apollo.QueryResult<SpeciesPickerQuery, SpeciesPickerQueryVariables>;
+export const CreatePlantingDocument = gql`
+    mutation CreatePlanting($bedId: ID!, $input: CreatePlantingInput!) {
+  createPlanting(bedId: $bedId, input: $input) {
+    ...PlantingFields
+  }
+}
+    ${PlantingFieldsFragmentDoc}`;
+export type CreatePlantingMutationFn = Apollo.MutationFunction<CreatePlantingMutation, CreatePlantingMutationVariables>;
+
+/**
+ * __useCreatePlantingMutation__
+ *
+ * To run a mutation, you first call `useCreatePlantingMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCreatePlantingMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [createPlantingMutation, { data, loading, error }] = useCreatePlantingMutation({
+ *   variables: {
+ *      bedId: // value for 'bedId'
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useCreatePlantingMutation(baseOptions?: Apollo.MutationHookOptions<CreatePlantingMutation, CreatePlantingMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<CreatePlantingMutation, CreatePlantingMutationVariables>(CreatePlantingDocument, options);
+      }
+export type CreatePlantingMutationHookResult = ReturnType<typeof useCreatePlantingMutation>;
+export type CreatePlantingMutationResult = Apollo.MutationResult<CreatePlantingMutation>;
+export type CreatePlantingMutationOptions = Apollo.BaseMutationOptions<CreatePlantingMutation, CreatePlantingMutationVariables>;
+export const UpdatePlantingDocument = gql`
+    mutation UpdatePlanting($id: ID!, $input: UpdatePlantingInput!) {
+  updatePlanting(id: $id, input: $input) {
+    ...PlantingFields
+  }
+}
+    ${PlantingFieldsFragmentDoc}`;
+export type UpdatePlantingMutationFn = Apollo.MutationFunction<UpdatePlantingMutation, UpdatePlantingMutationVariables>;
+
+/**
+ * __useUpdatePlantingMutation__
+ *
+ * To run a mutation, you first call `useUpdatePlantingMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdatePlantingMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updatePlantingMutation, { data, loading, error }] = useUpdatePlantingMutation({
+ *   variables: {
+ *      id: // value for 'id'
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useUpdatePlantingMutation(baseOptions?: Apollo.MutationHookOptions<UpdatePlantingMutation, UpdatePlantingMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdatePlantingMutation, UpdatePlantingMutationVariables>(UpdatePlantingDocument, options);
+      }
+export type UpdatePlantingMutationHookResult = ReturnType<typeof useUpdatePlantingMutation>;
+export type UpdatePlantingMutationResult = Apollo.MutationResult<UpdatePlantingMutation>;
+export type UpdatePlantingMutationOptions = Apollo.BaseMutationOptions<UpdatePlantingMutation, UpdatePlantingMutationVariables>;
+export const DeletePlantingDocument = gql`
+    mutation DeletePlanting($id: ID!) {
+  deletePlanting(id: $id)
+}
+    `;
+export type DeletePlantingMutationFn = Apollo.MutationFunction<DeletePlantingMutation, DeletePlantingMutationVariables>;
+
+/**
+ * __useDeletePlantingMutation__
+ *
+ * To run a mutation, you first call `useDeletePlantingMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useDeletePlantingMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [deletePlantingMutation, { data, loading, error }] = useDeletePlantingMutation({
+ *   variables: {
+ *      id: // value for 'id'
+ *   },
+ * });
+ */
+export function useDeletePlantingMutation(baseOptions?: Apollo.MutationHookOptions<DeletePlantingMutation, DeletePlantingMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<DeletePlantingMutation, DeletePlantingMutationVariables>(DeletePlantingDocument, options);
+      }
+export type DeletePlantingMutationHookResult = ReturnType<typeof useDeletePlantingMutation>;
+export type DeletePlantingMutationResult = Apollo.MutationResult<DeletePlantingMutation>;
+export type DeletePlantingMutationOptions = Apollo.BaseMutationOptions<DeletePlantingMutation, DeletePlantingMutationVariables>;
+export const AddPlantingCommentDocument = gql`
+    mutation AddPlantingComment($plantingId: ID!, $body: String!) {
+  addPlantingComment(plantingId: $plantingId, body: $body) {
+    id
+  }
+}
+    `;
+export type AddPlantingCommentMutationFn = Apollo.MutationFunction<AddPlantingCommentMutation, AddPlantingCommentMutationVariables>;
+
+/**
+ * __useAddPlantingCommentMutation__
+ *
+ * To run a mutation, you first call `useAddPlantingCommentMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useAddPlantingCommentMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [addPlantingCommentMutation, { data, loading, error }] = useAddPlantingCommentMutation({
+ *   variables: {
+ *      plantingId: // value for 'plantingId'
+ *      body: // value for 'body'
+ *   },
+ * });
+ */
+export function useAddPlantingCommentMutation(baseOptions?: Apollo.MutationHookOptions<AddPlantingCommentMutation, AddPlantingCommentMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<AddPlantingCommentMutation, AddPlantingCommentMutationVariables>(AddPlantingCommentDocument, options);
+      }
+export type AddPlantingCommentMutationHookResult = ReturnType<typeof useAddPlantingCommentMutation>;
+export type AddPlantingCommentMutationResult = Apollo.MutationResult<AddPlantingCommentMutation>;
+export type AddPlantingCommentMutationOptions = Apollo.BaseMutationOptions<AddPlantingCommentMutation, AddPlantingCommentMutationVariables>;
+export const AddPlantingPhotoDocument = gql`
+    mutation AddPlantingPhoto($plantingId: ID!, $input: PlantingPhotoInput!) {
+  addPlantingPhoto(plantingId: $plantingId, input: $input) {
+    id
+  }
+}
+    `;
+export type AddPlantingPhotoMutationFn = Apollo.MutationFunction<AddPlantingPhotoMutation, AddPlantingPhotoMutationVariables>;
+
+/**
+ * __useAddPlantingPhotoMutation__
+ *
+ * To run a mutation, you first call `useAddPlantingPhotoMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useAddPlantingPhotoMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [addPlantingPhotoMutation, { data, loading, error }] = useAddPlantingPhotoMutation({
+ *   variables: {
+ *      plantingId: // value for 'plantingId'
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useAddPlantingPhotoMutation(baseOptions?: Apollo.MutationHookOptions<AddPlantingPhotoMutation, AddPlantingPhotoMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<AddPlantingPhotoMutation, AddPlantingPhotoMutationVariables>(AddPlantingPhotoDocument, options);
+      }
+export type AddPlantingPhotoMutationHookResult = ReturnType<typeof useAddPlantingPhotoMutation>;
+export type AddPlantingPhotoMutationResult = Apollo.MutationResult<AddPlantingPhotoMutation>;
+export type AddPlantingPhotoMutationOptions = Apollo.BaseMutationOptions<AddPlantingPhotoMutation, AddPlantingPhotoMutationVariables>;
+export const DeletePlantingPhotoDocument = gql`
+    mutation DeletePlantingPhoto($id: ID!) {
+  deletePlantingPhoto(id: $id)
+}
+    `;
+export type DeletePlantingPhotoMutationFn = Apollo.MutationFunction<DeletePlantingPhotoMutation, DeletePlantingPhotoMutationVariables>;
+
+/**
+ * __useDeletePlantingPhotoMutation__
+ *
+ * To run a mutation, you first call `useDeletePlantingPhotoMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useDeletePlantingPhotoMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [deletePlantingPhotoMutation, { data, loading, error }] = useDeletePlantingPhotoMutation({
+ *   variables: {
+ *      id: // value for 'id'
+ *   },
+ * });
+ */
+export function useDeletePlantingPhotoMutation(baseOptions?: Apollo.MutationHookOptions<DeletePlantingPhotoMutation, DeletePlantingPhotoMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<DeletePlantingPhotoMutation, DeletePlantingPhotoMutationVariables>(DeletePlantingPhotoDocument, options);
+      }
+export type DeletePlantingPhotoMutationHookResult = ReturnType<typeof useDeletePlantingPhotoMutation>;
+export type DeletePlantingPhotoMutationResult = Apollo.MutationResult<DeletePlantingPhotoMutation>;
+export type DeletePlantingPhotoMutationOptions = Apollo.BaseMutationOptions<DeletePlantingPhotoMutation, DeletePlantingPhotoMutationVariables>;
 export const CreateYardDocument = gql`
     mutation CreateYard($homeId: ID!, $input: CreateYardInput!) {
   createYard(homeId: $homeId, input: $input) {
@@ -1228,6 +1811,37 @@ export function useUpdateCatalogSpeciesMutation(baseOptions?: Apollo.MutationHoo
 export type UpdateCatalogSpeciesMutationHookResult = ReturnType<typeof useUpdateCatalogSpeciesMutation>;
 export type UpdateCatalogSpeciesMutationResult = Apollo.MutationResult<UpdateCatalogSpeciesMutation>;
 export type UpdateCatalogSpeciesMutationOptions = Apollo.BaseMutationOptions<UpdateCatalogSpeciesMutation, UpdateCatalogSpeciesMutationVariables>;
+export const DeleteCatalogSpeciesDocument = gql`
+    mutation DeleteCatalogSpecies($id: ID!) {
+  deleteCatalogSpecies(id: $id)
+}
+    `;
+export type DeleteCatalogSpeciesMutationFn = Apollo.MutationFunction<DeleteCatalogSpeciesMutation, DeleteCatalogSpeciesMutationVariables>;
+
+/**
+ * __useDeleteCatalogSpeciesMutation__
+ *
+ * To run a mutation, you first call `useDeleteCatalogSpeciesMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useDeleteCatalogSpeciesMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [deleteCatalogSpeciesMutation, { data, loading, error }] = useDeleteCatalogSpeciesMutation({
+ *   variables: {
+ *      id: // value for 'id'
+ *   },
+ * });
+ */
+export function useDeleteCatalogSpeciesMutation(baseOptions?: Apollo.MutationHookOptions<DeleteCatalogSpeciesMutation, DeleteCatalogSpeciesMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<DeleteCatalogSpeciesMutation, DeleteCatalogSpeciesMutationVariables>(DeleteCatalogSpeciesDocument, options);
+      }
+export type DeleteCatalogSpeciesMutationHookResult = ReturnType<typeof useDeleteCatalogSpeciesMutation>;
+export type DeleteCatalogSpeciesMutationResult = Apollo.MutationResult<DeleteCatalogSpeciesMutation>;
+export type DeleteCatalogSpeciesMutationOptions = Apollo.BaseMutationOptions<DeleteCatalogSpeciesMutation, DeleteCatalogSpeciesMutationVariables>;
 export const HomesDocument = gql`
     query Homes {
   homes {

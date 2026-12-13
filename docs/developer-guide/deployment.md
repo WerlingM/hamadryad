@@ -26,4 +26,4 @@ The API container runs `prisma migrate deploy` (non-interactive, applies only pe
 
 ## Backups
 
-Not yet implemented. `pgdata` is a named volume; a `pg_dump` cron job or compose-managed backup script is planned for the hardening sprint (see the [roadmap](../../plan.md#sprint-9--polish--production-hardening)).
+Not yet implemented. Two volumes hold data: `pgdata` (the database) and `uploads` (planting photos, which the database only references by file name), so a backup needs both, taken together. `pgdata` is a named volume; a `pg_dump` cron job or compose-managed backup script is planned for the hardening sprint (see the [roadmap](../../plan.md#sprint-9--polish--production-hardening)).

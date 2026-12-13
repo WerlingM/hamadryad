@@ -19,6 +19,7 @@ fragment CatalogSpeciesFields on CatalogSpecies {
     label
     url
   }
+  plantingCount
   updatedAt
 }
 
@@ -58,4 +59,8 @@ mutation UpdateCatalogSpecies($id: ID!, $input: UpdateCatalogSpeciesInput!) {
   updateCatalogSpecies(id: $id, input: $input) {
     ...CatalogSpeciesFields
   }
+}
+
+mutation DeleteCatalogSpecies($id: ID!) {
+  deleteCatalogSpecies(id: $id)
 }

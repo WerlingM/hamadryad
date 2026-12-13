@@ -1,0 +1,96 @@
+fragment PlantingSummary on Planting {
+  id
+  nickname
+  quantity
+  status
+  datePlanted
+  species {
+    ...CatalogSpeciesSummary
+  }
+  photos {
+    id
+    url
+  }
+}
+
+fragment PlantingFields on Planting {
+  ...PlantingSummary
+  datePurchased
+  source
+  pricePaidCents
+  maintenanceNotes
+  externalLinks {
+    label
+    url
+  }
+  bed {
+    id
+    name
+    sunlight
+    moisture
+  }
+  photos {
+    id
+    url
+    caption
+    takenAt
+    createdAt
+  }
+  comments {
+    id
+    body
+    createdAt
+    author {
+      id
+      displayName
+    }
+  }
+}
+
+query PlantingDetail($id: ID!) {
+  planting(id: $id) {
+    ...PlantingFields
+  }
+}
+
+query SpeciesPicker($search: String!) {
+  catalog(filter: { search: $search }, first: 8) {
+    edges {
+      node {
+        ...CatalogSpeciesSummary
+      }
+    }
+  }
+}
+
+mutation CreatePlanting($bedId: ID!, $input: CreatePlantingInput!) {
+  createPlanting(bedId: $bedId, input: $input) {
+    ...PlantingFields
+  }
+}
+
+mutation UpdatePlanting($id: ID!, $input: UpdatePlantingInput!) {
+  updatePlanting(id: $id, input: $input) {
+    ...PlantingFields
+  }
+}
+
+mutation DeletePlanting($id: ID!) {
+  deletePlanting(id: $id)
+}
+
+mutation AddPlantingComment($plantingId: ID!, $body: String!) {
+  addPlantingComment(plantingId: $plantingId, body: $body) {
+    id
+  }
+}
+
+mutation AddPlantingPhoto($plantingId: ID!, $input: PlantingPhotoInput!) {
+  addPlantingPhoto(plantingId: $plantingId, input: $input) {
+    id
+  }
+}
+
+mutation DeletePlantingPhoto($id: ID!) {
+  deletePlantingPhoto(id: $id)
+}

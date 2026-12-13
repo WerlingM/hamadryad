@@ -6,6 +6,7 @@ import { MoistureEnum, SunlightEnum } from "../enums";
 import { CAN_EDIT, requireBedRole, requireUser, requireYardRole } from "../../lib/homeAccess";
 import { parseInput } from "../../lib/validation";
 import { parseBedPolygon, saveBedGeometry } from "../../lib/bedGeometry";
+import { deleteWithPhotos } from "../../lib/photoCleanup";
 
 const name = z.string().trim().min(1, "is required").max(200);
 const description = z.string().trim().max(5000).nullable().optional();
@@ -117,7 +118,9 @@ builder.mutationField("deleteBed", (t) =>
     args: { id: t.arg.id({ required: true }) },
     resolve: async (_root, { id }, ctx) => {
       await requireBedRole(ctx, String(id), CAN_EDIT);
-      await ctx.prisma.bed.delete({ where: { id: String(id) } });
+      await deleteWithPhotos(ctx, { planting: { bedId: String(id) } }, () =>
+        ctx.prisma.bed.delete({ where: { id: String(id) } })
+      );
       return true;
     },
   })

@@ -1,6 +1,10 @@
 import type { ReactNode } from "react";
-import { Link, useParams } from "react-router-dom";
-import { useCatalogSpeciesQuery } from "../../gql/graphql";
+import { useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { Trash2 } from "lucide-react";
+import { useCatalogSpeciesQuery, useDeleteCatalogSpeciesMutation } from "../../gql/graphql";
+import { ActionMenu } from "../../components/ui/ActionMenu";
+import { errorMessage } from "../../lib/errors";
 import { PageLayout } from "../../components/layout/PageLayout";
 import { TagList } from "../../components/catalog/TagList";
 import { BloomCalendar } from "../../components/catalog/BloomCalendar";
@@ -16,6 +20,27 @@ export function SpeciesDetail() {
   const { data, loading, error } = useCatalogSpeciesQuery({ variables: { id: speciesId } });
   const species = data?.catalogSpecies;
   const catalogPath = useCatalogListPath();
+  const navigate = useNavigate();
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deleteSpecies, { loading: deleting }] = useDeleteCatalogSpeciesMutation({
+    update(cache) {
+      if (species) cache.evict({ id: cache.identify(species) });
+      cache.evict({ fieldName: "catalog" });
+      cache.gc();
+    },
+  });
+
+  const handleDelete = async () => {
+    if (!species || !window.confirm(`Delete "${species.commonName}" from the shared catalog? This cannot be undone.`)) return;
+    setDeleteError(null);
+    try {
+      await deleteSpecies({ variables: { id: species.id } });
+      navigate(catalogPath, { replace: true });
+    } catch (err) {
+      setDeleteError(errorMessage(err));
+    }
+  };
+  const inUse = species?.plantingCount ?? 0;
 
   const withIcon = (icon: ReactNode, text: string) => (
     <span style={{ ...row, gap: "8px" }}>
@@ -50,14 +75,25 @@ export function SpeciesDetail() {
       back={{ to: catalogPath, label: "Plant catalog" }}
       actions={
         species && (
-          <Link to={`/catalog/${species.id}/edit`} style={button} data-button>
-            Edit
-          </Link>
+          <>
+            <Link to={`/catalog/${species.id}/edit`} style={button} data-button>
+              Edit
+            </Link>
+            <ActionMenu
+              label={`More actions for ${species.commonName}`}
+              items={[
+                inUse > 0
+                  ? { label: `Can't delete: in ${inUse} planting${inUse === 1 ? "" : "s"}`, icon: Trash2, onSelect: () => undefined, disabled: true }
+                  : { label: "Delete from catalog", icon: Trash2, onSelect: handleDelete, danger: true, disabled: deleting },
+              ]}
+            />
+          </>
         )
       }
     >
       {loading && <p>Loading…</p>}
       {error && <p style={errorText}>{error.message}</p>}
+      {deleteError && <p style={errorText}>{deleteError}</p>}
       {!loading && !error && !species && <p style={errorText}>Species not found.</p>}
       {species && (
         <div style={card}>

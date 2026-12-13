@@ -5,7 +5,7 @@ import { MoistureExtEnum, SunlightExtEnum } from "../enums";
 import { createSpeciesSchema, updateSpeciesSchema } from "../../lib/catalogInput";
 import { parseInput, uuid } from "../../lib/validation";
 
-const ExternalLinkInput = builder.inputType("ExternalLinkInput", {
+export const ExternalLinkInput = builder.inputType("ExternalLinkInput", {
   fields: (t) => ({
     label: t.string({ required: true }),
     url: t.string({ required: true }),
@@ -74,6 +74,38 @@ builder.mutationField("updateCatalogSpecies", (t) =>
 
       const data = parseInput(updateSpeciesSchema, args.input);
       return withDuplicateCheck(() => ctx.prisma.catalogSpecies.update({ ...query, where: { id }, data }));
+    },
+  })
+);
+
+builder.mutationField("deleteCatalogSpecies", (t) =>
+  t.boolean({
+    authScopes: { authenticated: true },
+    description: "Refused while any planting uses the species; remove or change those plantings first.",
+    args: { id: t.arg.id({ required: true }) },
+    resolve: async (_root, args, ctx) => {
+      const id = String(args.id);
+      const species = uuid.safeParse(id).success
+        ? await ctx.prisma.catalogSpecies.findUnique({ where: { id }, select: { _count: { select: { plantings: true } } } })
+        : null;
+      if (!species) throw new GraphQLError("Species not found", { extensions: { code: "NOT_FOUND" } });
+
+      const inUse = (count: number) =>
+        new GraphQLError(
+          `This species is used by ${count} planting${count === 1 ? "" : "s"}. Remove or change ${count === 1 ? "it" : "them"} first.`,
+          { extensions: { code: "BAD_USER_INPUT" } }
+        );
+      if (species._count.plantings > 0) throw inUse(species._count.plantings);
+      try {
+        await ctx.prisma.catalogSpecies.delete({ where: { id } });
+      } catch (err) {
+        // A planting was added between the count and the delete.
+        if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2003") {
+          throw inUse(await ctx.prisma.planting.count({ where: { speciesId: id } }));
+        }
+        throw err;
+      }
+      return true;
     },
   })
 );

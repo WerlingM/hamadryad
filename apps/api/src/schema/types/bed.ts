@@ -1,5 +1,6 @@
 import { builder } from "../builder";
 import { MoistureEnum, SunlightEnum } from "../enums";
+import { PlantingFilter } from "./planting";
 
 builder.prismaObject("Bed", {
   fields: (t) => ({
@@ -19,6 +20,17 @@ builder.prismaObject("Bed", {
     comments: t.relation("comments", {
       description: "Comment log, newest first.",
       query: { orderBy: { createdAt: "desc" } },
+    }),
+    plantings: t.relation("plantings", {
+      description: "Plantings in this bed, oldest first.",
+      args: { filter: t.arg({ type: PlantingFilter }) },
+      query: ({ filter }) => ({
+        where: {
+          status: filter?.status ?? undefined,
+          speciesId: filter?.speciesId ? String(filter.speciesId) : undefined,
+        },
+        orderBy: { createdAt: "asc" },
+      }),
     }),
     createdAt: t.expose("createdAt", { type: "DateTime" }),
     updatedAt: t.expose("updatedAt", { type: "DateTime" }),

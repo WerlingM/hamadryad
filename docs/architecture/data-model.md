@@ -87,27 +87,44 @@ A timestamped, user-attributed comment log on a bed. Deleting a bed (or its yard
 | tags | TEXT[] | stored lowercase-hyphenated (`deer-resistant`), de-duplicated |
 | externalLinks | JSONB | `{label, url}[]`, http(s) URLs only |
 
-The catalog is shared: any signed-in user can add or edit species. `pnpm seed` loads 45 native Virginia species from `apps/api/prisma/fixtures/virginia-natives.json`, skipping any scientific name already present so edits made in the app survive a re-seed. The one exception is fields added to the fixture later (currently `matureSpreadCm`): a re-seed fills these in on existing species where they are still empty.
+The catalog is shared: any signed-in user can add, edit, or delete species. A species can't be deleted while any planting uses it (the foreign key is `RESTRICT`); `CatalogSpecies.plantingCount` lets the UI explain why. `pnpm seed` loads 45 native Virginia species from `apps/api/prisma/fixtures/virginia-natives.json`, skipping any scientific name already present so edits made in the app survive a re-seed. The one exception is fields added to the fixture later (currently `matureSpreadCm`): a re-seed fills these in on existing species where they are still empty.
 
-### Planting *(planned)*
+### Planting *(implemented)*
 | Column | Type | Notes |
 |---|---|---|
 | id | UUID PK | |
-| bedId | UUID FK → Bed | |
-| speciesId | UUID FK → CatalogSpecies | |
+| bedId | UUID FK → Bed | indexed; deleting the bed deletes its plantings |
+| speciesId | UUID FK → CatalogSpecies | indexed; `RESTRICT`, so a species in use can't be deleted |
+| nickname | TEXT | nullable, e.g. "the big one by the mailbox" |
+| quantity | INT | default 1, up to 10,000 |
+| status | ENUM `PlantingStatus` | `PLANNED` (not in the ground yet), `PLANTED`, `REMOVED` (died or taken out, kept for history) |
 | datePurchased / datePlanted | DATE | nullable |
-| source / pricePaidCents | TEXT / INT | nullable |
-| status | ENUM | `PLANNED` / `PLANTED` / `REMOVED` |
-| maintenanceNotes | TEXT | nullable |
+| source | TEXT | nullable; where it came from, e.g. a nursery |
+| pricePaidCents | INT | nullable; the **total** paid for all `quantity` plants, in cents |
+| maintenanceNotes | TEXT | nullable; care notes |
+| externalLinks | JSONB | `{label, url}[]`, validated like the catalog's |
 
-`PlantingComment` and `PlantingPhoto` attach comment/photo logs, mirroring `BedComment`.
+### PlantingComment *(implemented)*
+Same shape and rules as `BedComment`, keyed by `plantingId`.
+
+### PlantingPhoto *(implemented)*
+| Column | Type | Notes |
+|---|---|---|
+| id | UUID PK | |
+| plantingId | UUID FK → Planting | indexed with createdAt |
+| uploadedById | UUID FK → User | |
+| storagePath | TEXT | unique; a server-generated file name (`<uuid>.jpg`) under `UPLOAD_DIR` |
+| caption | TEXT | nullable |
+| takenAt | DATE | nullable; the UI falls back to `createdAt` |
+
+Photo files live on disk (the `uploads` volume in production), not in the database. The API deletes a photo's file after deleting its row, including when the row goes because its planting, bed, yard, or home was deleted. See [API Design](api.md#photos) for upload and serving.
 
 ### IrrigationLayer *(planned)*
 One row per home: a single JSONB `featureCollection` (full GeoJSON) that's replaced wholesale on every save. No structured model — it's an annotation layer, not tracked irrigation infrastructure.
 
 ## Indexing notes
 
-Foreign keys (`Yard.homeId`, `Bed.yardId`, `Planting.bedId`, `Planting.speciesId`) are indexed for traversal. `CatalogSpecies` gets a `gin` full-text expression index over the immutable SQL function `catalog_species_search_vector(...)` (names weighted above native range, above description), plus a `gin` index on `tags`. The search index is an expression index rather than a generated column because Prisma can't represent generated columns and would try to drop one in the next migration. `Bed.geometry` and `Home.parcelGeometry` get `gist` spatial indexes.
+Foreign keys (`Yard.homeId`, `Bed.yardId`, `Planting.bedId`, `Planting.speciesId`, and the comment and photo `plantingId`s) are indexed for traversal. `CatalogSpecies` gets a `gin` full-text expression index over the immutable SQL function `catalog_species_search_vector(...)` (names weighted above native range, above description), plus a `gin` index on `tags`. The search index is an expression index rather than a generated column because Prisma can't represent generated columns and would try to drop one in the next migration. `Bed.geometry` and `Home.parcelGeometry` get `gist` spatial indexes.
 
 ## Conventions
 

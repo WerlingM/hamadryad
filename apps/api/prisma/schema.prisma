@@ -22,9 +22,11 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  ownedHomes  Home[]
-  memberships HomeMember[]
-  bedComments BedComment[]
+  ownedHomes       Home[]
+  memberships      HomeMember[]
+  bedComments      BedComment[]
+  plantingComments PlantingComment[]
+  plantingPhotos   PlantingPhoto[]
 
   @@map("users")
 }
@@ -122,8 +124,9 @@ model Bed {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  yard     Yard         @relation(fields: [yardId], references: [id], onDelete: Cascade)
-  comments BedComment[]
+  yard      Yard         @relation(fields: [yardId], references: [id], onDelete: Cascade)
+  comments  BedComment[]
+  plantings Planting[]
 
   @@index([yardId])
   @@index([geometry], type: Gist)
@@ -184,7 +187,77 @@ model CatalogSpecies {
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
 
+  plantings Planting[]
+
   @@index([commonName, id])
   @@index([tags], type: Gin)
   @@map("catalog_species")
+}
+
+enum PlantingStatus {
+  PLANNED
+  PLANTED
+  REMOVED
+}
+
+/// A catalog species growing (or planned) in a bed.
+model Planting {
+  id               String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  bedId            String         @db.Uuid
+  speciesId        String         @db.Uuid
+  nickname         String?
+  datePurchased    DateTime?      @db.Date
+  datePlanted      DateTime?      @db.Date
+  /// Where it came from, e.g. a nursery name.
+  source           String?
+  /// Total paid for this planting (all `quantity` plants), in cents.
+  pricePaidCents   Int?
+  quantity         Int            @default(1)
+  status           PlantingStatus @default(PLANTED)
+  maintenanceNotes String?
+  /// Array of { label, url } objects.
+  externalLinks    Json           @default("[]")
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  bed      Bed               @relation(fields: [bedId], references: [id], onDelete: Cascade)
+  /// Restrict: a species can't be deleted from the catalog while plantings use it.
+  species  CatalogSpecies    @relation(fields: [speciesId], references: [id], onDelete: Restrict)
+  comments PlantingComment[]
+  photos   PlantingPhoto[]
+
+  @@index([bedId])
+  @@index([speciesId])
+  @@map("plantings")
+}
+
+model PlantingComment {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  plantingId String   @db.Uuid
+  authorId   String   @db.Uuid
+  body       String
+  createdAt  DateTime @default(now())
+
+  planting Planting @relation(fields: [plantingId], references: [id], onDelete: Cascade)
+  author   User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([plantingId, createdAt])
+  @@map("planting_comments")
+}
+
+model PlantingPhoto {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  plantingId   String    @db.Uuid
+  uploadedById String    @db.Uuid
+  /// File name under UPLOAD_DIR, as returned by POST /upload.
+  storagePath  String    @unique
+  caption      String?
+  takenAt      DateTime? @db.Date
+  createdAt    DateTime  @default(now())
+
+  planting   Planting @relation(fields: [plantingId], references: [id], onDelete: Cascade)
+  uploadedBy User     @relation(fields: [uploadedById], references: [id], onDelete: Cascade)
+
+  @@index([plantingId, createdAt])
+  @@map("planting_photos")
 }

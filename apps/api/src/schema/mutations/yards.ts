@@ -4,6 +4,7 @@ import { builder } from "../builder";
 import { YardLocationEnum } from "../enums";
 import { CAN_EDIT, requireHomeRole, requireYardRole } from "../../lib/homeAccess";
 import { parseInput } from "../../lib/validation";
+import { deleteWithPhotos } from "../../lib/photoCleanup";
 
 const name = z.string().trim().min(1, "is required").max(200);
 const location = z.nativeEnum(YardLocation);
@@ -85,7 +86,9 @@ builder.mutationField("deleteYard", (t) =>
     args: { id: t.arg.id({ required: true }) },
     resolve: async (_root, { id }, ctx) => {
       await requireYardRole(ctx, String(id), CAN_EDIT);
-      await ctx.prisma.yard.delete({ where: { id: String(id) } });
+      await deleteWithPhotos(ctx, { planting: { bed: { yardId: String(id) } } }, () =>
+        ctx.prisma.yard.delete({ where: { id: String(id) } })
+      );
       return true;
     },
   })

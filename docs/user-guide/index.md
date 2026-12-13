@@ -52,6 +52,18 @@ Beds are the planted areas within a yard, drawn as shapes on the map. Each bed i
 - **Comments:** use the bed panel to keep a dated log of notes, such as what you planted or how it's doing. Newest notes appear first.
 - **Delete a bed:** in the bed panel, click **⋯** and choose **Delete bed**. This also deletes its comments.
 
+### Plantings
+
+A planting is a plant from the catalog growing (or planned) in a bed: for example, three Purple Coneflowers bought from a local nursery. Open a bed to see its plantings under **Plantings**. Current ones are listed first; removed ones are tucked under "removed plantings" at the bottom.
+
+- **Add a planting:** in the bed panel, click **Add planting**. Search the catalog and pick the plant (if it's missing, add it to the catalog first). Then fill in how many, its status, and whatever else you know: the dates you planted and bought it, where it came from, the total you paid, a nickname, care notes, and reference links. Click **Add planting**.
+- **Status:** **Planned** means it isn't in the ground yet. **Planted** means it's growing. **Removed** means it died or was taken out; the planting stays as a record of what you tried.
+- **Fit warning:** a warning triangle next to a planting means the plant's sun or moisture needs don't match the bed. Hover over it to see why, for example "Prefers average soil; this bed is dry."
+- **Open a planting:** click its name. Its details open in the side panel, with a link back to the bed at the top.
+- **Photos:** in the planting panel, click **Add photos** and choose one or more pictures. Type a caption first if you'd like one. Photos are resized before uploading, and their location data is removed. Click a thumbnail to see it full size; use the arrow keys or buttons to move between photos, and the trash icon to delete one.
+- **Comments:** keep a dated log for each plant, such as first bloom, pests, or how it came through the winter.
+- **Edit or delete a planting:** in the planting panel, click **⋯** and choose **Edit planting** or **Delete planting**. Deleting also deletes its photos and comments.
+
 ### Plant catalog
 
 The plant catalog is a shared list of plant species, open from **Plant catalog** in the top bar. It starts with 45 plants native to Virginia, from wildflowers to shade trees, and everyone who uses the app shares the same catalog.
@@ -64,6 +76,7 @@ Each plant in the list shows its sunlight and moisture as icons, its size, and a
 - **See a plant:** click its name for its full details: bloom time, mature height and spread, native range, description, tags, and reference links. Going back with **← Plant catalog** or the browser's back button returns you to the list with your search and filters still applied.
 - **Add a plant:** click **Add species**. Common name, scientific name, sunlight, and moisture are required. Set both bloom months or neither; a start month later than the end month (Nov to Feb) means it blooms over the winter. Enter the mature height and mature spread (how wide the plant gets) in ft, in, m, or cm using the unit picker next to each (feet is the default); changing the unit converts the number you typed. Spread is what sets how much room a plant needs in a bed, or how far a shade tree reaches beyond it. Enter tags separated by commas.
 - **Edit a plant:** on the plant's page, click **Edit**.
+- **Delete a plant:** on the plant's page, click **⋯** and choose **Delete from catalog**. A plant that's used in any planting can't be deleted; the menu says how many plantings use it.
 
 Each scientific name can only be in the catalog once.
 
@@ -74,7 +87,6 @@ People with view-only access to a home can see it, its yards, its beds, and bed 
 The planned application lets you:
 
 - Manage multiple properties ("homes"), each broken into yards (front/back/side).
-- Track individual plantings within each bed — purchase info, photos, and a comment log — against the plant catalog.
 - Sketch an irrigation annotation layer over the map.
 - Run cross-property reports (e.g., "what did well at home A that might work at home B?").
 

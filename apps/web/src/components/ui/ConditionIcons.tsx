@@ -39,6 +39,8 @@ export function SunlightIcon({ value, size }: { value: SunlightExt; size?: numbe
 }
 
 /** Moisture as an icon with a tooltip. */
-export function MoistureIcon({ value, size }: { value: MoistureExt; size?: number }) {
-  return <InfoIcon icons={MOISTURE_ICONS[value]} label={MOISTURE_EXT_LABELS[value]} color="var(--color-water)" size={size} />;
+export function MoistureIcon({ value, size, align }: { value: MoistureExt; size?: number; align?: "center" | "end" }) {
+  return (
+    <InfoIcon icons={MOISTURE_ICONS[value]} label={MOISTURE_EXT_LABELS[value]} color="var(--color-water)" size={size} align={align} />
+  );
 }

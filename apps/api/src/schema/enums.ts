@@ -1,4 +1,4 @@
-import { MemberRole, Moisture, MoistureExt, Sunlight, SunlightExt, YardLocation } from "@prisma/client";
+import { MemberRole, Moisture, MoistureExt, PlantingStatus, Sunlight, SunlightExt, YardLocation } from "@prisma/client";
 import { builder } from "./builder";
 
 export const MemberRoleEnum = builder.enumType(MemberRole, { name: "MemberRole" });
@@ -12,4 +12,8 @@ export const SunlightExtEnum = builder.enumType(SunlightExt, {
 export const MoistureExtEnum = builder.enumType(MoistureExt, {
   name: "MoistureExt",
   description: "Catalog moisture tolerance; VARIABLE means the species tolerates a range.",
+});
+export const PlantingStatusEnum = builder.enumType(PlantingStatus, {
+  name: "PlantingStatus",
+  description: "PLANNED: not in the ground yet. PLANTED: growing. REMOVED: died or taken out, kept for history.",
 });

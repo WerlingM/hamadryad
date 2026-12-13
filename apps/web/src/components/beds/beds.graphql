@@ -27,6 +27,9 @@ query BedDetail($id: ID!) {
         displayName
       }
     }
+    plantings {
+      ...PlantingSummary
+    }
   }
 }
 

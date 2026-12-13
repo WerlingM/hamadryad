@@ -64,6 +64,8 @@ Conventions:
 - Use Lucide only. Don't mix in other icon sets or Unicode symbols used as icons (▸, ×, ←).
 - Sizes: 16px inside buttons and links, 18–20px for navigation and panel controls.
 - **An icon that carries information gets a tooltip.** Use `InfoIcon` (or `Tooltip` directly) from `components/ui/`: it shows the label on hover and on keyboard focus, and gives the icon an accessible name. The sunlight and moisture icons (`ConditionIcons.tsx`), the bed color swatch, the bloom calendar, and the "no lot boundary" placeholder all follow this rule.
+- Tooltips wrap at 260px. For an icon near a right edge (the last icon on a card, or a narrow panel), pass `align="end"` so the bubble lines up with the icon's right side instead of running off the edge.
+- **Fit warning** (`components/plantings/FitWarning.tsx`): a goldenrod triangle on a planting whose species' sun or moisture needs don't match its bed. The tooltip gives the reasons in plain words.
 - An icon next to a visible text label is decorative: it gets `aria-hidden` and no tooltip. An icon-only button needs an `aria-label`.
 
 **Sunlight and moisture.** Sunlight is a sun, a cloud with sun, or a cloud. Moisture is a gauge of one to three drops, with waves for wet. A "variable" value shows both ends of its range (sun and cloud; drop and waves).

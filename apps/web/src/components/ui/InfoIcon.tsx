@@ -7,13 +7,14 @@ interface InfoIconProps {
   label: string;
   color?: string;
   size?: number;
+  align?: "center" | "end";
 }
 
 /** An icon that carries information: always labelled, with a tooltip on hover or focus. */
-export function InfoIcon({ icons, label, color, size = 18 }: InfoIconProps) {
+export function InfoIcon({ icons, label, color, size = 18, align }: InfoIconProps) {
   const list = Array.isArray(icons) ? icons : [icons];
   return (
-    <Tooltip label={label} focusable role="img" aria-label={label} style={{ color, gap: "1px" }}>
+    <Tooltip label={label} focusable align={align} role="img" aria-label={label} style={{ color, gap: "1px" }}>
       {list.map((Icon, i) => (
         <Icon key={i} size={size} aria-hidden />
       ))}

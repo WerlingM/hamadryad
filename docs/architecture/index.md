@@ -36,10 +36,10 @@ See [Data Model](data-model.md) for the entity schema, [API Design](api.md) for 
 
 - **Code-first schema over SDL-first.** Pothos keeps types and resolvers in one place and generates the Prisma type map automatically, so adding a Prisma column surfaces in GraphQL types with minimal glue code.
 - **Two graph entry points.** `home`/`homes` is the entry point for a property's yards/beds/plantings; `catalog` is an independent entry point into the shared plant species catalog. They don't need to be joined at the root.
-- **REST only where GraphQL is awkward.** File upload (`POST /upload`) and refresh-token rotation (`POST /auth/refresh`, which needs to set an httpOnly cookie) are plain REST endpoints; everything else goes through `/graphql`.
+- **REST only where GraphQL is awkward.** Photo upload and serving (`POST /upload`, `GET /uploads/:name` via signed URLs) and the auth cookie endpoints (`POST /auth/refresh`, `POST /auth/logout`) are plain REST; everything else goes through `/graphql`.
 - **Spatial data via raw SQL.** Prisma has no native geometry type, so PostGIS columns are declared `Unsupported(...)` in the schema and read/written with raw `ST_AsGeoJSON` / `ST_GeomFromGeoJSON` queries.
 - **Single JSONB layer for irrigation.** The irrigation overlay is one GeoJSON `FeatureCollection` per home, replaced wholesale on save — no structured line/point/polygon model, since it's annotation only.
 
 ## Status
 
-`User`, `Home` (including its parcel boundary), `HomeMember`, `Yard`, `Bed`, and `BedComment` exist today (Sprints 1–4). The rest of the hierarchy in [Data Model](data-model.md) — plantings, the catalog, irrigation — is the target schema for later sprints; see the [roadmap](../../plan.md) for sequencing.
+`User`, `Home` (including its parcel boundary), `HomeMember`, `Yard`, `Bed`, `BedComment`, `CatalogSpecies`, `Planting`, `PlantingComment`, and `PlantingPhoto` exist today (Sprints 1–6). The irrigation layer in [Data Model](data-model.md) is the target schema for a later sprint; see the [roadmap](../../plan.md) for sequencing.
