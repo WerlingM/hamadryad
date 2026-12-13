@@ -1,0 +1,41 @@
+/*
+ * Design tokens for the web UI. Inline styles reference these as var(--...).
+ * MapLibre paint properties can't read CSS variables, so map layer colors are
+ * set in the map components instead. See docs/architecture/visual-design.md.
+ */
+:root {
+  /* Brand */
+  --color-primary: #2f6b3a;
+  --color-primary-soft: #eef3ea;
+  --color-primary-border: #cdd8c8;
+  --color-leaf: #a9cf8f;
+  --color-cream: #f4f1e6;
+
+  /* Neutrals */
+  --color-bg: #f6f7f4;
+  --color-surface: #fff;
+  --color-text: #222;
+  --color-text-muted: #666;
+  --color-border: #ddd;
+  --color-border-subtle: #eee;
+  --color-border-strong: #888;
+  --color-on-primary: #fff;
+
+  /* Status */
+  --color-danger: #a33;
+
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+/* Lucide icons sit inline with text and never shrink in flex rows. */
+.lucide {
+  flex-shrink: 0;
+  vertical-align: -0.125em;
+}

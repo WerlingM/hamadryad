@@ -29,7 +29,10 @@ apps/
       seed.ts            admin user, sample homes (seedHomes.ts), native species catalog (seedCatalog.ts)
       fixtures/          sample-parcel.geojson for testing parcel import; virginia-natives.json catalog seed
   web/                  React (Vite) frontend
+    public/              logo.svg (source of truth for the logo), generated app-icon PNGs, web manifest
+    scripts/             build-icons.sh: regenerates the PNG icons from logo.svg
     src/
+      theme.css          design tokens (CSS variables); see Visual Design in the architecture docs
       apollo.ts          Apollo Client instance (auth header, token refresh + retry)
       router.tsx         React Router route table
       stores/            Zustand stores (auth token, map UI state)

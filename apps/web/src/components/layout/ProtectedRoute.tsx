@@ -76,7 +76,6 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
           alignItems: "center",
           justifyContent: "center",
           height: "100vh",
-          fontFamily: "sans-serif",
         }}
       >
         Loading…

@@ -50,7 +50,7 @@ export function SpeciesDetail() {
               .filter(([, value]) => value)
               .map(([label, value]) => (
                 <div key={label} style={{ display: "contents" }}>
-                  <dt style={{ color: "#666" }}>{label}</dt>
+                  <dt style={{ color: "var(--color-text-muted)" }}>{label}</dt>
                   <dd style={{ margin: 0 }}>{value}</dd>
                 </div>
               ))}

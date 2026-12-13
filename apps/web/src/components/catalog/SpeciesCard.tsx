@@ -21,7 +21,7 @@ export function SpeciesCard({ species }: { species: CatalogSpeciesSummaryFragmen
   return (
     <Link to={`/catalog/${species.id}`} style={{ color: "inherit", textDecoration: "none" }}>
       <div style={card}>
-        <strong>{species.commonName}</strong> <em style={{ color: "#555" }}>{species.scientificName}</em>
+        <strong>{species.commonName}</strong> <em style={{ color: "var(--color-text-muted)" }}>{species.scientificName}</em>
         <p style={muted}>{facts.join(" · ")}</p>
         <TagList tags={species.tags} />
       </div>

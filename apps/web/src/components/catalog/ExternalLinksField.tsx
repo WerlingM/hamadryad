@@ -16,7 +16,7 @@ export function ExternalLinksField({ links, onChange }: ExternalLinksFieldProps)
     onChange(links.map((link, i) => (i === index ? { ...link, ...patch } : link)));
 
   return (
-    <fieldset style={{ border: "1px solid #ddd", borderRadius: "4px", marginBottom: "12px" }}>
+    <fieldset style={{ border: "1px solid var(--color-border)", borderRadius: "4px", marginBottom: "12px" }}>
       <legend>Reference links</legend>
       {links.map((link, i) => (
         <div key={i} style={{ ...row, marginBottom: "8px" }}>

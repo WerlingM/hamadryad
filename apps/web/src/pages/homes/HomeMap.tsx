@@ -36,7 +36,7 @@ export default function HomeMap() {
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", height: "100vh", fontFamily: "sans-serif" }}>
+    <div style={{ display: "flex", flexDirection: "column", height: "100vh" }}>
       <AppHeader />
       <div style={{ display: "flex", flex: 1, minHeight: 0 }}>
         <MapSidebar home={home} />

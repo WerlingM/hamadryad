@@ -8,14 +8,14 @@ const chip: CSSProperties = {
   // Longhand border properties, so selectedChip can swap borderColor without React style warnings.
   borderWidth: "1px",
   borderStyle: "solid",
-  borderColor: "#cdd8c8",
-  background: "#eef3ea",
-  color: "#2f6b3a",
+  borderColor: "var(--color-primary-border)",
+  background: "var(--color-primary-soft)",
+  color: "var(--color-primary)",
   fontFamily: "inherit",
   fontSize: "0.85em",
 };
 
-export const selectedChip: CSSProperties = { ...chip, background: "#2f6b3a", borderColor: "#2f6b3a", color: "#fff" };
+export const selectedChip: CSSProperties = { ...chip, background: "var(--color-primary)", borderColor: "var(--color-primary)", color: "var(--color-on-primary)" };
 export const tagChip = chip;
 
 /** Read-only tag chips. */

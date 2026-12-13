@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import { useDeleteYardMutation, useUpdateYardMutation, type YardFieldsFragment } from "../../gql/graphql";
 import { errorMessage } from "../../lib/errors";
 import { YARD_LOCATION_LABELS } from "../../lib/yardLocation";
@@ -67,8 +68,9 @@ export function YardRow({ homeId, yard, editable }: YardRowProps) {
           aria-expanded={expanded}
           style={{ background: "none", border: "none", padding: 0, textAlign: "left", cursor: "pointer", font: "inherit" }}
         >
-          <strong>
-            {expanded ? "▾" : "▸"} {yard.name}
+          <strong style={{ ...row, gap: "4px" }}>
+            {expanded ? <ChevronDown size={18} aria-hidden /> : <ChevronRight size={18} aria-hidden />}
+            {yard.name}
           </strong>
           <p style={muted}>
             {YARD_LOCATION_LABELS[yard.location]} · {yard.beds.length} {yard.beds.length === 1 ? "bed" : "beds"}

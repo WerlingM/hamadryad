@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { X } from "lucide-react";
 import { useBedDetailQuery, useDeleteBedMutation, useUpdateBedMutation } from "../../gql/graphql";
 import { errorMessage } from "../../lib/errors";
 import { MOISTURE_LABELS, SUNLIGHT_LABELS } from "../../lib/bedAttributes";
@@ -50,12 +51,12 @@ function BedDetail({ bedId }: { bedId: string }) {
   return (
     <aside
       aria-label="Bed details"
-      style={{ width: "360px", flexShrink: 0, overflowY: "auto", padding: "16px", background: "#fff", borderLeft: "1px solid #ddd" }}
+      style={{ width: "360px", flexShrink: 0, overflowY: "auto", padding: "16px", background: "var(--color-surface)", borderLeft: "1px solid var(--color-border)" }}
     >
       <div style={{ ...row, justifyContent: "space-between", alignItems: "flex-start" }}>
         <h2 style={{ margin: 0 }}>{bed?.name ?? "Bed"}</h2>
-        <button style={{ ...button, padding: "2px 10px" }} onClick={close} aria-label="Close bed details">
-          ×
+        <button style={{ ...button, padding: "4px" }} onClick={close} aria-label="Close bed details">
+          <X size={18} aria-hidden />
         </button>
       </div>
 

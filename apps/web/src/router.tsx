@@ -14,7 +14,7 @@ const HomeMap = lazy(() => import("./pages/homes/HomeMap"));
 
 const protect = (element: ReactNode) => (
   <ProtectedRoute>
-    <Suspense fallback={<p style={{ padding: "24px", fontFamily: "sans-serif" }}>Loading…</p>}>{element}</Suspense>
+    <Suspense fallback={<p style={{ padding: "24px" }}>Loading…</p>}>{element}</Suspense>
   </ProtectedRoute>
 );
 

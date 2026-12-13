@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { Plus } from "lucide-react";
 import { useHomesQuery } from "../../gql/graphql";
 import { PageLayout } from "../../components/layout/PageLayout";
 import { card, errorText, muted, primaryButton } from "../../components/ui/styles";
@@ -12,6 +13,7 @@ export function HomesList() {
       title="Your homes"
       actions={
         <Link to="/homes/new" style={{ ...primaryButton, textDecoration: "none" }}>
+          <Plus size={16} aria-hidden />
           Add home
         </Link>
       }

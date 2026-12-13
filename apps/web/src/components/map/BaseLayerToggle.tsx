@@ -27,8 +27,8 @@ export function BaseLayerToggle() {
           style={{
             ...button,
             borderRadius: 0,
-            background: baseLayer === value ? "#2f6b3a" : "#fff",
-            color: baseLayer === value ? "#fff" : "#222",
+            background: baseLayer === value ? "var(--color-primary)" : "var(--color-surface)",
+            color: baseLayer === value ? "var(--color-on-primary)" : "var(--color-text)",
           }}
         >
           {label}

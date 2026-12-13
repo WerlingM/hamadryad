@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
 import { AppHeader } from "./AppHeader";
 import { row } from "../ui/styles";
 
@@ -12,12 +13,13 @@ interface PageLayoutProps {
 
 export function PageLayout({ title, actions, back, children }: PageLayoutProps) {
   return (
-    <div style={{ fontFamily: "sans-serif", minHeight: "100vh", background: "#f6f7f4" }}>
+    <div style={{ minHeight: "100vh" }}>
       <AppHeader />
       <main style={{ maxWidth: "800px", margin: "0 auto", padding: "24px" }}>
         {back && (
-          <Link to={back.to} style={{ display: "inline-block", marginBottom: "8px" }}>
-            ← {back.label}
+          <Link to={back.to} style={{ ...row, gap: "4px", display: "inline-flex", marginBottom: "8px" }}>
+            <ArrowLeft size={16} aria-hidden />
+            {back.label}
           </Link>
         )}
         <div style={{ ...row, justifyContent: "space-between", marginBottom: "16px" }}>

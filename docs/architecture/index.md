@@ -12,7 +12,7 @@ Hamadryad is a pnpm workspaces monorepo with two apps that share a single contra
 
 The GraphQL schema is the single API contract between the two apps: [GraphQL Code Generator](https://the-guild.dev/graphql/codegen) reads the live schema and the `.graphql` operation files co-located with frontend components, and generates typed Apollo hooks into `apps/web/src/gql/graphql.ts`. The frontend is never blocked on a running API during development because the generated file is committed.
 
-See [Data Model](data-model.md) for the entity schema and [API Design](api.md) for the GraphQL contract and auth approach.
+See [Data Model](data-model.md) for the entity schema, [API Design](api.md) for the GraphQL contract and auth approach, and [Visual Design](visual-design.md) for the logo, color tokens, and icon conventions.
 
 ## Tech stack
 
@@ -27,6 +27,7 @@ See [Data Model](data-model.md) for the entity schema and [API Design](api.md) f
 | Data fetching | Apollo Client | Normalized cache — mutations auto-update every query referencing the same entity |
 | Codegen | GraphQL Code Generator | Typed hooks generated from the schema; no hand-written query typings |
 | UI state | Zustand | Lightweight, separate from server state in the Apollo cache |
+| Icons | Lucide (`lucide-react`) | Consistent line icons with good plant/garden coverage; only imported icons are bundled |
 | Map | MapLibre GL JS + Terra Draw | Open-source, no API key; Terra Draw handles polygon drawing for beds (chosen over maplibre-gl-draw, which is no longer maintained) |
 | Containers | Podman / `podman compose` | Team preference over Docker; compose files are Docker-Compose-compatible |
 | Monorepo tooling | pnpm workspaces | Lightweight; no separate build orchestrator needed at this scale |

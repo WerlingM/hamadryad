@@ -10,7 +10,7 @@ export function MapSidebar({ home }: { home: MapHome }) {
   const editable = canEdit(home.myRole);
 
   return (
-    <aside style={{ width: "360px", flexShrink: 0, overflowY: "auto", padding: "16px", background: "#f6f7f4", borderRight: "1px solid #ddd" }}>
+    <aside style={{ width: "360px", flexShrink: 0, overflowY: "auto", padding: "16px", background: "var(--color-bg)", borderRight: "1px solid var(--color-border)" }}>
       <h1 style={{ margin: "0 0 4px" }}>{home.name}</h1>
       <p style={muted}>{home.address}</p>
       {home.notes && <p style={{ whiteSpace: "pre-wrap" }}>{home.notes}</p>}

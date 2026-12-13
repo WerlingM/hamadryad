@@ -4,7 +4,7 @@ Hamadryad is a full-stack app for planning, visualizing, and tracking residentia
 
 ## Sections
 
-- **[Architecture & Design](architecture/index.md)** — system overview, tech stack, data model, and the GraphQL API contract.
+- **[Architecture & Design](architecture/index.md)** — system overview, tech stack, data model, the GraphQL API contract, and visual design.
 - **[Developer Guide](developer-guide/index.md)** — running the project locally, code layout, and deployment.
 - **[User Guide](user-guide/index.md)** — using the application day to day.
 

@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { Plus } from "lucide-react";
 import { useCatalogQuery, type CatalogFilter } from "../../gql/graphql";
 import { PageLayout } from "../../components/layout/PageLayout";
 import { CatalogFilters, type CatalogFilterValues } from "../../components/catalog/CatalogFilters";
@@ -45,6 +46,7 @@ export function CatalogBrowse() {
       title="Plant catalog"
       actions={
         <Link to="/catalog/new" style={{ ...primaryButton, textDecoration: "none" }}>
+          <Plus size={16} aria-hidden />
           Add species
         </Link>
       }

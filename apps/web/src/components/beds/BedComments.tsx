@@ -57,7 +57,7 @@ export function BedComments({ bedId, comments, editable }: BedCommentsProps) {
       {comments.length === 0 && <p style={muted}>No comments yet.</p>}
       <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
         {comments.map((c) => (
-          <li key={c.id} style={{ borderTop: "1px solid #eee", padding: "8px 0" }}>
+          <li key={c.id} style={{ borderTop: "1px solid var(--color-border-subtle)", padding: "8px 0" }}>
             <p style={{ ...muted, fontSize: "0.85em" }}>
               {c.author.displayName} · {formatDate(c.createdAt)}
             </p>

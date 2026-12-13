@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "../stores/authStore";
 import { useLoginMutation } from "../gql/graphql";
+import { errorText, input, primaryButton } from "../components/ui/styles";
 
 export function Login() {
   const navigate = useNavigate();
@@ -42,10 +43,10 @@ export function Login() {
         alignItems: "center",
         justifyContent: "center",
         height: "100vh",
-        fontFamily: "sans-serif",
       }}
     >
-      <h1>Hamadryad</h1>
+      <img src="/logo.svg" alt="" width={72} height={72} />
+      <h1 style={{ marginTop: "12px" }}>Hamadryad</h1>
       <form
         onSubmit={handleSubmit}
         style={{
@@ -63,13 +64,7 @@ export function Login() {
             onChange={(e) => setEmail(e.target.value)}
             required
             autoComplete="email"
-            style={{
-              display: "block",
-              width: "100%",
-              padding: "8px",
-              marginTop: "4px",
-              boxSizing: "border-box",
-            }}
+            style={input}
           />
         </label>
         <label>
@@ -80,17 +75,11 @@ export function Login() {
             onChange={(e) => setPassword(e.target.value)}
             required
             autoComplete="current-password"
-            style={{
-              display: "block",
-              width: "100%",
-              padding: "8px",
-              marginTop: "4px",
-              boxSizing: "border-box",
-            }}
+            style={input}
           />
         </label>
-        {error && <p style={{ color: "red", margin: 0 }}>{error}</p>}
-        <button type="submit" disabled={loading} style={{ padding: "10px" }}>
+        {error && <p style={{ ...errorText, margin: 0 }}>{error}</p>}
+        <button type="submit" disabled={loading} style={{ ...primaryButton, justifyContent: "center", padding: "10px" }}>
           {loading ? "Signing in…" : "Sign in"}
         </button>
       </form>
