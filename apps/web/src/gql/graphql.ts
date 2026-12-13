@@ -220,7 +220,7 @@ export type HomeMember = {
 /** A home's irrigation sketch: lines (pipes), areas (zones), and points (markers). */
 export type IrrigationLayer = {
   __typename?: 'IrrigationLayer';
-  /** GeoJSON FeatureCollection. Properties: label (string or null), color (blue, cyan, navy, slate), and for points, marker (SPRINKLER, VALVE, SPIGOT, RAIN_BARREL, OTHER). */
+  /** GeoJSON FeatureCollection. Properties: label (string or null), color (blue, cyan, navy, slate), and for points, markerType (SPRINKLER, DRIPPER, VALVE, SPIGOT, RAIN_BARREL, OTHER). */
   featureCollection: Scalars['JSON']['output'];
   id: Scalars['ID']['output'];
   /** Pass back as saveIrrigationLayer's baseUpdatedAt to detect conflicting saves. */

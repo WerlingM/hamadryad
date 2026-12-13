@@ -130,7 +130,7 @@ One row per home (`homeId` unique, cascades with the home), created on the first
 | updatedAt | TIMESTAMPTZ | also the version for conflict checks |
 | updatedById | UUID FK → User | nullable; set null if that user is deleted |
 
-Each feature is a Point (marker), LineString (pipe), or Polygon (zone), with a string `id` and only these properties: `label` (up to 100 characters, or null), `color` (`blue`, `cyan`, `navy`, or `slate`), and for points `markerType` (`SPRINKLER`, `VALVE`, `SPIGOT`, `RAIN_BARREL`, or `OTHER`). The property is `markerType` rather than `marker` because the map drawing library reserves `marker`. A layer holds up to 500 features and 20,000 points.
+Each feature is a Point (marker), LineString (pipe), or Polygon (zone), with a string `id` and only these properties: `label` (up to 100 characters, or null), `color` (`blue`, `cyan`, `navy`, or `slate`), and for points `markerType` (`SPRINKLER`, `DRIPPER`, `VALVE`, `SPIGOT`, `RAIN_BARREL`, or `OTHER`). The property is `markerType` rather than `marker` because the map drawing library reserves `marker`. A layer holds up to 500 features and 20,000 points.
 
 ## Indexing notes
 

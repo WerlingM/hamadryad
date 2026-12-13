@@ -1,7 +1,7 @@
-import { Cylinder, Faucet, GitCommitVertical, MapPin, ShowerHead, type LucideIcon } from "lucide-react";
+import { Cylinder, Droplet, Faucet, GitCommitVertical, MapPin, ShowerHead, type LucideIcon } from "lucide-react";
 
 // Mirrors apps/api/src/lib/irrigationLayer.ts, which validates and normalizes every save.
-export type IrrigationMarker = "SPRINKLER" | "VALVE" | "SPIGOT" | "RAIN_BARREL" | "OTHER";
+export type IrrigationMarker = "SPRINKLER" | "DRIPPER" | "VALVE" | "SPIGOT" | "RAIN_BARREL" | "OTHER";
 export type IrrigationColor = "blue" | "cyan" | "navy" | "slate";
 
 export interface IrrigationProps {
@@ -16,6 +16,7 @@ export type IrrigationFeature = GeoJSON.Feature<IrrigationGeometry, IrrigationPr
 
 export const MARKERS: Record<IrrigationMarker, { label: string; icon: LucideIcon }> = {
   SPRINKLER: { label: "Sprinkler head", icon: ShowerHead },
+  DRIPPER: { label: "Dripper", icon: Droplet },
   VALVE: { label: "Valve", icon: GitCommitVertical },
   SPIGOT: { label: "Spigot", icon: Faucet },
   RAIN_BARREL: { label: "Rain barrel", icon: Cylinder },

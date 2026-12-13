@@ -8,7 +8,7 @@ builder.prismaObject("IrrigationLayer", {
       type: "JSON",
       description:
         "GeoJSON FeatureCollection. Properties: label (string or null), color (blue, cyan, navy, slate), " +
-        "and for points, markerType (SPRINKLER, VALVE, SPIGOT, RAIN_BARREL, OTHER).",
+        "and for points, markerType (SPRINKLER, DRIPPER, VALVE, SPIGOT, RAIN_BARREL, OTHER).",
     }),
     updatedAt: t.expose("updatedAt", {
       type: "DateTime",

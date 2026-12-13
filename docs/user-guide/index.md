@@ -66,13 +66,13 @@ A planting is a plant from the catalog growing (or planned) in a bed: for exampl
 
 ### Irrigation sketch
 
-Each home can have a sketch of its irrigation drawn over the map: drip zones, pipe runs, sprinkler heads, valves, spigots, and rain barrels. It's a picture for planning and remembering where things are; it doesn't track flow or coverage.
+Each home can have a sketch of its irrigation drawn over the map: drip zones, pipe runs, sprinkler heads, drippers, valves, spigots, and rain barrels. It's a picture for planning and remembering where things are; it doesn't track flow or coverage.
 
 - **Show or hide it:** click **Irrigation** at the top of the map. Hover over any pipe, zone, or marker to see what it is.
 - **Start editing:** click **Sketch irrigation** (or **Edit irrigation** once one exists). A toolbar appears at the bottom of the map; on a phone it sits at the top. Drawing is easiest on a computer.
 - **Draw a pipe:** choose the curved-line tool, click along the route, and click the last point again (or double-click) to finish.
 - **Draw a zone:** choose the shape tool, click each corner, and click the first corner to finish.
-- **Place a marker:** choose a sprinkler head, valve, spigot, rain barrel, or general marker, then click the map.
+- **Place a marker:** choose a sprinkler head, dripper, valve, spigot, rain barrel, or general marker, then click the map.
 - **Label and color:** a new item is selected straight away; type a label such as "Zone A" and pick a color. Click any item later with the arrow tool to change it, drag it to move it, or drag its points to reshape it. The trash icon deletes the selected item.
 - **Save:** nothing is kept until you click **Save**. **Cancel** throws away your changes. If you try to leave the home with unsaved changes, you'll be asked first.
 - **If someone else saved first:** when two people edit the same sketch, the second save is refused rather than overwriting the first. Click **Discard mine and reload** to see their version, then make your changes again.

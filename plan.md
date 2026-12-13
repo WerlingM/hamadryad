@@ -911,7 +911,7 @@ Also added: a `planting(id)` query, a warning icon when a species' sun or moistu
 **Build notes:** Verified end to end through the UI on a temporary home. Changes from the plan:
 
 - **Conflict check.** `saveIrrigationLayer` takes `baseUpdatedAt` and refuses a save with `CONFLICT` if someone else saved since editing began, instead of last-save-wins.
-- **Typed markers.** Points carry a `markerType` (sprinkler head, valve, spigot, rain barrel, other), each with its own icon, plus a free-text label. Colors are a fixed set of four named blues and slate rather than free hex.
+- **Typed markers.** Points carry a `markerType` (sprinkler head, dripper, valve, spigot, rain barrel, other), each with its own icon, plus a free-text label. Colors are a fixed set of four named blues and slate rather than free hex.
 - **Unsaved changes.** Leaving the home, closing the tab, or clicking Cancel with unsaved changes asks first.
 - **Server-side normalization.** The API validates geometry and keeps only known properties, so drawing-tool state never reaches the database.
 

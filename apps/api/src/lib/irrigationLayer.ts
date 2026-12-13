@@ -1,7 +1,7 @@
 import { invalid, isObject, toPolygon, toPosition, type PositionBudget } from "./geojson";
 
 /** Marker types for point features; each has its own icon in the web app. */
-export const IRRIGATION_MARKERS = ["SPRINKLER", "VALVE", "SPIGOT", "RAIN_BARREL", "OTHER"] as const;
+export const IRRIGATION_MARKERS = ["SPRINKLER", "DRIPPER", "VALVE", "SPIGOT", "RAIN_BARREL", "OTHER"] as const;
 /** Named colors rather than hex, so the map can keep its palette consistent. */
 export const IRRIGATION_COLORS = ["blue", "cyan", "navy", "slate"] as const;
 
