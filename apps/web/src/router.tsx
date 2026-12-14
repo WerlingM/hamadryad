@@ -14,6 +14,7 @@ import { PurchaseHistoryReport } from "./pages/reports/PurchaseHistoryReport";
 import { BedSummaryReport } from "./pages/reports/BedSummaryReport";
 import { CrossHomeReport } from "./pages/reports/CrossHomeReport";
 import { MaintenanceReport } from "./pages/reports/MaintenanceReport";
+import { MaintenancePoster } from "./pages/reports/MaintenancePoster";
 
 // The map page pulls in MapLibre (~1 MB), so load it only when needed.
 const HomeMap = lazy(() => import("./pages/homes/HomeMap"));
@@ -44,6 +45,7 @@ export const router = createBrowserRouter([
   { path: "/catalog/:speciesId/edit", element: protect(<SpeciesFormPage />) },
   { path: "/reports", element: protect(<ReportsHub />) },
   { path: "/reports/maintenance", element: protect(<MaintenanceReport />) },
+  { path: "/reports/maintenance/poster", element: protect(<MaintenancePoster />) },
   { path: "/reports/candidates", element: protect(<CrossHomeReport />) },
   { path: "/reports/purchases", element: protect(<PurchaseHistoryReport />) },
   { path: "/reports/beds", element: protect(<BedSummaryReport />) },

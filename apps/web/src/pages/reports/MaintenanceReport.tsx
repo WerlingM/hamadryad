@@ -1,13 +1,15 @@
+import { Link } from "react-router-dom";
+import { Notebook } from "lucide-react";
 import { useMaintenanceCalendarQuery } from "../../gql/graphql";
 import { PageLayout } from "../../components/layout/PageLayout";
 import { HomeSelect } from "../../components/reports/HomeSelect";
 import { MaintenanceMonth } from "../../components/reports/MaintenanceMonth";
 import { PrintButton } from "../../components/reports/PrintButton";
-import { errorText, muted } from "../../components/ui/styles";
+import { button, errorText, muted } from "../../components/ui/styles";
+import { MONTH_NAMES } from "../../lib/maintenance";
 import { useSearchParam } from "../../lib/useSearchParam";
 import "../../components/reports/reports.css";
 
-const MONTH_NAMES = Array.from({ length: 12 }, (_, i) => new Date(2000, i, 1).toLocaleString(undefined, { month: "long" }));
 const MONTH_SHORT = MONTH_NAMES.map((m) => m.slice(0, 3));
 
 export function MaintenanceReport() {
@@ -24,7 +26,16 @@ export function MaintenanceReport() {
   const months = wholeYear ? MONTH_NAMES.map((_, i) => i + 1).filter((m) => countFor(m) > 0) : [month!];
 
   return (
-    <PageLayout title="Maintenance calendar" back={{ to: "/reports", label: "Reports" }} actions={<PrintButton />}>
+    <PageLayout title="Maintenance calendar" back={{ to: "/reports", label: "Reports" }} actions={
+        <>
+          <Link to={`/reports/maintenance/poster${homeId ? `?home=${homeId}` : ""}`} style={button}>
+            <Notebook size={16} aria-hidden />
+            Shed poster
+          </Link>
+          <PrintButton />
+        </>
+      }
+    >
       <p style={muted}>
         Seasonal care for your current and planned plantings, based on each plant's type and bloom time. The timing suits the
         mid-Atlantic; shift it a few weeks for colder or warmer areas.

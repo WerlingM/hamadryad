@@ -87,6 +87,7 @@ Conventions:
 - **Responsive layout.** Below 768px the home map page stacks the map (55% of the screen), then the selected bed, then the home's details. Below 640px the header drops the wordmark and user name.
 - **Map hover tooltips.** Map features that carry meaning (irrigation pipes, zones, and markers) name themselves on hover in a dark bubble styled like `Tooltip`, using MapLibre popups with the `map-tooltip` class.
 - **Floating editors.** Map editing tools (irrigation) float over the map in a white panel: bottom-center on wide screens, under the toolbar on phones so the attribution stays visible. Map toolbar buttons drop their text below 768px.
+- **Shed poster** (maintenance): twelve month boxes flowing down four columns on a landscape sheet, each topped with a season rule (winter water blue, spring forest, summer goldenrod, fall rust). Months flow by column rather than sit in a fixed grid, so a busy month doesn't leave white space beside a quiet one. Its print sizes are set in points for reading at arm's length.
 - **Print.** Pages print without the header, back links, filters' chrome, or buttons (`.no-print` plus print rules in `theme.css`). Report tables avoid splitting rows across pages.
 - **Narrow phones.** Below 480px the header's nav links show only their icons, except for the current page.
 - **Hover and disabled states.** Shared button styles are inline, so `theme.css` darkens hovered buttons with a filter. Links styled as buttons carry a `data-button` attribute to get the same hover.
