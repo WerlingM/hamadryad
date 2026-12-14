@@ -947,7 +947,64 @@ Also added: a Reports link in the header, a printable whole-year view of the cal
 
 ---
 
-### Sprint 9 — Polish & Production Hardening
+### Sprint 9 — Catalog Appearance
+
+**Goal:** Every species has a plan symbol, ready to draw in the style of the [Wild Ones native garden designs](https://nativegardendesigns.wildones.org/) (the flat, top-down Minneapolis and Richmond sheets).
+
+- Catalog fields: bloom color, plant form (tree, shrub, forb, grass, sedge, fern, groundcover, vine), and an optional symbol override (pattern and color)
+- Native status (native, non-native, invasive) from the [backlog](docs/developer-guide/backlog.md)
+- Shared symbol module: builds a species' symbol from its form, bloom color and mature spread, with sensible defaults when fields are blank; used by both the map and the printed sheet
+- Symbol preview on the species form, card and detail page
+- Seed data filled in for the seeded catalog
+
+**Done when:** every seeded species shows a distinct symbol, and editing bloom color or form updates it.
+
+---
+
+### Sprint 10 — Placing Plants
+
+**Goal:** Each plant has a place in its bed, drawn at its mature size.
+
+- Plant positions: one point per plant, belonging to a planting and kept inside its bed
+- Place a single plant by clicking in a bed (trees, shrubs, specimens)
+- Fill-area tool: draw a shape inside a bed, choose a species and count, and plants are spread evenly at their mature spread
+- Move and remove placed plants
+- A planting's quantity follows the number of plants placed; plantings with no placements still work as today
+- Map layer draws each placed plant with its species symbol at true size
+
+**Done when:** a bed can be filled with a drift of 20 perennials and two shrubs, and the planting counts match.
+
+---
+
+### Sprint 11 — Site Features
+
+**Goal:** The plan shows the house and hardscape that give beds their context.
+
+- Site-features layer per home, drawn and saved like the irrigation layer
+- Feature types: house, deck/patio, driveway, walkway, path, stepping stone, rock, birdbath, compost, existing tree canopy, lawn
+- Labels on features
+- Possible follow-up: import the house outline from public building-footprint data
+
+**Done when:** a home's house, driveway, sidewalk and an existing tree canopy are drawn and shown with the beds.
+
+---
+
+### Sprint 12 — Plan View & Printable Sheet
+
+**Goal:** A printable planting plan in the flat, illustrated style of the reference designs.
+
+- Plan view: no satellite or street base map; flat colors for lawn, mulch and paving; beds, placed plants and site features on top
+- Print layout for legal or tabloid paper: title block, north arrow, scale bar
+- Generated legend: each species' symbol with common and scientific names, grouped by form and by moisture
+- Callouts: notes placed on the plan with leader lines
+- One sheet for the whole property, plus optional sheets per yard or bed
+- Month slider coloring only the plants in bloom that month
+
+**Done when:** a property prints as an overall sheet and per-yard sheets that read like the Minneapolis design.
+
+---
+
+### Sprint 13 — Polish & Production Hardening
 
 **Goal:** App ready for real daily use.
 
