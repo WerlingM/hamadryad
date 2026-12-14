@@ -1,7 +1,7 @@
 import { Prisma } from "@prisma/client";
 import { GraphQLError } from "graphql";
 import { builder } from "../builder";
-import { MoistureExtEnum, SunlightExtEnum } from "../enums";
+import { BloomColorEnum, MoistureExtEnum, NativeStatusEnum, PlantFormEnum, SunlightExtEnum, SymbolPatternEnum } from "../enums";
 import { createSpeciesSchema, updateSpeciesSchema } from "../../lib/catalogInput";
 import { parseInput, uuid } from "../../lib/validation";
 
@@ -25,6 +25,11 @@ const speciesFields = (required: boolean) =>
       bloomMonthEnd: t.int({ description: "1–12; may be before bloomMonthStart for winter bloom." }),
       matureHeightCm: t.int(),
       matureSpreadCm: t.int(),
+      form: t.field({ type: PlantFormEnum }),
+      nativeStatus: t.field({ type: NativeStatusEnum }),
+      bloomColor: t.field({ type: BloomColorEnum }),
+      symbolPattern: t.field({ type: SymbolPatternEnum, description: "Null for automatic." }),
+      symbolColor: t.string({ description: "#rrggbb, or null for automatic." }),
       tags: t.stringList({ description: "Normalized to lowercase-hyphenated and de-duplicated." }),
       externalLinks: t.field({ type: [ExternalLinkInput], description: "Replaces the full list." }),
     }),

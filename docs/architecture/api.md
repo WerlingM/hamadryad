@@ -56,6 +56,7 @@ Error codes the client can rely on: `UNAUTHENTICATED` (missing/expired token —
 - **Sprint 5:** `catalog(filter, first, after)`, `catalogSpecies(id)`, `catalogTags`, `createCatalogSpecies(input)`, and `updateCatalogSpecies(id, input)`. Any signed-in user can read and edit the shared catalog.
 - **Sprint 6:** `planting(id)`, `Bed.plantings(filter: PlantingFilter)` (by `status` and/or `speciesId`, oldest first), `Planting.photos` (oldest first) and `Planting.comments` (newest first), `createPlanting(bedId, input)`, `updatePlanting(id, input)`, `deletePlanting`, `addPlantingComment`, `addPlantingPhoto(plantingId, input)`, `deletePlantingPhoto`, `deleteCatalogSpecies`, and `CatalogSpecies.plantingCount`. Relation fields (`Bed.plantings`, `Planting.species`, and so on) are batched by the Pothos Prisma plugin's query planning, so a bed list doesn't cost a query per bed and no hand-written DataLoader is needed. A planting's species must exist in the catalog; `quantity` is 1 or more; `pricePaidCents` is the total for the planting.
 - **Sprint 8:** the report queries `purchaseHistory(filter)`, `bedSummary(homeId)`, `crossHomeCandidates(sourceHomeId, targetHomeId)`, and `maintenanceCalendar(homeId, month)`. See [Reports](#reports).
+- **Sprint 9:** `CatalogSpecies.form`, `nativeStatus`, `bloomColor`, `symbolPattern` and `symbolColor`, the same fields on the create and update inputs, and `form` / `nativeStatus` on `CatalogFilter`.
 - **Sprint 7:** `Home.irrigationLayer` (null until first saved) and `saveIrrigationLayer(homeId, featureCollection, baseUpdatedAt)` for owners and editors. See [Irrigation layer saves](#irrigation-layer-saves).
 
 ### Catalog search and pagination
@@ -66,6 +67,7 @@ Error codes the client can rely on: `UNAUTHENTICATED` (missing/expired token —
 
 - `search` — Postgres full-text search over common and scientific name, native range, and description, with every word prefix-matched, so "cone" finds coneflower and "asclep" finds *Asclepias*. Words are reduced to letters and digits before building the query, so user input can't inject tsquery syntax. Logic lives in `apps/api/src/lib/catalogSearch.ts`.
 - `sunlight` / `moisture` — a specific value also matches `VARIABLE` species, since those tolerate a range ("part shade" includes sun-to-shade plants). Filtering on `VARIABLE` itself matches only `VARIABLE`.
+- `form` / `nativeStatus` — exact match.
 - `tags` — species having every listed tag. Tags are normalized the same way as on save.
 
 A duplicate `scientificName` on create or update returns `BAD_USER_INPUT`.
@@ -88,18 +90,18 @@ All report queries cover only homes the user is a member of (any role). `purchas
 - `purchaseHistory(filter)` returns plantings with any purchase detail (date, price, or source), removed ones included, newest purchase first. Filters: `homeId`, `from` / `to` (purchase date, inclusive), and `source` (case-insensitive substring).
 - `bedSummary(homeId)` returns one `BedSummary` per bed: planted, planned, and removed planting counts, `plantCount` (sum of quantities of planted ones), `speciesCount` (distinct species planted), and `totalSpentCents` (all plantings, removed included).
 - `crossHomeCandidates` returns each species marked Planted at the source home and not already planted or planned at the target, with the source plantings and the target beds it suits. A species suits a bed when its sunlight and moisture each match the bed's or are `VARIABLE`, the same rule as the planting fit warning. Species are listed with the most suitable beds first.
-- `maintenanceCalendar` returns `MaintenanceItem`s (month, task, detail, species, plantings), one per month, task, and species. Tasks come from rules in `apps/api/src/lib/reports/maintenanceRules.ts`, based on the species' plant-type tag and bloom months, plus planting status and date. Removed plantings are skipped. The rules give mid-Atlantic, native-garden guidance:
+- `maintenanceCalendar` returns `MaintenanceItem`s (month, task, detail, species, plantings), one per month, task, and species. Tasks come from rules in `apps/api/src/lib/reports/maintenanceRules.ts`, based on the species' plant form, a few tags, and bloom months, plus planting status and date. Removed plantings are skipped. The rules give mid-Atlantic, native-garden guidance:
 
-| Plant type tag | Tasks |
+| Plant form | Tasks |
 |---|---|
-| `tree` | Prune (January) |
-| `shrub` | Prune after flowering if it blooms by June, otherwise in February |
-| `vine` | Prune (February) |
-| `grass` | Cut back (March); leave standing (November) |
-| `fern` | Cut back old fronds (March) |
-| `spring-ephemeral` | Let foliage die back (May) |
-| `perennial` | Cut back (April); leave standing (November) |
-| Flowering perennials, groundcovers, untyped | Leave seed heads the month after bloom if tagged `bird-food`, otherwise optional deadheading during bloom |
+| Tree | Prune (January) |
+| Shrub | Prune after flowering if it blooms by June, otherwise in February |
+| Vine | Prune (February) |
+| Grass, sedge | Cut back (March); leave standing (November) |
+| Fern | Cut back old fronds (March) |
+| Perennial tagged `spring-ephemeral` | Let foliage die back (May) |
+| Other perennials | Cut back (April); leave standing (November) |
+| Flowering perennials (and species with no form) | Leave seed heads the month after bloom if tagged `bird-food`, otherwise optional deadheading during bloom |
 | Any planned planting | Plant (April and October) |
 | Any planting in its first summer | Water (June to August), until the first summer after planting has passed |
 

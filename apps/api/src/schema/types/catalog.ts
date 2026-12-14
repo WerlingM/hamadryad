@@ -1,6 +1,6 @@
 import type { CatalogSpecies } from "@prisma/client";
 import { builder } from "../builder";
-import { MoistureExtEnum, SunlightExtEnum } from "../enums";
+import { BloomColorEnum, MoistureExtEnum, NativeStatusEnum, PlantFormEnum, SunlightExtEnum, SymbolPatternEnum } from "../enums";
 import { PageInfoRef, type PageInfoShape } from "./pageInfo";
 
 export interface ExternalLinkShape {
@@ -34,6 +34,22 @@ export const CatalogSpeciesRef = builder.prismaObject("CatalogSpecies", {
     matureSpreadCm: t.exposeInt("matureSpreadCm", {
       nullable: true,
       description: "Mature width (crown or clump diameter), for sizing the plant on the map.",
+    }),
+    form: t.expose("form", { type: PlantFormEnum, nullable: true }),
+    nativeStatus: t.expose("nativeStatus", { type: NativeStatusEnum, nullable: true }),
+    bloomColor: t.expose("bloomColor", {
+      type: BloomColorEnum,
+      nullable: true,
+      description: "Null for plants grown for foliage or with inconspicuous flowers.",
+    }),
+    symbolPattern: t.expose("symbolPattern", {
+      type: SymbolPatternEnum,
+      nullable: true,
+      description: "Plan-symbol override; null means chosen automatically.",
+    }),
+    symbolColor: t.exposeString("symbolColor", {
+      nullable: true,
+      description: "Plan-symbol color override as #rrggbb; null means bloom or foliage color.",
     }),
     tags: t.exposeStringList("tags"),
     externalLinks: t.field({

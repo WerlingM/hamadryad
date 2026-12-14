@@ -6,7 +6,7 @@ import { createSpeciesSchema } from "../src/lib/catalogInput";
 const FIXTURE = join(__dirname, "fixtures", "virginia-natives.json");
 
 /** Fields added to the fixture after its first release; filled in on existing rows only where still empty. */
-const BACKFILL_FIELDS = ["matureSpreadCm"] as const;
+const BACKFILL_FIELDS = ["matureSpreadCm", "form", "nativeStatus", "bloomColor", "symbolPattern"] as const;
 
 /**
  * Add the starter native-species catalog. Species already present (by scientific name) keep

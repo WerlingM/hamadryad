@@ -1,6 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { builder } from "../builder";
-import { MoistureExtEnum, SunlightExtEnum } from "../enums";
+import { MoistureExtEnum, NativeStatusEnum, PlantFormEnum, SunlightExtEnum } from "../enums";
 import { CatalogConnectionRef } from "../types/catalog";
 import { searchCatalogIds } from "../../lib/catalogSearch";
 import { decodeCursor, encodeCursor } from "../../lib/cursor";
@@ -21,6 +21,8 @@ const CatalogFilter = builder.inputType("CatalogFilter", {
       type: MoistureExtEnum,
       description: "Species with this moisture, plus VARIABLE species (which tolerate a range).",
     }),
+    form: t.field({ type: PlantFormEnum }),
+    nativeStatus: t.field({ type: NativeStatusEnum }),
     tags: t.stringList({ description: "Species having every one of these tags." }),
   }),
 });
@@ -45,6 +47,8 @@ builder.queryField("catalog", (t) =>
       if (filter?.search?.trim()) where.id = { in: await searchCatalogIds(ctx.prisma, filter.search) };
       if (filter?.sunlight) where.sunlight = withVariable(filter.sunlight);
       if (filter?.moisture) where.moisture = withVariable(filter.moisture);
+      if (filter?.form) where.form = filter.form;
+      if (filter?.nativeStatus) where.nativeStatus = filter.nativeStatus;
       const tags = normalizeTags(filter?.tags ?? []);
       if (tags.length) where.tags = { hasEvery: tags };
 

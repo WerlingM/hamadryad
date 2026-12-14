@@ -10,10 +10,11 @@ import {
 } from "../../lib/catalogAttributes";
 import type { LengthUnit } from "../../lib/lengthUnits";
 import { button, errorText, field, input, primaryButton, row } from "../ui/styles";
+import { AppearanceFields, type AppearanceValues } from "./AppearanceFields";
 import { ExternalLinksField, type LinkValue } from "./ExternalLinksField";
 import { LengthField } from "./LengthField";
 
-export interface SpeciesFormValues {
+export interface SpeciesFormValues extends AppearanceValues {
   commonName: string;
   scientificName: string;
   description: string;
@@ -40,6 +41,11 @@ export const EMPTY_SPECIES: SpeciesFormValues = {
   nativeRange: "",
   sunlight: "FULL_SUN",
   moisture: "AVERAGE",
+  form: "",
+  nativeStatus: "",
+  bloomColor: "",
+  symbolPattern: "",
+  symbolColor: "",
   bloomMonthStart: "",
   bloomMonthEnd: "",
   matureHeight: "",
@@ -131,6 +137,7 @@ export function SpeciesForm({ initial, submitLabel, onSubmit, onCancel }: Specie
           </select>
         </label>
       </div>
+      <AppearanceFields values={values} onChange={(changes) => setValues((v) => ({ ...v, ...changes }))} />
       <div style={row}>
         <MonthSelect label="Bloom starts" value={values.bloomMonthStart} onChange={(v) => set("bloomMonthStart", v)} />
         <MonthSelect label="Bloom ends" value={values.bloomMonthEnd} onChange={(v) => set("bloomMonthEnd", v)} />

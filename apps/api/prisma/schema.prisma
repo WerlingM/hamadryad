@@ -166,6 +166,48 @@ enum MoistureExt {
   VARIABLE
 }
 
+/// What kind of plant it is; sets its plan symbol's shape and its maintenance rules.
+enum PlantForm {
+  TREE
+  SHRUB
+  VINE
+  PERENNIAL
+  GRASS
+  SEDGE
+  FERN
+}
+
+enum NativeStatus {
+  NATIVE
+  NON_NATIVE
+  INVASIVE
+}
+
+/// Main flower color, from a fixed palette so plan symbols stay consistent and print well.
+enum BloomColor {
+  WHITE
+  YELLOW
+  ORANGE
+  RED
+  PINK
+  MAGENTA
+  LAVENDER
+  PURPLE
+  BLUE
+}
+
+/// Mark drawn inside a plan symbol to tell species of the same color apart.
+enum SymbolPattern {
+  DOT
+  RING
+  STAR
+  SPOKES
+  CROSS
+  PETALS
+  TUFT
+  FROND
+}
+
 /// Shared plant species catalog, independent of any home.
 /// Full-text search uses a GIN expression index created in the catalog_species migration.
 model CatalogSpecies {
@@ -182,6 +224,14 @@ model CatalogSpecies {
   matureHeightCm  Int?
   /// Mature width (crown or clump diameter); sizes the plant's footprint on the map.
   matureSpreadCm  Int?
+  form            PlantForm?
+  nativeStatus    NativeStatus?
+  /// Null for plants grown for foliage or with inconspicuous flowers; their symbol uses a foliage color.
+  bloomColor      BloomColor?
+  /// Plan-symbol overrides; null means chosen automatically from form, bloom color and name.
+  symbolPattern   SymbolPattern?
+  /// "#rrggbb"
+  symbolColor     String?
   /// Lowercase free-form tags, e.g. "pollinator", "deer-resistant".
   tags            String[]
   /// Array of { label, url } objects.

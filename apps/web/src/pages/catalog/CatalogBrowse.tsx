@@ -16,6 +16,8 @@ const toApiFilter = (values: CatalogFilterValues): CatalogFilter => ({
   search: values.search.trim() || null,
   sunlight: values.sunlight || null,
   moisture: values.moisture || null,
+  form: values.form || null,
+  nativeStatus: values.nativeStatus || null,
   tags: values.tags.length ? values.tags : null,
 });
 

@@ -1,5 +1,7 @@
+import type { PlantForm } from "@prisma/client";
+
 /**
- * Seasonal maintenance tasks derived from a species' plant-type tags and bloom months, written
+ * Seasonal maintenance tasks derived from a species' plant form, a few tags and bloom months, written
  * for native gardens in the mid-Atlantic (USDA zones 6–8): leave stems standing over winter for
  * overwintering insects and birds, cut back in spring, prune spring-flowering shrubs after bloom.
  * Generic guidance only; a planting's own maintenance notes are shown alongside.
@@ -9,6 +11,7 @@ export const MAINTENANCE_TASKS = ["PLANT", "PRUNE", "CUT_BACK", "DEADHEAD", "LEA
 export type MaintenanceTask = (typeof MAINTENANCE_TASKS)[number];
 
 export interface RuleSpecies {
+  form: PlantForm | null;
   tags: string[];
   bloomMonthStart: number | null;
   bloomMonthEnd: number | null;
@@ -26,11 +29,14 @@ export interface Task {
   detail: string;
 }
 
-type PlantType = "tree" | "shrub" | "vine" | "grass" | "fern" | "groundcover" | "spring-ephemeral" | "perennial";
-/** Checked in order: a "shrub" also tagged "perennial" is treated as a shrub. */
-const TYPE_ORDER: PlantType[] = ["tree", "shrub", "vine", "grass", "fern", "spring-ephemeral", "groundcover", "perennial"];
+type PlantType = "tree" | "shrub" | "vine" | "grass" | "fern" | "spring-ephemeral" | "perennial";
 
-const plantType = (tags: string[]): PlantType | null => TYPE_ORDER.find((t) => tags.includes(t)) ?? null;
+/** Sedges get grass care; a perennial tagged "spring-ephemeral" gets its own rule. */
+function plantType({ form, tags }: RuleSpecies): PlantType | null {
+  if (form === "SEDGE") return "grass";
+  if (form === "PERENNIAL" && tags.includes("spring-ephemeral")) return "spring-ephemeral";
+  return form ? (form.toLowerCase() as PlantType) : null;
+}
 const nextMonth = (m: number) => (m % 12) + 1;
 
 /** Months from start to end inclusive, wrapping the year (Nov–Feb). */
@@ -51,7 +57,7 @@ function firstSummerAhead(datePlanted: Date | null, today: Date): boolean {
 }
 
 function speciesTasks(species: RuleSpecies): Task[] {
-  const type = plantType(species.tags);
+  const type = plantType(species);
   const { bloomMonthStart: start, bloomMonthEnd: end } = species;
   const blooms = start !== null && end !== null;
   const tasks: Task[] = [];
@@ -95,7 +101,7 @@ function speciesTasks(species: RuleSpecies): Task[] {
   }
 
   // Flowers: deadhead, or leave the seed for birds. Not for trees and shrubs.
-  if (blooms && (type === "perennial" || type === "groundcover" || type === null)) {
+  if (blooms && (type === "perennial" || type === null)) {
     if (species.tags.includes("bird-food")) {
       tasks.push({ month: nextMonth(end), task: "LEAVE_SEEDHEADS", detail: "Leave the seed heads after flowering; birds such as goldfinches feed on them." });
     } else {

@@ -6,20 +6,6 @@ export const MOISTURE_EXT_LABELS: Record<MoistureExt, string> = { ...MOISTURE_LA
 export const SUNLIGHT_EXT_VALUES = Object.keys(SUNLIGHT_EXT_LABELS) as SunlightExt[];
 export const MOISTURE_EXT_VALUES = Object.keys(MOISTURE_EXT_LABELS) as MoistureExt[];
 
-/** Tags that describe what kind of plant it is; every other tag is about wildlife value or garden use. */
-export const PLANT_TYPE_TAGS = new Set([
-  "tree",
-  "shade-tree",
-  "shrub",
-  "perennial",
-  "grass",
-  "fern",
-  "vine",
-  "groundcover",
-  "spring-ephemeral",
-  "evergreen",
-]);
-
 export const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** "Jun–Aug", "Nov–Feb", or null when no bloom window is recorded. */

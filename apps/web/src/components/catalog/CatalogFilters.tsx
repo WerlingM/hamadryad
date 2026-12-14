@@ -1,12 +1,8 @@
 import type { ReactNode } from "react";
-import { useCatalogTagsQuery, type MoistureExt, type SunlightExt } from "../../gql/graphql";
-import {
-  MOISTURE_EXT_LABELS,
-  MOISTURE_EXT_VALUES,
-  PLANT_TYPE_TAGS,
-  SUNLIGHT_EXT_LABELS,
-  SUNLIGHT_EXT_VALUES,
-} from "../../lib/catalogAttributes";
+import { useCatalogTagsQuery, type MoistureExt, type NativeStatus, type PlantForm, type SunlightExt } from "../../gql/graphql";
+import { MOISTURE_EXT_LABELS, MOISTURE_EXT_VALUES, SUNLIGHT_EXT_LABELS, SUNLIGHT_EXT_VALUES } from "../../lib/catalogAttributes";
+import { NATIVE_STATUS_LABELS, NATIVE_STATUS_VALUES, PLANT_FORM_LABELS, PLANT_FORM_VALUES } from "../../lib/plantAppearance";
+import { PlantSymbolSvg } from "./PlantSymbol";
 import { ConditionGlyphs, MOISTURE_ICONS, SUNLIGHT_ICONS } from "../ui/ConditionIcons";
 import { input } from "../ui/styles";
 import { selectedChip, tagChip } from "./TagList";
@@ -15,17 +11,19 @@ export interface CatalogFilterValues {
   search: string;
   sunlight: SunlightExt | "";
   moisture: MoistureExt | "";
+  form: PlantForm | "";
+  nativeStatus: NativeStatus | "";
   tags: string[];
 }
 
-export const EMPTY_FILTERS: CatalogFilterValues = { search: "", sunlight: "", moisture: "", tags: [] };
+export const EMPTY_FILTERS: CatalogFilterValues = { search: "", sunlight: "", moisture: "", form: "", nativeStatus: "", tags: [] };
 
 interface CatalogFiltersProps {
   values: CatalogFilterValues;
   onChange: (values: CatalogFilterValues) => void;
 }
 
-/** Search box plus rows of toggle chips: sunlight, moisture, plant type, and wildlife/use tags. */
+/** Search box plus rows of toggle chips: plant form, native status, sunlight, moisture, and tags. */
 export function CatalogFilters({ values, onChange }: CatalogFiltersProps) {
   const { data } = useCatalogTagsQuery();
   const tags = data?.catalogTags ?? [];
@@ -33,12 +31,6 @@ export function CatalogFilters({ values, onChange }: CatalogFiltersProps) {
     onChange({ ...values, [key]: value });
   const toggleTag = (tag: string) =>
     set("tags", values.tags.includes(tag) ? values.tags.filter((t) => t !== tag) : [...values.tags, tag]);
-  const tagChips = (list: string[]) =>
-    list.map((tag) => (
-      <Chip key={tag} pressed={values.tags.includes(tag)} onClick={() => toggleTag(tag)}>
-        {tag}
-      </Chip>
-    ));
 
   return (
     <div style={{ marginBottom: "16px", display: "grid", gap: "6px" }}>
@@ -51,6 +43,21 @@ export function CatalogFilters({ values, onChange }: CatalogFiltersProps) {
         aria-label="Search the catalog"
         autoFocus
       />
+      <FilterRow label="Plant form">
+        {PLANT_FORM_VALUES.map((v) => (
+          <Chip key={v} pressed={values.form === v} onClick={() => set("form", values.form === v ? "" : v)}>
+            <PlantSymbolSvg species={{ scientificName: "", form: v, symbolPattern: v === "GRASS" || v === "SEDGE" || v === "FERN" ? null : "DOT" }} size={14} />
+            {PLANT_FORM_LABELS[v]}
+          </Chip>
+        ))}
+      </FilterRow>
+      <FilterRow label="Native status">
+        {NATIVE_STATUS_VALUES.map((v) => (
+          <Chip key={v} pressed={values.nativeStatus === v} onClick={() => set("nativeStatus", values.nativeStatus === v ? "" : v)}>
+            {NATIVE_STATUS_LABELS[v]}
+          </Chip>
+        ))}
+      </FilterRow>
       <FilterRow label="Sunlight">
         {SUNLIGHT_EXT_VALUES.map((v) => (
           <Chip key={v} pressed={values.sunlight === v} onClick={() => set("sunlight", values.sunlight === v ? "" : v)}>
@@ -68,10 +75,13 @@ export function CatalogFilters({ values, onChange }: CatalogFiltersProps) {
         ))}
       </FilterRow>
       {tags.length > 0 && (
-        <>
-          <FilterRow label="Plant type">{tagChips(tags.filter((t) => PLANT_TYPE_TAGS.has(t)))}</FilterRow>
-          <FilterRow label="Wildlife and uses">{tagChips(tags.filter((t) => !PLANT_TYPE_TAGS.has(t)))}</FilterRow>
-        </>
+        <FilterRow label="Wildlife and uses">
+          {tags.map((tag) => (
+            <Chip key={tag} pressed={values.tags.includes(tag)} onClick={() => toggleTag(tag)}>
+              {tag}
+            </Chip>
+          ))}
+        </FilterRow>
       )}
     </div>
   );

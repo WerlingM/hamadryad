@@ -84,10 +84,16 @@ A timestamped, user-attributed comment log on a bed. Deleting a bed (or its yard
 | moisture | ENUM `MoistureExt` | bed values plus `VARIABLE` |
 | bloomMonthStart / bloomMonthEnd | INT | 1–12, nullable, always set or cleared together; start after end means bloom spans the new year (Nov–Feb) |
 | matureHeightCm / matureSpreadCm | INT | nullable; whole centimeters, up to 100 m. Spread is the mature width (crown or clump diameter), used to size a plant's footprint in bed layouts. The web form accepts cm, m, in, or ft and converts before saving |
-| tags | TEXT[] | stored lowercase-hyphenated (`deer-resistant`), de-duplicated |
+| form | ENUM `PlantForm` | nullable: `TREE`, `SHRUB`, `VINE`, `PERENNIAL`, `GRASS`, `SEDGE`, `FERN`. Sets the plan symbol's shape and the maintenance rules |
+| nativeStatus | ENUM `NativeStatus` | nullable: `NATIVE`, `NON_NATIVE`, `INVASIVE` |
+| bloomColor | ENUM `BloomColor` | nullable, from a fixed palette of nine; null for foliage plants and inconspicuous flowers |
+| symbolPattern / symbolColor | ENUM `SymbolPattern` / TEXT | nullable plan-symbol overrides; null means automatic. Color is `#rrggbb` |
+| tags | TEXT[] | stored lowercase-hyphenated (`deer-resistant`), de-duplicated. Plant form is a column, not a tag; `groundcover`, `evergreen` and `spring-ephemeral` stay tags |
 | externalLinks | JSONB | `{label, url}[]`, http(s) URLs only |
 
-The catalog is shared: any signed-in user can add, edit, or delete species. A species can't be deleted while any planting uses it (the foreign key is `RESTRICT`); `CatalogSpecies.plantingCount` lets the UI explain why. `pnpm seed` loads 45 native Virginia species from `apps/api/prisma/fixtures/virginia-natives.json`, skipping any scientific name already present so edits made in the app survive a re-seed. The one exception is fields added to the fixture later (currently `matureSpreadCm`): a re-seed fills these in on existing species where they are still empty.
+The catalog is shared: any signed-in user can add, edit, or delete species. A species can't be deleted while any planting uses it (the foreign key is `RESTRICT`); `CatalogSpecies.plantingCount` lets the UI explain why. `pnpm seed` loads 45 native Virginia species from `apps/api/prisma/fixtures/virginia-natives.json`, skipping any scientific name already present so edits made in the app survive a re-seed. The one exception is fields added to the fixture later (currently `matureSpreadCm`, `form`, `nativeStatus` and `bloomColor`): a re-seed fills these in on existing species where they are still empty.
+
+**Plan symbols.** Each species is drawn on plans as a top-down symbol: a circle (a scalloped canopy for trees) filled with its bloom color, or a foliage green by form, with a pattern inside. When no pattern is set, one is picked from the form's set by a hash of the scientific name, so it stays the same everywhere; grasses and sedges always get a tuft and ferns fronds. The rules live in `apps/web/src/lib/plantSymbol.ts` and are described in [visual design](visual-design.md#signature-elements).
 
 ### Planting *(implemented)*
 | Column | Type | Notes |

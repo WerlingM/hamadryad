@@ -8,10 +8,13 @@ import { errorMessage } from "../../lib/errors";
 import { PageLayout } from "../../components/layout/PageLayout";
 import { TagList } from "../../components/catalog/TagList";
 import { BloomCalendar } from "../../components/catalog/BloomCalendar";
+import { NativeStatusBadge } from "../../components/catalog/NativeStatusBadge";
+import { PlantSymbol } from "../../components/catalog/PlantSymbol";
 import { MoistureIcon, SunlightIcon } from "../../components/ui/ConditionIcons";
 import { button, card, errorText, row } from "../../components/ui/styles";
 import { MOISTURE_EXT_LABELS, SUNLIGHT_EXT_LABELS, formatBloom } from "../../lib/catalogAttributes";
 import { formatLength } from "../../lib/lengthUnits";
+import { BLOOM_COLORS, PLANT_FORM_LABELS } from "../../lib/plantAppearance";
 import { useCatalogListPath } from "../../stores/catalogStore";
 
 /** /catalog/:speciesId — everything recorded about one species. */
@@ -52,6 +55,8 @@ export function SpeciesDetail() {
 
   const facts: [string, ReactNode][] = species
     ? [
+        ["Plant form", species.form && PLANT_FORM_LABELS[species.form]],
+        ["Native status", species.nativeStatus && <NativeStatusBadge status={species.nativeStatus} />],
         ["Sunlight", withIcon(<SunlightIcon value={species.sunlight} />, SUNLIGHT_EXT_LABELS[species.sunlight])],
         ["Moisture", withIcon(<MoistureIcon value={species.moisture} />, MOISTURE_EXT_LABELS[species.moisture])],
         [
@@ -63,6 +68,15 @@ export function SpeciesDetail() {
             </span>
           ),
         ],
+        [
+          "Bloom color",
+          species.bloomColor &&
+            withIcon(
+              <span aria-hidden style={{ width: 14, height: 14, borderRadius: "50%", border: "1px solid var(--color-border-strong)", background: BLOOM_COLORS[species.bloomColor].hex }} />,
+              BLOOM_COLORS[species.bloomColor].label
+            ),
+        ],
+        ["Plan symbol", <PlantSymbol species={species} size={56} />],
         ["Mature height", formatLength(species.matureHeightCm)],
         ["Mature spread", formatLength(species.matureSpreadCm)],
         ["Native range", species.nativeRange ?? null],

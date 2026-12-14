@@ -947,7 +947,7 @@ Also added: a Reports link in the header, a printable whole-year view of the cal
 
 ---
 
-### Sprint 9 — Catalog Appearance
+### Sprint 9 — Catalog Appearance ✅ COMPLETE (built 2026-12-14)
 
 **Goal:** Every species has a plan symbol, ready to draw in the style of the [Wild Ones native garden designs](https://nativegardendesigns.wildones.org/) (the flat, top-down Minneapolis and Richmond sheets).
 
@@ -958,6 +958,16 @@ Also added: a Reports link in the header, a printable whole-year view of the cal
 - Seed data filled in for the seeded catalog
 
 **Done when:** every seeded species shows a distinct symbol, and editing bloom color or form updates it.
+
+**Build notes:** Changes from the plan:
+
+- **Form replaces the plant-type tags.** The migration moved `tree`, `shrub`, `vine`, `grass`, `fern` and `perennial` tags into the new `form` column (Carex as sedge) and removed them from tags, and the maintenance rules now read `form`. `groundcover` is not a form: it stays a tag describing a use, as do `evergreen` and `spring-ephemeral`.
+- **Fixed palettes.** Bloom color is one of nine named colors, and foliage plants get one of a few greens per form, so symbols stay consistent and print well. A custom `#rrggbb` color is the escape hatch.
+- **Automatic patterns** are picked by a hash of the scientific name. Five seeded species carry a pattern override so all 45 are distinct; species added later can still clash, which the override fixes. Sprint 12's legend may need to re-assign patterns per sheet.
+- **Size-aware drawing.** Above 40 px across, a symbol's outline and pattern stay at their 40 px size, so a mature oak is a thin, see-through canopy with a small mark rather than a giant pattern.
+- Also added: plant form and native status filters in the catalog.
+
+Verified with a scratch page rendering every seeded species and a sample bed at plan scale; the signed-in pages were not browser-tested.
 
 ---
 

@@ -70,11 +70,12 @@ Conventions:
 
 **Sunlight and moisture.** Sunlight is a sun, a cloud with sun, or a cloud. Moisture is a gauge of one to three drops, with waves for wet. A "variable" value shows both ends of its range (sun and cloud; drop and waves).
 
-**Map symbols (future).** Point markers for plantings (Sprint 6) should start from the same Lucide glyphs, registered with MapLibre as images, so the map and the UI share one visual language.
+**Plant symbols.** Plants are drawn as plan symbols (below), not Lucide glyphs, so the catalog, the map and printed plans share one look.
 
 ## Signature elements
 
 - **Bloom calendar** (`components/catalog/BloomCalendar.tsx`): a twelve-month strip with the bloom months filled in aster violet, on catalog cards and, larger, on the plant page. The current month's initial is bold so "what's flowering now" reads at a glance. Windows that wrap the year (Nov–Feb) are handled.
+- **Plan symbols** (`lib/plantSymbol.ts`, `components/catalog/PlantSymbol.tsx`): the flat, top-down style of hand-drawn native garden plans such as the [Wild Ones designs](https://nativegardendesigns.wildones.org/). Each species is a circle filled with its bloom color (a palette of nine that stays distinct in print), or a foliage green by form, with a darker outline and a pattern inside: dot, ring, star, spokes, cross or petals, a tuft for grasses and sedges, fronds for ferns. Trees get a scalloped, see-through canopy so plants beneath still show. Symbols are drawn at the plant's mature spread; above 40 px across, the outline and pattern stay at their 40 px size, so a big canopy gets a thin edge and a small center mark. They appear on catalog cards, the plant page (with a tooltip describing them), the species form (live preview) and the plant-form filter.
 - **Lot thumbnails** (`components/homes/LotThumbnail.tsx`): each home in the list shows its lot outline, drawn from the imported parcel geometry.
 - **Map legend**: explains bed colors, the lot line, and irrigation pipes and zones, showing only what the map has; it sits bottom-left on wide screens and under the map toolbar on phones.
 - **Month strip** (maintenance calendar): twelve month buttons echoing the bloom calendar, each with its task count; the current month is outlined in goldenrod and the selected one filled forest green.

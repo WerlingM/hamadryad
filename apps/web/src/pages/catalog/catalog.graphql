@@ -8,6 +8,11 @@ fragment CatalogSpeciesSummary on CatalogSpecies {
   bloomMonthEnd
   matureHeightCm
   matureSpreadCm
+  form
+  nativeStatus
+  bloomColor
+  symbolPattern
+  symbolColor
   tags
 }
 

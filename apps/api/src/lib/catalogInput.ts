@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { MoistureExt, SunlightExt } from "@prisma/client";
+import { BloomColor, MoistureExt, NativeStatus, PlantForm, SunlightExt, SymbolPattern } from "@prisma/client";
 
 /** Lowercase, trim, hyphenate spaces, and de-duplicate tags ("Deer Resistant" -> "deer-resistant"). */
 export function normalizeTags(tags: string[]): string[] {
@@ -17,6 +17,14 @@ const lengthCm = z
   .nullable()
   .optional();
 export const optionalText = (max: number) => z.string().trim().max(max).nullable().optional().transform((v) => v || null);
+
+const hexColor = z
+  .string()
+  .trim()
+  .regex(/^#[0-9a-f]{6}$/i, "must be a color like #3a7d44")
+  .transform((c) => c.toLowerCase())
+  .nullable()
+  .optional();
 
 export const externalLink = z.object({
   label: z.string().trim().min(1, "is required").max(100),
@@ -38,6 +46,11 @@ const fields = {
   bloomMonthEnd: month.nullable().optional(),
   matureHeightCm: lengthCm,
   matureSpreadCm: lengthCm,
+  form: z.nativeEnum(PlantForm).nullable().optional(),
+  nativeStatus: z.nativeEnum(NativeStatus).nullable().optional(),
+  bloomColor: z.nativeEnum(BloomColor).nullable().optional(),
+  symbolPattern: z.nativeEnum(SymbolPattern).nullable().optional(),
+  symbolColor: hexColor,
   tags: z.array(z.string().max(50)).max(30).transform(normalizeTags),
   externalLinks: z.array(externalLink).max(20),
 };
