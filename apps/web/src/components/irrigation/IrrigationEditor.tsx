@@ -7,8 +7,9 @@ import { useIrrigationStore, type IrrigationTool } from "../../stores/irrigation
 import { Tooltip } from "../ui/Tooltip";
 import { button, primaryButton } from "../ui/styles";
 import { FeatureProperties } from "./FeatureProperties";
+import "../map/mapEditor.css";
 import "./irrigation.css";
-import { confirmDiscard, useUnsavedChangesGuard } from "./useUnsavedChangesGuard";
+import { useUnsavedChangesGuard } from "../../lib/useUnsavedChangesGuard";
 
 const TOOLS: { tool: IrrigationTool; label: string; icon: typeof Spline }[] = [
   { tool: "select", label: "Select and move", icon: MousePointer2 },
@@ -38,7 +39,7 @@ export function IrrigationEditor({ homeId }: { homeId: string }) {
       });
     },
   });
-  useUnsavedChangesGuard(dirty, `/homes/${homeId}`);
+  useUnsavedChangesGuard(dirty, `/homes/${homeId}`, "irrigation changes");
 
   const selected = features.find((f) => f.id === selectedId);
   const hint = HINTS[tool] ?? "Click on the map to place the marker.";
@@ -55,7 +56,7 @@ export function IrrigationEditor({ homeId }: { homeId: string }) {
   };
 
   const onCancel = () => {
-    if (!dirty || confirmDiscard()) stopEditing();
+    if (!dirty || window.confirm("Discard your unsaved irrigation changes?")) stopEditing();
   };
 
   const onReload = async () => {
@@ -64,19 +65,19 @@ export function IrrigationEditor({ homeId }: { homeId: string }) {
   };
 
   return (
-    <div className="irrigation-editor" role="region" aria-label="Irrigation editor">
+    <div className="map-editor" role="region" aria-label="Irrigation editor">
       {selected && <FeatureProperties feature={selected} />}
-      <div className="irrigation-editor__bar">
-        <div role="toolbar" aria-label="Irrigation tools" className="irrigation-editor__tools">
+      <div className="map-editor__bar">
+        <div role="toolbar" aria-label="Irrigation tools" className="map-editor__tools">
           {TOOLS.map(({ tool: t, label, icon: Icon }) => (
             <Tooltip key={t} label={label}>
-              <button aria-label={label} aria-pressed={tool === t} className="irrigation-editor__tool" onClick={() => setTool(t)}>
+              <button aria-label={label} aria-pressed={tool === t} className="map-editor__tool" onClick={() => setTool(t)}>
                 <Icon size={18} />
               </button>
             </Tooltip>
           ))}
         </div>
-        <div className="irrigation-editor__actions">
+        <div className="map-editor__actions">
           <button style={button} onClick={onCancel} disabled={loading}>
             Cancel
           </button>
@@ -85,9 +86,9 @@ export function IrrigationEditor({ homeId }: { homeId: string }) {
           </button>
         </div>
       </div>
-      <p className="irrigation-editor__hint">{dirty ? `${hint} Unsaved changes.` : hint}</p>
+      <p className="map-editor__hint">{dirty ? `${hint} Unsaved changes.` : hint}</p>
       {error && (
-        <p className="irrigation-editor__error" role="alert">
+        <p className="map-editor__error" role="alert">
           {error.message}{" "}
           {error.conflict && (
             <button style={{ ...button, padding: "2px 8px" }} onClick={onReload}>

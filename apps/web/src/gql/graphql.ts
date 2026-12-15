@@ -36,6 +36,8 @@ export type Bed = {
   /** Bed outline as a GeoJSON Polygon geometry. */
   geometry?: Maybe<Scalars['JSON']['output']>;
   id: Scalars['ID']['output'];
+  /** When plant positions were last saved; pass to saveBedLayout as baseLayoutUpdatedAt. */
+  layoutUpdatedAt?: Maybe<Scalars['DateTime']['output']>;
   moisture: Moisture;
   name: Scalars['String']['output'];
   /** Plantings in this bed, oldest first. */
@@ -349,6 +351,8 @@ export type Mutation = {
   importParcel: Home;
   login: AuthPayload;
   register: AuthPayload;
+  /** Replace where the listed plantings' plants stand in a bed; plantings not listed are unchanged. A planting with plants placed takes their count as its quantity. Fails with CONFLICT if the layout changed since baseLayoutUpdatedAt. */
+  saveBedLayout: Bed;
   /** Replace the home's whole irrigation sketch. Fails with CONFLICT if it changed since baseUpdatedAt (the updatedAt you loaded, or null if there was no sketch yet), so one person's save never silently overwrites another's. */
   saveIrrigationLayer: IrrigationLayer;
   updateBed: Bed;
@@ -469,6 +473,14 @@ export type MutationRegisterArgs = {
 
 
 /** Root mutation type */
+export type MutationSaveBedLayoutArgs = {
+  baseLayoutUpdatedAt?: InputMaybe<Scalars['DateTime']['input']>;
+  bedId: Scalars['ID']['input'];
+  plantings: Array<PlantingPositionsInput>;
+};
+
+
+/** Root mutation type */
 export type MutationSaveIrrigationLayerArgs = {
   baseUpdatedAt?: InputMaybe<Scalars['DateTime']['input']>;
   featureCollection: Scalars['JSON']['input'];
@@ -548,8 +560,11 @@ export type Planting = {
   nickname?: Maybe<Scalars['String']['output']>;
   /** Oldest first. */
   photos: Array<PlantingPhoto>;
+  /** Where each plant stands on the map, as [[longitude, latitude], …]; empty when not placed. */
+  positions: Scalars['JSON']['output'];
   /** Total paid for this planting (all `quantity` plants), in cents. */
   pricePaidCents?: Maybe<Scalars['Int']['output']>;
+  /** Number of plants; equals positions' length while any are placed. */
   quantity: Scalars['Int']['output'];
   /** Where it came from, e.g. a nursery. */
   source?: Maybe<Scalars['String']['output']>;
@@ -587,6 +602,12 @@ export type PlantingPhotoInput = {
   /** As returned by POST /upload. */
   storagePath: Scalars['String']['input'];
   takenAt?: InputMaybe<Scalars['Date']['input']>;
+};
+
+export type PlantingPositionsInput = {
+  plantingId: Scalars['ID']['input'];
+  /** [[longitude, latitude], …], one per plant; [] clears. */
+  positions: Scalars['JSON']['input'];
 };
 
 /** PLANNED: not in the ground yet. PLANTED: growing. REMOVED: died or taken out, kept for history. */
@@ -824,14 +845,14 @@ export type YardLocation =
   | 'SIDE_LEFT'
   | 'SIDE_RIGHT';
 
-export type BedFieldsFragment = { __typename?: 'Bed', id: string, name: string, description?: string | null, sunlight: Sunlight, moisture: Moisture, sortOrder: number, geometry?: unknown | null, yard: { __typename?: 'Yard', id: string } };
+export type BedFieldsFragment = { __typename?: 'Bed', id: string, name: string, description?: string | null, sunlight: Sunlight, moisture: Moisture, sortOrder: number, geometry?: unknown | null, layoutUpdatedAt?: string | null, yard: { __typename?: 'Yard', id: string } };
 
 export type BedDetailQueryVariables = Exact<{
   id: Scalars['ID']['input'];
 }>;
 
 
-export type BedDetailQuery = { __typename?: 'Query', bed?: { __typename?: 'Bed', id: string, name: string, description?: string | null, sunlight: Sunlight, moisture: Moisture, sortOrder: number, geometry?: unknown | null, yard: { __typename?: 'Yard', id: string, name: string }, comments: Array<{ __typename?: 'BedComment', id: string, body: string, createdAt: string, author: { __typename?: 'User', id: string, displayName: string } }>, plantings: Array<{ __typename?: 'Planting', id: string, nickname?: string | null, quantity: number, status: PlantingStatus, datePlanted?: string | null, species: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, sunlight: SunlightExt, moisture: MoistureExt, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, matureHeightCm?: number | null, matureSpreadCm?: number | null, form?: PlantForm | null, nativeStatus?: NativeStatus | null, bloomColor?: BloomColor | null, symbolPattern?: SymbolPattern | null, symbolColor?: string | null, tags: Array<string> }, photos: Array<{ __typename?: 'PlantingPhoto', id: string, url: string }> }> } | null };
+export type BedDetailQuery = { __typename?: 'Query', bed?: { __typename?: 'Bed', id: string, name: string, description?: string | null, sunlight: Sunlight, moisture: Moisture, sortOrder: number, geometry?: unknown | null, layoutUpdatedAt?: string | null, yard: { __typename?: 'Yard', id: string, name: string }, comments: Array<{ __typename?: 'BedComment', id: string, body: string, createdAt: string, author: { __typename?: 'User', id: string, displayName: string } }>, plantings: Array<{ __typename?: 'Planting', id: string, nickname?: string | null, quantity: number, status: PlantingStatus, datePlanted?: string | null, positions: unknown, species: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, sunlight: SunlightExt, moisture: MoistureExt, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, matureHeightCm?: number | null, matureSpreadCm?: number | null, form?: PlantForm | null, nativeStatus?: NativeStatus | null, bloomColor?: BloomColor | null, symbolPattern?: SymbolPattern | null, symbolColor?: string | null, tags: Array<string> }, photos: Array<{ __typename?: 'PlantingPhoto', id: string, url: string }> }> } | null };
 
 export type CreateBedMutationVariables = Exact<{
   yardId: Scalars['ID']['input'];
@@ -839,7 +860,7 @@ export type CreateBedMutationVariables = Exact<{
 }>;
 
 
-export type CreateBedMutation = { __typename?: 'Mutation', createBed: { __typename?: 'Bed', id: string, name: string, description?: string | null, sunlight: Sunlight, moisture: Moisture, sortOrder: number, geometry?: unknown | null, yard: { __typename?: 'Yard', id: string } } };
+export type CreateBedMutation = { __typename?: 'Mutation', createBed: { __typename?: 'Bed', id: string, name: string, description?: string | null, sunlight: Sunlight, moisture: Moisture, sortOrder: number, geometry?: unknown | null, layoutUpdatedAt?: string | null, yard: { __typename?: 'Yard', id: string } } };
 
 export type UpdateBedMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -847,7 +868,7 @@ export type UpdateBedMutationVariables = Exact<{
 }>;
 
 
-export type UpdateBedMutation = { __typename?: 'Mutation', updateBed: { __typename?: 'Bed', id: string, name: string, description?: string | null, sunlight: Sunlight, moisture: Moisture, sortOrder: number, geometry?: unknown | null, yard: { __typename?: 'Yard', id: string } } };
+export type UpdateBedMutation = { __typename?: 'Mutation', updateBed: { __typename?: 'Bed', id: string, name: string, description?: string | null, sunlight: Sunlight, moisture: Moisture, sortOrder: number, geometry?: unknown | null, layoutUpdatedAt?: string | null, yard: { __typename?: 'Yard', id: string } } };
 
 export type DeleteBedMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -875,16 +896,18 @@ export type SaveIrrigationLayerMutationVariables = Exact<{
 
 export type SaveIrrigationLayerMutation = { __typename?: 'Mutation', saveIrrigationLayer: { __typename?: 'IrrigationLayer', id: string, featureCollection: unknown, updatedAt: string, updatedBy?: { __typename?: 'User', id: string, displayName: string } | null } };
 
-export type PlantingSummaryFragment = { __typename?: 'Planting', id: string, nickname?: string | null, quantity: number, status: PlantingStatus, datePlanted?: string | null, species: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, sunlight: SunlightExt, moisture: MoistureExt, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, matureHeightCm?: number | null, matureSpreadCm?: number | null, form?: PlantForm | null, nativeStatus?: NativeStatus | null, bloomColor?: BloomColor | null, symbolPattern?: SymbolPattern | null, symbolColor?: string | null, tags: Array<string> }, photos: Array<{ __typename?: 'PlantingPhoto', id: string, url: string }> };
+export type PlantingSummaryFragment = { __typename?: 'Planting', id: string, nickname?: string | null, quantity: number, status: PlantingStatus, datePlanted?: string | null, positions: unknown, species: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, sunlight: SunlightExt, moisture: MoistureExt, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, matureHeightCm?: number | null, matureSpreadCm?: number | null, form?: PlantForm | null, nativeStatus?: NativeStatus | null, bloomColor?: BloomColor | null, symbolPattern?: SymbolPattern | null, symbolColor?: string | null, tags: Array<string> }, photos: Array<{ __typename?: 'PlantingPhoto', id: string, url: string }> };
 
-export type PlantingFieldsFragment = { __typename?: 'Planting', datePurchased?: string | null, source?: string | null, pricePaidCents?: number | null, maintenanceNotes?: string | null, id: string, nickname?: string | null, quantity: number, status: PlantingStatus, datePlanted?: string | null, externalLinks: Array<{ __typename?: 'ExternalLink', label: string, url: string }>, bed: { __typename?: 'Bed', id: string, name: string, sunlight: Sunlight, moisture: Moisture }, photos: Array<{ __typename?: 'PlantingPhoto', id: string, url: string, caption?: string | null, takenAt?: string | null, createdAt: string }>, comments: Array<{ __typename?: 'PlantingComment', id: string, body: string, createdAt: string, author: { __typename?: 'User', id: string, displayName: string } }>, species: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, sunlight: SunlightExt, moisture: MoistureExt, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, matureHeightCm?: number | null, matureSpreadCm?: number | null, form?: PlantForm | null, nativeStatus?: NativeStatus | null, bloomColor?: BloomColor | null, symbolPattern?: SymbolPattern | null, symbolColor?: string | null, tags: Array<string> } };
+export type PlacedPlantingFragment = { __typename?: 'Planting', id: string, nickname?: string | null, quantity: number, status: PlantingStatus, positions: unknown, species: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, form?: PlantForm | null, bloomColor?: BloomColor | null, symbolPattern?: SymbolPattern | null, symbolColor?: string | null, matureSpreadCm?: number | null } };
+
+export type PlantingFieldsFragment = { __typename?: 'Planting', datePurchased?: string | null, source?: string | null, pricePaidCents?: number | null, maintenanceNotes?: string | null, id: string, nickname?: string | null, quantity: number, status: PlantingStatus, datePlanted?: string | null, positions: unknown, externalLinks: Array<{ __typename?: 'ExternalLink', label: string, url: string }>, bed: { __typename?: 'Bed', id: string, name: string, sunlight: Sunlight, moisture: Moisture }, photos: Array<{ __typename?: 'PlantingPhoto', id: string, url: string, caption?: string | null, takenAt?: string | null, createdAt: string }>, comments: Array<{ __typename?: 'PlantingComment', id: string, body: string, createdAt: string, author: { __typename?: 'User', id: string, displayName: string } }>, species: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, sunlight: SunlightExt, moisture: MoistureExt, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, matureHeightCm?: number | null, matureSpreadCm?: number | null, form?: PlantForm | null, nativeStatus?: NativeStatus | null, bloomColor?: BloomColor | null, symbolPattern?: SymbolPattern | null, symbolColor?: string | null, tags: Array<string> } };
 
 export type PlantingDetailQueryVariables = Exact<{
   id: Scalars['ID']['input'];
 }>;
 
 
-export type PlantingDetailQuery = { __typename?: 'Query', planting?: { __typename?: 'Planting', datePurchased?: string | null, source?: string | null, pricePaidCents?: number | null, maintenanceNotes?: string | null, id: string, nickname?: string | null, quantity: number, status: PlantingStatus, datePlanted?: string | null, externalLinks: Array<{ __typename?: 'ExternalLink', label: string, url: string }>, bed: { __typename?: 'Bed', id: string, name: string, sunlight: Sunlight, moisture: Moisture }, photos: Array<{ __typename?: 'PlantingPhoto', id: string, url: string, caption?: string | null, takenAt?: string | null, createdAt: string }>, comments: Array<{ __typename?: 'PlantingComment', id: string, body: string, createdAt: string, author: { __typename?: 'User', id: string, displayName: string } }>, species: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, sunlight: SunlightExt, moisture: MoistureExt, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, matureHeightCm?: number | null, matureSpreadCm?: number | null, form?: PlantForm | null, nativeStatus?: NativeStatus | null, bloomColor?: BloomColor | null, symbolPattern?: SymbolPattern | null, symbolColor?: string | null, tags: Array<string> } } | null };
+export type PlantingDetailQuery = { __typename?: 'Query', planting?: { __typename?: 'Planting', datePurchased?: string | null, source?: string | null, pricePaidCents?: number | null, maintenanceNotes?: string | null, id: string, nickname?: string | null, quantity: number, status: PlantingStatus, datePlanted?: string | null, positions: unknown, externalLinks: Array<{ __typename?: 'ExternalLink', label: string, url: string }>, bed: { __typename?: 'Bed', id: string, name: string, sunlight: Sunlight, moisture: Moisture }, photos: Array<{ __typename?: 'PlantingPhoto', id: string, url: string, caption?: string | null, takenAt?: string | null, createdAt: string }>, comments: Array<{ __typename?: 'PlantingComment', id: string, body: string, createdAt: string, author: { __typename?: 'User', id: string, displayName: string } }>, species: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, sunlight: SunlightExt, moisture: MoistureExt, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, matureHeightCm?: number | null, matureSpreadCm?: number | null, form?: PlantForm | null, nativeStatus?: NativeStatus | null, bloomColor?: BloomColor | null, symbolPattern?: SymbolPattern | null, symbolColor?: string | null, tags: Array<string> } } | null };
 
 export type SpeciesPickerQueryVariables = Exact<{
   search: Scalars['String']['input'];
@@ -899,7 +922,7 @@ export type CreatePlantingMutationVariables = Exact<{
 }>;
 
 
-export type CreatePlantingMutation = { __typename?: 'Mutation', createPlanting: { __typename?: 'Planting', datePurchased?: string | null, source?: string | null, pricePaidCents?: number | null, maintenanceNotes?: string | null, id: string, nickname?: string | null, quantity: number, status: PlantingStatus, datePlanted?: string | null, externalLinks: Array<{ __typename?: 'ExternalLink', label: string, url: string }>, bed: { __typename?: 'Bed', id: string, name: string, sunlight: Sunlight, moisture: Moisture }, photos: Array<{ __typename?: 'PlantingPhoto', id: string, url: string, caption?: string | null, takenAt?: string | null, createdAt: string }>, comments: Array<{ __typename?: 'PlantingComment', id: string, body: string, createdAt: string, author: { __typename?: 'User', id: string, displayName: string } }>, species: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, sunlight: SunlightExt, moisture: MoistureExt, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, matureHeightCm?: number | null, matureSpreadCm?: number | null, form?: PlantForm | null, nativeStatus?: NativeStatus | null, bloomColor?: BloomColor | null, symbolPattern?: SymbolPattern | null, symbolColor?: string | null, tags: Array<string> } } };
+export type CreatePlantingMutation = { __typename?: 'Mutation', createPlanting: { __typename?: 'Planting', datePurchased?: string | null, source?: string | null, pricePaidCents?: number | null, maintenanceNotes?: string | null, id: string, nickname?: string | null, quantity: number, status: PlantingStatus, datePlanted?: string | null, positions: unknown, externalLinks: Array<{ __typename?: 'ExternalLink', label: string, url: string }>, bed: { __typename?: 'Bed', id: string, name: string, sunlight: Sunlight, moisture: Moisture }, photos: Array<{ __typename?: 'PlantingPhoto', id: string, url: string, caption?: string | null, takenAt?: string | null, createdAt: string }>, comments: Array<{ __typename?: 'PlantingComment', id: string, body: string, createdAt: string, author: { __typename?: 'User', id: string, displayName: string } }>, species: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, sunlight: SunlightExt, moisture: MoistureExt, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, matureHeightCm?: number | null, matureSpreadCm?: number | null, form?: PlantForm | null, nativeStatus?: NativeStatus | null, bloomColor?: BloomColor | null, symbolPattern?: SymbolPattern | null, symbolColor?: string | null, tags: Array<string> } } };
 
 export type UpdatePlantingMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -907,7 +930,7 @@ export type UpdatePlantingMutationVariables = Exact<{
 }>;
 
 
-export type UpdatePlantingMutation = { __typename?: 'Mutation', updatePlanting: { __typename?: 'Planting', datePurchased?: string | null, source?: string | null, pricePaidCents?: number | null, maintenanceNotes?: string | null, id: string, nickname?: string | null, quantity: number, status: PlantingStatus, datePlanted?: string | null, externalLinks: Array<{ __typename?: 'ExternalLink', label: string, url: string }>, bed: { __typename?: 'Bed', id: string, name: string, sunlight: Sunlight, moisture: Moisture }, photos: Array<{ __typename?: 'PlantingPhoto', id: string, url: string, caption?: string | null, takenAt?: string | null, createdAt: string }>, comments: Array<{ __typename?: 'PlantingComment', id: string, body: string, createdAt: string, author: { __typename?: 'User', id: string, displayName: string } }>, species: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, sunlight: SunlightExt, moisture: MoistureExt, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, matureHeightCm?: number | null, matureSpreadCm?: number | null, form?: PlantForm | null, nativeStatus?: NativeStatus | null, bloomColor?: BloomColor | null, symbolPattern?: SymbolPattern | null, symbolColor?: string | null, tags: Array<string> } } };
+export type UpdatePlantingMutation = { __typename?: 'Mutation', updatePlanting: { __typename?: 'Planting', datePurchased?: string | null, source?: string | null, pricePaidCents?: number | null, maintenanceNotes?: string | null, id: string, nickname?: string | null, quantity: number, status: PlantingStatus, datePlanted?: string | null, positions: unknown, externalLinks: Array<{ __typename?: 'ExternalLink', label: string, url: string }>, bed: { __typename?: 'Bed', id: string, name: string, sunlight: Sunlight, moisture: Moisture }, photos: Array<{ __typename?: 'PlantingPhoto', id: string, url: string, caption?: string | null, takenAt?: string | null, createdAt: string }>, comments: Array<{ __typename?: 'PlantingComment', id: string, body: string, createdAt: string, author: { __typename?: 'User', id: string, displayName: string } }>, species: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, sunlight: SunlightExt, moisture: MoistureExt, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, matureHeightCm?: number | null, matureSpreadCm?: number | null, form?: PlantForm | null, nativeStatus?: NativeStatus | null, bloomColor?: BloomColor | null, symbolPattern?: SymbolPattern | null, symbolColor?: string | null, tags: Array<string> } } };
 
 export type DeletePlantingMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -939,13 +962,22 @@ export type DeletePlantingPhotoMutationVariables = Exact<{
 
 export type DeletePlantingPhotoMutation = { __typename?: 'Mutation', deletePlantingPhoto: boolean };
 
+export type SaveBedLayoutMutationVariables = Exact<{
+  bedId: Scalars['ID']['input'];
+  plantings: Array<PlantingPositionsInput> | PlantingPositionsInput;
+  baseLayoutUpdatedAt?: InputMaybe<Scalars['DateTime']['input']>;
+}>;
+
+
+export type SaveBedLayoutMutation = { __typename?: 'Mutation', saveBedLayout: { __typename?: 'Bed', id: string, name: string, description?: string | null, sunlight: Sunlight, moisture: Moisture, sortOrder: number, geometry?: unknown | null, layoutUpdatedAt?: string | null, yard: { __typename?: 'Yard', id: string } } };
+
 export type CreateYardMutationVariables = Exact<{
   homeId: Scalars['ID']['input'];
   input: CreateYardInput;
 }>;
 
 
-export type CreateYardMutation = { __typename?: 'Mutation', createYard: { __typename?: 'Yard', id: string, name: string, location: YardLocation, description?: string | null, sortOrder: number, beds: Array<{ __typename?: 'Bed', id: string, name: string, description?: string | null, sunlight: Sunlight, moisture: Moisture, sortOrder: number, geometry?: unknown | null, yard: { __typename?: 'Yard', id: string } }> } };
+export type CreateYardMutation = { __typename?: 'Mutation', createYard: { __typename?: 'Yard', id: string, name: string, location: YardLocation, description?: string | null, sortOrder: number, beds: Array<{ __typename?: 'Bed', id: string, name: string, description?: string | null, sunlight: Sunlight, moisture: Moisture, sortOrder: number, geometry?: unknown | null, layoutUpdatedAt?: string | null, plantings: Array<{ __typename?: 'Planting', id: string, nickname?: string | null, quantity: number, status: PlantingStatus, positions: unknown, species: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, form?: PlantForm | null, bloomColor?: BloomColor | null, symbolPattern?: SymbolPattern | null, symbolColor?: string | null, matureSpreadCm?: number | null } }>, yard: { __typename?: 'Yard', id: string } }> } };
 
 export type UpdateYardMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -953,7 +985,7 @@ export type UpdateYardMutationVariables = Exact<{
 }>;
 
 
-export type UpdateYardMutation = { __typename?: 'Mutation', updateYard: { __typename?: 'Yard', id: string, name: string, location: YardLocation, description?: string | null, sortOrder: number, beds: Array<{ __typename?: 'Bed', id: string, name: string, description?: string | null, sunlight: Sunlight, moisture: Moisture, sortOrder: number, geometry?: unknown | null, yard: { __typename?: 'Yard', id: string } }> } };
+export type UpdateYardMutation = { __typename?: 'Mutation', updateYard: { __typename?: 'Yard', id: string, name: string, location: YardLocation, description?: string | null, sortOrder: number, beds: Array<{ __typename?: 'Bed', id: string, name: string, description?: string | null, sunlight: Sunlight, moisture: Moisture, sortOrder: number, geometry?: unknown | null, layoutUpdatedAt?: string | null, plantings: Array<{ __typename?: 'Planting', id: string, nickname?: string | null, quantity: number, status: PlantingStatus, positions: unknown, species: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, form?: PlantForm | null, bloomColor?: BloomColor | null, symbolPattern?: SymbolPattern | null, symbolColor?: string | null, matureSpreadCm?: number | null } }>, yard: { __typename?: 'Yard', id: string } }> } };
 
 export type DeleteYardMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -1018,7 +1050,7 @@ export type DeleteCatalogSpeciesMutation = { __typename?: 'Mutation', deleteCata
 
 export type HomeSummaryFragment = { __typename?: 'Home', id: string, name: string, address: string, notes?: string | null, myRole?: MemberRole | null };
 
-export type YardFieldsFragment = { __typename?: 'Yard', id: string, name: string, location: YardLocation, description?: string | null, sortOrder: number, beds: Array<{ __typename?: 'Bed', id: string, name: string, description?: string | null, sunlight: Sunlight, moisture: Moisture, sortOrder: number, geometry?: unknown | null, yard: { __typename?: 'Yard', id: string } }> };
+export type YardFieldsFragment = { __typename?: 'Yard', id: string, name: string, location: YardLocation, description?: string | null, sortOrder: number, beds: Array<{ __typename?: 'Bed', id: string, name: string, description?: string | null, sunlight: Sunlight, moisture: Moisture, sortOrder: number, geometry?: unknown | null, layoutUpdatedAt?: string | null, plantings: Array<{ __typename?: 'Planting', id: string, nickname?: string | null, quantity: number, status: PlantingStatus, positions: unknown, species: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, form?: PlantForm | null, bloomColor?: BloomColor | null, symbolPattern?: SymbolPattern | null, symbolColor?: string | null, matureSpreadCm?: number | null } }>, yard: { __typename?: 'Yard', id: string } }> };
 
 export type HomesQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -1030,7 +1062,7 @@ export type HomeQueryVariables = Exact<{
 }>;
 
 
-export type HomeQuery = { __typename?: 'Query', home?: { __typename?: 'Home', parcelGeoJson?: unknown | null, id: string, name: string, address: string, notes?: string | null, myRole?: MemberRole | null, irrigationLayer?: { __typename?: 'IrrigationLayer', id: string, featureCollection: unknown, updatedAt: string, updatedBy?: { __typename?: 'User', id: string, displayName: string } | null } | null, yards: Array<{ __typename?: 'Yard', id: string, name: string, location: YardLocation, description?: string | null, sortOrder: number, beds: Array<{ __typename?: 'Bed', id: string, name: string, description?: string | null, sunlight: Sunlight, moisture: Moisture, sortOrder: number, geometry?: unknown | null, yard: { __typename?: 'Yard', id: string } }> }> } | null };
+export type HomeQuery = { __typename?: 'Query', home?: { __typename?: 'Home', parcelGeoJson?: unknown | null, id: string, name: string, address: string, notes?: string | null, myRole?: MemberRole | null, irrigationLayer?: { __typename?: 'IrrigationLayer', id: string, featureCollection: unknown, updatedAt: string, updatedBy?: { __typename?: 'User', id: string, displayName: string } | null } | null, yards: Array<{ __typename?: 'Yard', id: string, name: string, location: YardLocation, description?: string | null, sortOrder: number, beds: Array<{ __typename?: 'Bed', id: string, name: string, description?: string | null, sunlight: Sunlight, moisture: Moisture, sortOrder: number, geometry?: unknown | null, layoutUpdatedAt?: string | null, plantings: Array<{ __typename?: 'Planting', id: string, nickname?: string | null, quantity: number, status: PlantingStatus, positions: unknown, species: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, form?: PlantForm | null, bloomColor?: BloomColor | null, symbolPattern?: SymbolPattern | null, symbolColor?: string | null, matureSpreadCm?: number | null } }>, yard: { __typename?: 'Yard', id: string } }> }> } | null };
 
 export type CreateHomeMutationVariables = Exact<{
   input: CreateHomeInput;
@@ -1135,6 +1167,7 @@ export const PlantingSummaryFragmentDoc = gql`
   quantity
   status
   datePlanted
+  positions
   species {
     ...CatalogSpeciesSummary
   }
@@ -1210,8 +1243,29 @@ export const BedFieldsFragmentDoc = gql`
   moisture
   sortOrder
   geometry
+  layoutUpdatedAt
   yard {
     id
+  }
+}
+    `;
+export const PlacedPlantingFragmentDoc = gql`
+    """Enough to draw a planting's plants on the map and arrange them."""
+fragment PlacedPlanting on Planting {
+  id
+  nickname
+  quantity
+  status
+  positions
+  species {
+    id
+    commonName
+    scientificName
+    form
+    bloomColor
+    symbolPattern
+    symbolColor
+    matureSpreadCm
   }
 }
     `;
@@ -1224,9 +1278,13 @@ export const YardFieldsFragmentDoc = gql`
   sortOrder
   beds {
     ...BedFields
+    plantings {
+      ...PlacedPlanting
+    }
   }
 }
-    ${BedFieldsFragmentDoc}`;
+    ${BedFieldsFragmentDoc}
+${PlacedPlantingFragmentDoc}`;
 export const ReportPlantingPlaceFragmentDoc = gql`
     fragment ReportPlantingPlace on Planting {
   id
@@ -1765,6 +1823,45 @@ export function useDeletePlantingPhotoMutation(baseOptions?: Apollo.MutationHook
 export type DeletePlantingPhotoMutationHookResult = ReturnType<typeof useDeletePlantingPhotoMutation>;
 export type DeletePlantingPhotoMutationResult = Apollo.MutationResult<DeletePlantingPhotoMutation>;
 export type DeletePlantingPhotoMutationOptions = Apollo.BaseMutationOptions<DeletePlantingPhotoMutation, DeletePlantingPhotoMutationVariables>;
+export const SaveBedLayoutDocument = gql`
+    mutation SaveBedLayout($bedId: ID!, $plantings: [PlantingPositionsInput!]!, $baseLayoutUpdatedAt: DateTime) {
+  saveBedLayout(
+    bedId: $bedId
+    plantings: $plantings
+    baseLayoutUpdatedAt: $baseLayoutUpdatedAt
+  ) {
+    ...BedFields
+  }
+}
+    ${BedFieldsFragmentDoc}`;
+export type SaveBedLayoutMutationFn = Apollo.MutationFunction<SaveBedLayoutMutation, SaveBedLayoutMutationVariables>;
+
+/**
+ * __useSaveBedLayoutMutation__
+ *
+ * To run a mutation, you first call `useSaveBedLayoutMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useSaveBedLayoutMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [saveBedLayoutMutation, { data, loading, error }] = useSaveBedLayoutMutation({
+ *   variables: {
+ *      bedId: // value for 'bedId'
+ *      plantings: // value for 'plantings'
+ *      baseLayoutUpdatedAt: // value for 'baseLayoutUpdatedAt'
+ *   },
+ * });
+ */
+export function useSaveBedLayoutMutation(baseOptions?: Apollo.MutationHookOptions<SaveBedLayoutMutation, SaveBedLayoutMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<SaveBedLayoutMutation, SaveBedLayoutMutationVariables>(SaveBedLayoutDocument, options);
+      }
+export type SaveBedLayoutMutationHookResult = ReturnType<typeof useSaveBedLayoutMutation>;
+export type SaveBedLayoutMutationResult = Apollo.MutationResult<SaveBedLayoutMutation>;
+export type SaveBedLayoutMutationOptions = Apollo.BaseMutationOptions<SaveBedLayoutMutation, SaveBedLayoutMutationVariables>;
 export const CreateYardDocument = gql`
     mutation CreateYard($homeId: ID!, $input: CreateYardInput!) {
   createYard(homeId: $homeId, input: $input) {

@@ -57,6 +57,7 @@ Error codes the client can rely on: `UNAUTHENTICATED` (missing/expired token —
 - **Sprint 6:** `planting(id)`, `Bed.plantings(filter: PlantingFilter)` (by `status` and/or `speciesId`, oldest first), `Planting.photos` (oldest first) and `Planting.comments` (newest first), `createPlanting(bedId, input)`, `updatePlanting(id, input)`, `deletePlanting`, `addPlantingComment`, `addPlantingPhoto(plantingId, input)`, `deletePlantingPhoto`, `deleteCatalogSpecies`, and `CatalogSpecies.plantingCount`. Relation fields (`Bed.plantings`, `Planting.species`, and so on) are batched by the Pothos Prisma plugin's query planning, so a bed list doesn't cost a query per bed and no hand-written DataLoader is needed. A planting's species must exist in the catalog; `quantity` is 1 or more; `pricePaidCents` is the total for the planting.
 - **Sprint 8:** the report queries `purchaseHistory(filter)`, `bedSummary(homeId)`, `crossHomeCandidates(sourceHomeId, targetHomeId)`, and `maintenanceCalendar(homeId, month)`. See [Reports](#reports).
 - **Sprint 9:** `CatalogSpecies.form`, `nativeStatus`, `bloomColor`, `symbolPattern` and `symbolColor`, the same fields on the create and update inputs, and `form` / `nativeStatus` on `CatalogFilter`.
+- **Sprint 10:** `Planting.positions`, `Bed.layoutUpdatedAt`, and `saveBedLayout(bedId, plantings, baseLayoutUpdatedAt)`. See [Plant layout saves](#plant-layout-saves).
 - **Sprint 7:** `Home.irrigationLayer` (null until first saved) and `saveIrrigationLayer(homeId, featureCollection, baseUpdatedAt)` for owners and editors. See [Irrigation layer saves](#irrigation-layer-saves).
 
 ### Catalog search and pagination
@@ -112,6 +113,12 @@ The first matching type wins, in the order shown. A planting's own `maintenanceN
 `saveIrrigationLayer` replaces the home's whole sketch. To keep one person's save from silently overwriting another's, the client sends `baseUpdatedAt`: the layer's `updatedAt` when editing began, or null if the home had no sketch. If the stored layer has changed since then, the save fails with error code `CONFLICT` and nothing is written. The check and the write run in one transaction, and the update is conditional on the version just read, so two saves that land together can't both succeed.
 
 The server validates and normalizes the collection before storing it: geometry must be a Point, LineString (2+ points), or Polygon in WGS 84; ids must be unique; unknown properties are dropped, and unknown colors or marker types fall back to `blue` and `OTHER`. The format is described in the [data model](data-model.md#irrigationlayer-implemented). Logic lives in `apps/api/src/lib/irrigationLayer.ts` and `apps/api/src/schema/mutations/irrigation.ts`.
+
+### Plant layout saves
+
+`saveBedLayout` sets where plants stand in one bed: for each listed planting, `positions` is `[[longitude, latitude], …]`, one point per plant, replacing what was stored; `[]` clears it. Plantings not listed are unchanged. A planting with plants placed takes their count as its `quantity`, and `updatePlanting` refuses a different `quantity` while any are placed, so the count and the map can't disagree. Clearing a planting's positions leaves its quantity as it was.
+
+The save is checked like irrigation: `baseLayoutUpdatedAt` is the bed's `layoutUpdatedAt` when arranging began, and a mismatch fails with `CONFLICT`. Every planting must belong to the bed, the bed must have an outline, and every plant must stand inside it, within 0.5 m to allow for drawing. Caps are 1,000 plants per planting and 3,000 per bed. Positions are rounded to 7 decimal places (about 1 cm). Moving a bed's outline later doesn't move or check its plants. Logic lives in `apps/api/src/lib/plantPositions.ts` and `apps/api/src/schema/mutations/layout.ts`.
 
 `importParcel` accepts a FeatureCollection, Feature, or bare Polygon/MultiPolygon in WGS 84 longitude/latitude. It rejects files in other coordinate systems (a common county GIS default) with a message asking for an EPSG:4326 export, drops elevation values, closes open rings, and caps files at 100,000 points (requests are capped at 5 MB).
 

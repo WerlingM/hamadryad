@@ -971,7 +971,7 @@ Verified with a scratch page rendering every seeded species and a sample bed at 
 
 ---
 
-### Sprint 10 — Placing Plants
+### Sprint 10 — Placing Plants ✅ COMPLETE (built 2026-12-14)
 
 **Goal:** Each plant has a place in its bed, drawn at its mature size.
 
@@ -983,6 +983,17 @@ Verified with a scratch page rendering every seeded species and a sample bed at 
 - Map layer draws each placed plant with its species symbol at true size
 
 **Done when:** a bed can be filled with a drift of 20 perennials and two shrubs, and the planting counts match.
+
+**Build notes:** Changes from the plan:
+
+- **Positions live on the planting** as one PostGIS MultiPoint (`Planting.positions`), not a table of plants: a plant has no data of its own beyond where it stands. A bed's arrangement saves in one `saveBedLayout` call with a conflict check on `Bed.layoutUpdatedAt`, like the irrigation sketch.
+- **Fill by spacing, not count.** The fill tool packs plants in staggered rows at a spacing that starts at the mature spread; the count follows from the area. The server rejects plants more than 0.5 m outside the bed.
+- **Quantity follows placements** once any are placed; the planting form locks the field and the API refuses a different value. Clearing a planting's placements leaves its last count.
+- **Map drawing** uses a circle layer for plant bodies (crisp 1 px outlines), canopy images for trees, and pattern icons capped at 40 px, all sized in meters with zoom expressions. Images are keyed by appearance, so editing a species' symbol redraws it.
+- Shared pieces: the floating editor styles (`components/map/mapEditor.css`) and the unsaved-changes guard (`lib/useUnsavedChangesGuard.ts`) now serve irrigation and plant arranging, and `stores/mapMode.ts` keeps bed drawing, irrigation editing and arranging exclusive.
+- Not done: a map legend for plants (Sprint 12's sheet legend covers it) and moving plants when a bed's outline changes.
+
+Verified: the layout API functions against the database (outline required, plants outside rejected, quantity set and kept on clear) on a temporary bed; the editor (fill, place, reject outside clicks, select, delete, drag outside and blocked save) in a scratch page with the real map components. The signed-in pages were not browser-tested.
 
 ---
 

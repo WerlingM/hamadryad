@@ -6,6 +6,7 @@ fragment BedFields on Bed {
   moisture
   sortOrder
   geometry
+  layoutUpdatedAt
   yard {
     id
   }

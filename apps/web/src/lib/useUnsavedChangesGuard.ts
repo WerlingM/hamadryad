@@ -1,20 +1,19 @@
 import { useEffect } from "react";
 import { useBlocker } from "react-router-dom";
 
-const MESSAGE = "You have unsaved irrigation changes. Leave and discard them?";
-
 /**
  * While `dirty`, asks before leaving: on in-app navigation outside `keepPrefix` (moving between
- * beds of the same home is fine) and on closing or reloading the tab.
+ * beds of the same home is fine) and on closing or reloading the tab. `what` names the changes,
+ * e.g. "irrigation changes".
  */
-export function useUnsavedChangesGuard(dirty: boolean, keepPrefix: string) {
+export function useUnsavedChangesGuard(dirty: boolean, keepPrefix: string, what: string) {
   const blocker = useBlocker(({ nextLocation }) => dirty && !nextLocation.pathname.startsWith(keepPrefix));
 
   useEffect(() => {
     if (blocker.state !== "blocked") return;
-    if (window.confirm(MESSAGE)) blocker.proceed();
+    if (window.confirm(`You have unsaved ${what}. Leave and discard them?`)) blocker.proceed();
     else blocker.reset();
-  }, [blocker]);
+  }, [blocker, what]);
 
   useEffect(() => {
     if (!dirty) return;
@@ -23,5 +22,3 @@ export function useUnsavedChangesGuard(dirty: boolean, keepPrefix: string) {
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
   }, [dirty]);
 }
-
-export const confirmDiscard = () => window.confirm("Discard your unsaved irrigation changes?");

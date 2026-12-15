@@ -4,12 +4,32 @@ fragment PlantingSummary on Planting {
   quantity
   status
   datePlanted
+  positions
   species {
     ...CatalogSpeciesSummary
   }
   photos {
     id
     url
+  }
+}
+
+"""Enough to draw a planting's plants on the map and arrange them."""
+fragment PlacedPlanting on Planting {
+  id
+  nickname
+  quantity
+  status
+  positions
+  species {
+    id
+    commonName
+    scientificName
+    form
+    bloomColor
+    symbolPattern
+    symbolColor
+    matureSpreadCm
   }
 }
 

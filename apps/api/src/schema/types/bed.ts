@@ -17,6 +17,11 @@ export const BedRef = builder.prismaObject("Bed", {
       resolve: (bed, _args, ctx) => ctx.loaders.bedGeometry.load(bed.id),
     }),
     sortOrder: t.exposeInt("sortOrder"),
+    layoutUpdatedAt: t.expose("layoutUpdatedAt", {
+      type: "DateTime",
+      nullable: true,
+      description: "When plant positions were last saved; pass to saveBedLayout as baseLayoutUpdatedAt.",
+    }),
     comments: t.relation("comments", {
       description: "Comment log, newest first.",
       query: { orderBy: { createdAt: "desc" } },

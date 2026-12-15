@@ -9,6 +9,7 @@ import { CAN_EDIT, requireBedRole, requirePlantingPhotoRole, requirePlantingRole
 import { parseInput } from "../../lib/validation";
 import { commentSchema, createPlantingSchema, photoSchema, updatePlantingSchema } from "../../lib/plantingInput";
 import { deleteWithPhotos } from "../../lib/photoCleanup";
+import { placedCount } from "../../lib/plantPositions";
 import { UPLOAD_DIR, isStorageName } from "../../lib/photoStorage";
 
 const badInput = (message: string) => new GraphQLError(message, { extensions: { code: "BAD_USER_INPUT" } });
@@ -77,6 +78,12 @@ builder.mutationField("updatePlanting", (t) =>
       await requirePlantingRole(ctx, id, CAN_EDIT);
       const data = parseInput(updatePlantingSchema, args.input);
       await requireSpecies(ctx, data.speciesId);
+      if (data.quantity !== undefined) {
+        const placed = await placedCount(ctx.prisma, id);
+        if (placed > 0 && data.quantity !== placed) {
+          throw badInput(`quantity: ${placed} plants are placed on the map, so the count follows them. Add or remove plants on the map instead.`);
+        }
+      }
       return ctx.prisma.planting.update({ ...query, where: { id }, data });
     },
   })

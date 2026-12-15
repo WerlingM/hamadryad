@@ -1,7 +1,7 @@
 import { Droplets, PencilLine } from "lucide-react";
 import { layerFeatures } from "../../lib/irrigation";
 import { useIrrigationStore } from "../../stores/irrigationStore";
-import { useMapStore } from "../../stores/mapStore";
+import { BUSY_MESSAGES, useMapMode } from "../../stores/mapMode";
 import type { IrrigationLayerFieldsFragment } from "../../gql/graphql";
 import { button } from "../ui/styles";
 
@@ -13,7 +13,7 @@ interface IrrigationToggleProps {
 /** Map toolbar buttons: show/hide the irrigation sketch, and start editing it. */
 export function IrrigationToggle({ layer, editable }: IrrigationToggleProps) {
   const { visible, setVisible, editing, startEditing } = useIrrigationStore();
-  const drawingBed = useMapStore((s) => s.draw.step !== "idle");
+  const busy = BUSY_MESSAGES[useMapMode()];
   if (editing) return null;
 
   return (
@@ -35,8 +35,8 @@ export function IrrigationToggle({ layer, editable }: IrrigationToggleProps) {
         <button
           style={button}
           aria-label={layer ? "Edit irrigation" : "Sketch irrigation"}
-          disabled={drawingBed}
-          title={drawingBed ? "Finish drawing the bed first" : undefined}
+          disabled={!!busy}
+          title={busy ?? undefined}
           onClick={() => startEditing(layerFeatures(layer?.featureCollection), layer?.updatedAt ?? null)}
         >
           <PencilLine size={16} aria-hidden />

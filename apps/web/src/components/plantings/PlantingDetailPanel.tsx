@@ -86,6 +86,7 @@ function PlantingDetail({ plantingId }: { plantingId: string }) {
         <div style={{ marginTop: "12px" }}>
           <PlantingForm
             initial={plantingToFormValues(planting)}
+            placed={Array.isArray(planting.positions) ? planting.positions.length : 0}
             submitLabel="Save"
             onCancel={() => setEditing(false)}
             onSubmit={async (input) => {

@@ -123,6 +123,8 @@ model Bed {
   /// Bed outline. Read/written with raw SQL (ST_AsGeoJSON / ST_GeomFromGeoJSON).
   geometry    Unsupported("geometry(Polygon, 4326)")?
   sortOrder   Int      @default(0)
+  /// When plant positions in this bed were last saved; the version for layout conflict checks.
+  layoutUpdatedAt DateTime?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -269,6 +271,8 @@ model Planting {
   maintenanceNotes String?
   /// Array of { label, url } objects.
   externalLinks    Json           @default("[]")
+  /// Where each plant stands, one point per plant. Read/written with raw SQL; while set, quantity equals its point count.
+  positions        Unsupported("geometry(MultiPoint, 4326)")?
   createdAt        DateTime       @default(now())
   updatedAt        DateTime       @updatedAt
 

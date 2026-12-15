@@ -30,5 +30,6 @@ import "./mutations/beds";
 import "./mutations/catalog";
 import "./mutations/plantings";
 import "./mutations/irrigation";
+import "./mutations/layout";
 
 export const schema = builder.toSchema();

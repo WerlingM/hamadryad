@@ -62,6 +62,7 @@ On import, the uploaded file is reduced to one 2D MultiPolygon (all polygons in 
 | description | TEXT | nullable |
 | geometry | geometry(Polygon,4326) | via raw SQL, nullable |
 | sortOrder | INT | |
+| layoutUpdatedAt | TIMESTAMP | nullable; when plant positions in the bed were last saved, the version for layout conflict checks |
 
 ### BedComment *(implemented)*
 | Column | Type | Notes |
@@ -102,13 +103,14 @@ The catalog is shared: any signed-in user can add, edit, or delete species. A sp
 | bedId | UUID FK → Bed | indexed; deleting the bed deletes its plantings |
 | speciesId | UUID FK → CatalogSpecies | indexed; `RESTRICT`, so a species in use can't be deleted |
 | nickname | TEXT | nullable, e.g. "the big one by the mailbox" |
-| quantity | INT | default 1, up to 10,000 |
+| quantity | INT | default 1, up to 10,000. While plants are placed, equals the number of positions |
 | status | ENUM `PlantingStatus` | `PLANNED` (not in the ground yet), `PLANTED`, `REMOVED` (died or taken out, kept for history) |
 | datePurchased / datePlanted | DATE | nullable |
 | source | TEXT | nullable; where it came from, e.g. a nursery |
 | pricePaidCents | INT | nullable; the **total** paid for all `quantity` plants, in cents |
 | maintenanceNotes | TEXT | nullable; care notes |
 | externalLinks | JSONB | `{label, url}[]`, validated like the catalog's |
+| positions | geometry(MultiPoint,4326) | via raw SQL, nullable: one point per plant, where it stands in the bed. Up to 1,000 per planting |
 
 ### PlantingComment *(implemented)*
 Same shape and rules as `BedComment`, keyed by `plantingId`.

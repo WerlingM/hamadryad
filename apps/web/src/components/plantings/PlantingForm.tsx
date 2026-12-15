@@ -12,10 +12,12 @@ interface PlantingFormProps {
   submitLabel: string;
   onSubmit: (input: CreatePlantingInput) => Promise<unknown>;
   onCancel: () => void;
+  /** Plants placed on the map; while above zero, the count follows them and can't be typed. */
+  placed?: number;
 }
 
 /** Add or edit a planting: the species, how many, status, dates, where it came from, and notes. */
-export function PlantingForm({ initial, submitLabel, onSubmit, onCancel }: PlantingFormProps) {
+export function PlantingForm({ initial, submitLabel, onSubmit, onCancel, placed = 0 }: PlantingFormProps) {
   const [values, setValues] = useState(initial);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -43,7 +45,22 @@ export function PlantingForm({ initial, submitLabel, onSubmit, onCancel }: Plant
       <div style={row}>
         <label style={{ ...field, flex: 1 }}>
           How many
-          <input style={input} type="number" min={1} max={10000} value={values.quantity} onChange={(e) => set("quantity", e.target.value)} required />
+          <input
+            style={input}
+            type="number"
+            min={1}
+            max={10000}
+            value={values.quantity}
+            onChange={(e) => set("quantity", e.target.value)}
+            required
+            disabled={placed > 0}
+            aria-describedby={placed > 0 ? "planting-qty-note" : undefined}
+          />
+          {placed > 0 && (
+            <span id="planting-qty-note" style={{ display: "block", fontSize: "0.8rem", color: "var(--color-text-muted)" }}>
+              Set by the {placed} placed on the map
+            </span>
+          )}
         </label>
         <label style={{ ...field, flex: 2 }}>
           Status

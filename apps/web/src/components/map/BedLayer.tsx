@@ -3,8 +3,7 @@ import type { ExpressionSpecification, GeoJSONSource, MapLayerMouseEvent } from 
 import { useMap } from "./MapContext";
 import type { BedFieldsFragment } from "../../gql/graphql";
 import { SUNLIGHT_COLORS } from "../../lib/bedAttributes";
-import { useMapStore } from "../../stores/mapStore";
-import { useIrrigationStore } from "../../stores/irrigationStore";
+import { getMapMode } from "../../stores/mapMode";
 
 const SOURCE_ID = "beds";
 const FILL = "beds-fill";
@@ -74,8 +73,8 @@ export function BedLayer({ beds, selectedId, onSelect }: BedLayerProps) {
       paint: { "text-color": "#1b1b1b", "text-halo-color": "#ffffff", "text-halo-width": 1.5 },
     });
 
-    // Beds aren't clickable while drawing a bed or editing irrigation.
-    const isDrawing = () => useMapStore.getState().draw.step !== "idle" || useIrrigationStore.getState().editing;
+    // Beds aren't clickable while drawing a bed, editing irrigation, or arranging plants.
+    const isDrawing = () => getMapMode() !== "idle";
     const onClick = (e: MapLayerMouseEvent) => {
       const id = e.features?.[0]?.properties?.id;
       if (typeof id === "string" && !isDrawing()) onSelectRef.current(id);

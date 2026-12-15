@@ -1,0 +1,19 @@
+/* Planting choice and fill spacing in the arrange-plants editor: one row that wraps on phones. */
+.layout-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.layout-picker__planting {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.layout-picker__spacing {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}

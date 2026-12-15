@@ -1,0 +1,80 @@
+/* Floating map editor (irrigation, plant layout), centered along the bottom of the map. */
+.map-editor {
+  position: absolute;
+  left: 50%;
+  bottom: 36px;
+  transform: translateX(-50%);
+  width: min(560px, calc(100% - 20px));
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-menu);
+  font-size: 0.9rem;
+}
+
+.map-editor__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.map-editor__tools {
+  display: flex;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  overflow: visible;
+}
+
+.map-editor__tool {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.map-editor__tools .tooltip + .tooltip .map-editor__tool {
+  border-left: 1px solid var(--color-border);
+}
+
+.map-editor__tool[aria-pressed="true"] {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.map-editor__actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.map-editor__hint,
+.map-editor__error {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.map-editor__error {
+  color: var(--color-danger);
+}
+
+/* Phones: pin under the map toolbar, leaving the bottom of the map (and its attribution) clear. */
+@media (max-width: 768px) {
+  .map-editor {
+    top: 56px;
+    bottom: auto;
+    left: 10px;
+    right: 50px; /* clear of the zoom buttons */
+    width: auto;
+    transform: none;
+  }
+  .map-editor__hint {
+    display: none;
+  }
+}

@@ -24,7 +24,12 @@ export const PlantingRef = builder.prismaObject("Planting", {
       nullable: true,
       description: "Total paid for this planting (all `quantity` plants), in cents.",
     }),
-    quantity: t.exposeInt("quantity"),
+    quantity: t.exposeInt("quantity", { description: "Number of plants; equals positions' length while any are placed." }),
+    positions: t.field({
+      type: "JSON",
+      description: "Where each plant stands on the map, as [[longitude, latitude], …]; empty when not placed.",
+      resolve: (planting, _args, ctx) => ctx.loaders.plantingPositions.load(planting.id),
+    }),
     status: t.expose("status", { type: PlantingStatusEnum }),
     maintenanceNotes: t.exposeString("maintenanceNotes", { nullable: true }),
     externalLinks: t.field({

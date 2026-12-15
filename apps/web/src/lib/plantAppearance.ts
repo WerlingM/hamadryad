@@ -47,6 +47,17 @@ export const FOLIAGE_COLORS: Record<PlantForm, string[]> = {
   FERN: ["#5c9a58", "#4c8a62", "#73a95f"],
 };
 
+/** Typical mature width by form, for species with no spread recorded. */
+export const DEFAULT_SPREAD_CM: Record<PlantForm, number> = {
+  TREE: 900,
+  SHRUB: 180,
+  VINE: 120,
+  PERENNIAL: 45,
+  GRASS: 60,
+  SEDGE: 30,
+  FERN: 60,
+};
+
 export const SYMBOL_PATTERN_LABELS: Record<SymbolPattern, string> = {
   DOT: "Dot",
   RING: "Ring",

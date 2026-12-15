@@ -64,6 +64,18 @@ A planting is a plant from the catalog growing (or planned) in a bed: for exampl
 - **Comments:** keep a dated log for each plant, such as first bloom, pests, or how it came through the winter.
 - **Edit or delete a planting:** in the planting panel, click **⋯** and choose **Edit planting** or **Delete planting**. Deleting also deletes its photos and comments.
 
+### Arranging plants in a bed
+
+You can place each plant where it stands in the bed. Placed plants appear on the map as plan symbols at their full-grown width: drifts of colored circles for perennials and grasses, see-through canopies for trees. Planned plantings are drawn faded. Hover over a plant to see its name.
+
+- **Start:** open a bed, click **⋯**, and choose **Arrange plants on the map**. The bed needs an outline and at least one planting. The map zooms to the bed and a toolbar appears at the bottom (at the top on a phone).
+- **Choose the planting** to place from the list; it shows how many of each are placed. **Clear** removes all of the chosen planting's plants.
+- **Place one plant:** choose the circle-with-plus tool and click in the bed. Good for trees and shrubs. Clicks outside the bed are ignored.
+- **Fill an area:** choose the hexagon tool, click corners around part of the bed, and click the first corner to finish. The area fills with plants in staggered rows, the way a drift is planted. **Spacing** starts at the plant's mature spread; set it smaller for a denser planting. The part of the area outside the bed is left empty.
+- **Move or remove:** with the arrow tool, click a plant to select it, drag it to move it, and press Delete (or **Remove plant**) to remove it. A plant dragged outside the bed is ringed in red and must be moved back before saving.
+- **Save:** nothing is kept until you click **Save**; **Cancel** throws your changes away. Saving sets each planting's **how many** to the number placed. While a planting has plants placed, its count can't be typed in the planting form; it follows the map.
+- If someone else saved the same bed's arrangement first, your save is refused; click **Discard mine and reload** to see theirs.
+
 ### Irrigation sketch
 
 Each home can have a sketch of its irrigation drawn over the map: drip zones, pipe runs, sprinkler heads, drippers, valves, spigots, and rain barrels. It's a picture for planning and remembering where things are; it doesn't track flow or coverage.
@@ -77,7 +89,7 @@ Each home can have a sketch of its irrigation drawn over the map: drip zones, pi
 - **Save:** nothing is kept until you click **Save**. **Cancel** throws away your changes. If you try to leave the home with unsaved changes, you'll be asked first.
 - **If someone else saved first:** when two people edit the same sketch, the second save is refused rather than overwriting the first. Click **Discard mine and reload** to see their version, then make your changes again.
 
-While you're editing irrigation, beds can't be clicked or drawn; save or cancel first.
+While you're editing irrigation or arranging plants, beds can't be clicked or drawn, and the other editor can't be opened; save or cancel first.
 
 ### Reports
 

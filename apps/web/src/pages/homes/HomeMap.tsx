@@ -14,6 +14,10 @@ import { IrrigationLayer } from "../../components/irrigation/IrrigationLayer";
 import { IrrigationDrawControl } from "../../components/irrigation/IrrigationDrawControl";
 import { IrrigationEditor } from "../../components/irrigation/IrrigationEditor";
 import { IrrigationToggle } from "../../components/irrigation/IrrigationToggle";
+import { PlantLayer } from "../../components/plants/PlantLayer";
+import { LayoutDrawControl } from "../../components/plants/LayoutDrawControl";
+import { LayoutEditor } from "../../components/plants/LayoutEditor";
+import { useLayoutStore } from "../../stores/layoutStore";
 import { useIrrigationStore } from "../../stores/irrigationStore";
 import { layerFeatures } from "../../lib/irrigation";
 import { errorText } from "../../components/ui/styles";
@@ -36,6 +40,8 @@ export default function HomeMap() {
   const irrigation = useMemo(() => layerFeatures(home?.irrigationLayer?.featureCollection), [home]);
   const editingIrrigation = useIrrigationStore((s) => s.editing);
   const showIrrigation = useIrrigationStore((s) => s.visible) && irrigation.length > 0;
+  const arrangingId = useLayoutStore((s) => s.bedId);
+  const arrangingBed = beds.find((b) => b.id === arrangingId);
 
   if (loading || error || !home) {
     return (
@@ -57,15 +63,19 @@ export default function HomeMap() {
           <YardMap initialBounds={geometryBounds(home.parcelGeoJson)}>
             <ParcelLayer geometry={home.parcelGeoJson} />
             <BedLayer beds={beds} selectedId={bedId} onSelect={(id) => navigate(`/homes/${home.id}/beds/${id}`)} />
+            <PlantLayer beds={beds} />
             <IrrigationLayer saved={irrigation} />
             <BedDrawControl />
+            <LayoutDrawControl />
             <IrrigationDrawControl />
             <div className="map-toolbar">
               <BaseLayerToggle />
               <IrrigationToggle layer={home.irrigationLayer} editable={editable} />
             </div>
           </YardMap>
-          {editingIrrigation ? (
+          {arrangingBed ? (
+            <LayoutEditor homeId={home.id} bed={arrangingBed} />
+          ) : editingIrrigation ? (
             <IrrigationEditor homeId={home.id} />
           ) : (
             (beds.length > 0 || showIrrigation) && <MapLegend showBeds={beds.length > 0} showParcel={!!home.parcelGeoJson} showIrrigation={showIrrigation} />

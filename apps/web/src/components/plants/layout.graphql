@@ -1,0 +1,5 @@
+mutation SaveBedLayout($bedId: ID!, $plantings: [PlantingPositionsInput!]!, $baseLayoutUpdatedAt: DateTime) {
+  saveBedLayout(bedId: $bedId, plantings: $plantings, baseLayoutUpdatedAt: $baseLayoutUpdatedAt) {
+    ...BedFields
+  }
+}

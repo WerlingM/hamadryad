@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { Pencil, Trash2, X } from "lucide-react";
+import { Hexagon, Pencil, Trash2, X } from "lucide-react";
 import { useBedDetailQuery, useDeleteBedMutation, useUpdateBedMutation } from "../../gql/graphql";
 import { errorMessage } from "../../lib/errors";
 import { MOISTURE_LABELS, SUNLIGHT_LABELS } from "../../lib/bedAttributes";
@@ -12,6 +12,8 @@ import { BedComments } from "./BedComments";
 import { PlantingList } from "../plantings/PlantingList";
 import { BedForm, type BedFormValues } from "./BedForm";
 import { SunlightSwatch } from "./SunlightSwatch";
+import { cannotArrange, startArranging } from "../plants/layoutActions";
+import { BUSY_MESSAGES, useMapMode } from "../../stores/mapMode";
 
 /** Side panel for one bed, shown beside the map at /homes/:homeId/beds/:bedId. */
 export function BedDetailPanel() {
@@ -34,6 +36,10 @@ function BedDetail({ bedId }: { bedId: string }) {
     refetchQueries: ["Home"],
   });
   const bed = data?.bed;
+  // The home query's copy carries what arranging needs (positions and plan symbols for every planting).
+  const mapBed = home.yards.flatMap((y) => y.beds).find((b) => b.id === bedId);
+  const busy = BUSY_MESSAGES[useMapMode()];
+  const arrangeBlocked = busy ?? (mapBed ? cannotArrange(mapBed) : "Loading…");
 
   const handleSave = async ({ description, ...values }: BedFormValues) => {
     await updateBed({ variables: { id: bedId, input: { ...values, description: description || null } } });
@@ -60,6 +66,9 @@ function BedDetail({ bedId }: { bedId: string }) {
             <ActionMenu
               label={`Actions for ${bed.name}`}
               items={[
+                arrangeBlocked
+                  ? { label: `Arrange plants: ${arrangeBlocked.replace(/\.$/, "").toLowerCase()}`, icon: Hexagon, onSelect: () => undefined, disabled: true }
+                  : { label: "Arrange plants on the map", icon: Hexagon, onSelect: () => mapBed && startArranging(mapBed) },
                 { label: "Edit bed", icon: Pencil, onSelect: () => setEditing(true) },
                 { label: "Delete bed", icon: Trash2, onSelect: handleDelete, danger: true, disabled: deleting },
               ]}
