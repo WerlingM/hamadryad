@@ -1,23 +1,23 @@
-.irrigation-props__row {
+.feature-props__row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
 
-.irrigation-props {
+.feature-props {
   display: grid;
   gap: 8px;
   padding-bottom: 8px;
   border-bottom: 1px solid var(--color-border);
 }
 
-.irrigation-props__colors {
+.feature-props__colors {
   display: flex;
   gap: 6px;
 }
 
-.irrigation-props__swatch {
+.feature-props__swatch {
   width: 22px;
   height: 22px;
   border: 2px solid var(--color-surface);
@@ -26,6 +26,6 @@
   cursor: pointer;
 }
 
-.irrigation-props__swatch[aria-checked="true"] {
+.feature-props__swatch[aria-checked="true"] {
   box-shadow: 0 0 0 2px var(--color-text);
 }

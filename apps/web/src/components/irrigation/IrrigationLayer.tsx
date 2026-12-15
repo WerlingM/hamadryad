@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef } from "react";
 import type { ExpressionSpecification, GeoJSONSource, MapLayerMouseEvent } from "maplibre-gl";
 import { maplibregl } from "../map/maplibre";
 import { useMap } from "../map/MapContext";
-import { COLORS, MARKERS, MARKER_VALUES, describeFeature, toFeatureCollection, type IrrigationFeature, type IrrigationMarker } from "../../lib/irrigation";
+import { COLORS, MARKERS, MARKER_VALUES, describeFeature, type IrrigationFeature, type IrrigationMarker } from "../../lib/irrigation";
+import { toFeatureCollection } from "../../lib/featureLayer";
 import { useIrrigationStore } from "../../stores/irrigationStore";
 import { addMarkerImages, RATIO } from "./markerImages";
 

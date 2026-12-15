@@ -149,3 +149,12 @@
     border-bottom: 1px solid var(--color-border);
   }
 }
+
+.map-legend__swatch--round {
+  width: 11px;
+  height: 11px;
+  margin: 0 1.5px;
+  border: 1px solid;
+  border-radius: 50%;
+  opacity: 1;
+}

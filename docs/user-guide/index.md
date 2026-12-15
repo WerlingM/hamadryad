@@ -76,6 +76,18 @@ You can place each plant where it stands in the bed. Placed plants appear on the
 - **Save:** nothing is kept until you click **Save**; **Cancel** throws your changes away. Saving sets each planting's **how many** to the number placed. While a planting has plants placed, its count can't be typed in the planting form; it follows the map.
 - If someone else saved the same bed's arrangement first, your save is refused; click **Discard mine and reload** to see theirs.
 
+### Site features
+
+Draw the things your beds sit among, so the map reads like a garden plan: the house, a shed or garage, a deck or patio, the driveway, sidewalks and walkways, lawn, garden paths, fences, existing trees, stepping stones, boulders, a birdbath, and a compost bin.
+
+- **Show or hide them:** click **Site** at the top of the map. Hover over any feature except lawn to see what it is.
+- **Start editing:** click **Draw site features** (or **Edit site features** once there are some).
+- **Draw:** pick what to draw from the **Draw…** list. Areas (house, driveway, lawn and so on): click each corner and click the first corner to finish. Paths and fences: click along the line and double-click to finish. Trees and objects: click where it stands.
+- **Details:** a new feature is selected straight away. Change its kind, type a label such as "Red maple", and set its size: a tree's canopy width, a path's width, or an object's width. Each kind starts at a typical size. Click a feature later with the arrow tool to change it, drag it to move it, or drag its corners to reshape it. The trash icon deletes it.
+- **Save and Cancel** work as in the irrigation sketch, including when someone else saved first.
+
+Lawn and paving are drawn under the beds; existing trees and objects are drawn over the beds but under your plants.
+
 ### Irrigation sketch
 
 Each home can have a sketch of its irrigation drawn over the map: drip zones, pipe runs, sprinkler heads, drippers, valves, spigots, and rain barrels. It's a picture for planning and remembering where things are; it doesn't track flow or coverage.
@@ -89,7 +101,7 @@ Each home can have a sketch of its irrigation drawn over the map: drip zones, pi
 - **Save:** nothing is kept until you click **Save**. **Cancel** throws away your changes. If you try to leave the home with unsaved changes, you'll be asked first.
 - **If someone else saved first:** when two people edit the same sketch, the second save is refused rather than overwriting the first. Click **Discard mine and reload** to see their version, then make your changes again.
 
-While you're editing irrigation or arranging plants, beds can't be clicked or drawn, and the other editor can't be opened; save or cancel first.
+While you're editing site features or irrigation, or arranging plants, beds can't be clicked or drawn, and the other editors can't be opened; save or cancel first.
 
 ### Reports
 
@@ -118,7 +130,7 @@ Each plant in the list shows its **plan symbol** (how it will be drawn on garden
 
 Each scientific name can only be in the catalog once.
 
-People with view-only access to a home can see it, its yards, its beds, bed comments, and the irrigation sketch but won't see the edit, delete, drawing, or comment controls.
+People with view-only access to a home can see it, its yards, its beds, bed comments, the site features, and the irrigation sketch but won't see the edit, delete, drawing, or comment controls.
 
 ## What's coming
 

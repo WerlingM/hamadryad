@@ -38,7 +38,7 @@ See [Data Model](data-model.md) for the entity schema, [API Design](api.md) for 
 - **Two graph entry points.** `home`/`homes` is the entry point for a property's yards/beds/plantings; `catalog` is an independent entry point into the shared plant species catalog. They don't need to be joined at the root.
 - **REST only where GraphQL is awkward.** Photo upload and serving (`POST /upload`, `GET /uploads/:name` via signed URLs) and the auth cookie endpoints (`POST /auth/refresh`, `POST /auth/logout`) are plain REST; everything else goes through `/graphql`.
 - **Spatial data via raw SQL.** Prisma has no native geometry type, so PostGIS columns are declared `Unsupported(...)` in the schema and read/written with raw `ST_AsGeoJSON` / `ST_GeomFromGeoJSON` queries.
-- **Single JSONB layer for irrigation.** The irrigation overlay is one GeoJSON `FeatureCollection` per home, replaced wholesale on save — no structured line/point/polygon model, since it's annotation only.
+- **Single JSONB layers for irrigation and site features.** The irrigation overlay and the site features (house, paving, lawn, existing trees) are each one GeoJSON `FeatureCollection` per home, replaced wholesale on save, with no structured line/point/polygon model, since they're drawings rather than tracked records. Both share their validation, conflict-checked save, and web editor.
 
 ## Status
 

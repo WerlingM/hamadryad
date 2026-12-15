@@ -57,6 +57,7 @@ Error codes the client can rely on: `UNAUTHENTICATED` (missing/expired token —
 - **Sprint 6:** `planting(id)`, `Bed.plantings(filter: PlantingFilter)` (by `status` and/or `speciesId`, oldest first), `Planting.photos` (oldest first) and `Planting.comments` (newest first), `createPlanting(bedId, input)`, `updatePlanting(id, input)`, `deletePlanting`, `addPlantingComment`, `addPlantingPhoto(plantingId, input)`, `deletePlantingPhoto`, `deleteCatalogSpecies`, and `CatalogSpecies.plantingCount`. Relation fields (`Bed.plantings`, `Planting.species`, and so on) are batched by the Pothos Prisma plugin's query planning, so a bed list doesn't cost a query per bed and no hand-written DataLoader is needed. A planting's species must exist in the catalog; `quantity` is 1 or more; `pricePaidCents` is the total for the planting.
 - **Sprint 8:** the report queries `purchaseHistory(filter)`, `bedSummary(homeId)`, `crossHomeCandidates(sourceHomeId, targetHomeId)`, and `maintenanceCalendar(homeId, month)`. See [Reports](#reports).
 - **Sprint 9:** `CatalogSpecies.form`, `nativeStatus`, `bloomColor`, `symbolPattern` and `symbolColor`, the same fields on the create and update inputs, and `form` / `nativeStatus` on `CatalogFilter`.
+- **Sprint 11:** `Home.siteLayer` (null until first saved) and `saveSiteLayer(homeId, featureCollection, baseUpdatedAt)`, saved like irrigation. See [Site layer saves](#site-layer-saves).
 - **Sprint 10:** `Planting.positions`, `Bed.layoutUpdatedAt`, and `saveBedLayout(bedId, plantings, baseLayoutUpdatedAt)`. See [Plant layout saves](#plant-layout-saves).
 - **Sprint 7:** `Home.irrigationLayer` (null until first saved) and `saveIrrigationLayer(homeId, featureCollection, baseUpdatedAt)` for owners and editors. See [Irrigation layer saves](#irrigation-layer-saves).
 
@@ -112,7 +113,11 @@ The first matching type wins, in the order shown. A planting's own `maintenanceN
 
 `saveIrrigationLayer` replaces the home's whole sketch. To keep one person's save from silently overwriting another's, the client sends `baseUpdatedAt`: the layer's `updatedAt` when editing began, or null if the home had no sketch. If the stored layer has changed since then, the save fails with error code `CONFLICT` and nothing is written. The check and the write run in one transaction, and the update is conditional on the version just read, so two saves that land together can't both succeed.
 
-The server validates and normalizes the collection before storing it: geometry must be a Point, LineString (2+ points), or Polygon in WGS 84; ids must be unique; unknown properties are dropped, and unknown colors or marker types fall back to `blue` and `OTHER`. The format is described in the [data model](data-model.md#irrigationlayer-implemented). Logic lives in `apps/api/src/lib/irrigationLayer.ts` and `apps/api/src/schema/mutations/irrigation.ts`.
+The server validates and normalizes the collection before storing it: geometry must be a Point, LineString (2+ points), or Polygon in WGS 84; ids must be unique; unknown properties are dropped, and unknown colors or marker types fall back to `blue` and `OTHER`. The format is described in the [data model](data-model.md#irrigationlayer-implemented). Shared parsing and the conflict-checked save live in `apps/api/src/lib/featureLayer.ts`; irrigation's rules are in `apps/api/src/lib/irrigationLayer.ts`.
+
+### Site layer saves
+
+`saveSiteLayer` works the same way, with its own `updatedAt` version. Each feature's `kind` must suit its geometry (an area can't be a tree), and an unknown kind is rejected rather than replaced. Kinds with a size get `sizeM`, clamped to 0.1–40 m and defaulted per kind; other properties are dropped. The kinds are listed in the [data model](data-model.md#sitelayer-implemented); the rules are in `apps/api/src/lib/siteLayer.ts`.
 
 ### Plant layout saves
 

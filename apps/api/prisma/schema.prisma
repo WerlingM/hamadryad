@@ -28,6 +28,7 @@ model User {
   plantingComments PlantingComment[]
   plantingPhotos   PlantingPhoto[]
   irrigationSaves  IrrigationLayer[]
+  siteSaves        SiteLayer[]
 
   @@map("users")
 }
@@ -63,6 +64,7 @@ model Home {
   members         HomeMember[]
   yards           Yard[]
   irrigationLayer IrrigationLayer?
+  siteLayer       SiteLayer?
 
   @@index([ownerId])
   @@index([parcelGeometry], type: Gist)
@@ -333,4 +335,21 @@ model IrrigationLayer {
   updatedBy User? @relation(fields: [updatedById], references: [id], onDelete: SetNull)
 
   @@map("irrigation_layers")
+}
+
+/// A home's site features (house, paving, lawn, existing trees and so on): one GeoJSON
+/// FeatureCollection, replaced wholesale on each save, like the irrigation sketch.
+model SiteLayer {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  homeId            String   @unique @db.Uuid
+  /// Validated and normalized by lib/siteLayer.ts before saving.
+  featureCollection Json
+  /// Doubles as the version for conflict checks: a save must name the updatedAt it started from.
+  updatedAt         DateTime @updatedAt
+  updatedById       String?  @db.Uuid
+
+  home      Home  @relation(fields: [homeId], references: [id], onDelete: Cascade)
+  updatedBy User? @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@map("site_layers")
 }

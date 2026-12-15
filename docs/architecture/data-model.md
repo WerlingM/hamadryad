@@ -127,6 +127,17 @@ Same shape and rules as `BedComment`, keyed by `plantingId`.
 
 Photo files live on disk (the `uploads` volume in production), not in the database. The API deletes a photo's file after deleting its row, including when the row goes because its planting, bed, yard, or home was deleted. See [API Design](api.md#photos) for upload and serving.
 
+### SiteLayer *(implemented)*
+The house, paving, lawn, existing trees and other things the beds sit among. Same columns and save rules as [IrrigationLayer](#irrigationlayer-implemented): one row per home, a GeoJSON FeatureCollection replaced on each save.
+
+Each feature has a `kind`, a `label` (or null), and for kinds with a size, `sizeM` in meters:
+
+| Drawn as | Kinds | sizeM |
+|---|---|---|
+| Area | HOUSE, OUTBUILDING (shed or garage), DECK (deck or patio), DRIVEWAY, WALKWAY (sidewalk or walkway), LAWN | none |
+| Line | PATH, FENCE | a path's width (default 0.9); none for fences |
+| Point | TREE (existing), STEPPING_STONE, ROCK, BIRDBATH, COMPOST | diameter: a tree's canopy (default 6), or the object's width |
+
 ### IrrigationLayer *(implemented)*
 One row per home (`homeId` unique, cascades with the home), created on the first save. It's an annotation layer, not tracked irrigation infrastructure, so there's no structured model for pipes or heads.
 

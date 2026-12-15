@@ -15,6 +15,7 @@ import "./types/pageInfo";
 import "./types/catalog";
 import "./types/planting";
 import "./types/irrigation";
+import "./types/siteLayer";
 import "./types/reports";
 import "./queries/me";
 import "./queries/homes";
@@ -30,6 +31,7 @@ import "./mutations/beds";
 import "./mutations/catalog";
 import "./mutations/plantings";
 import "./mutations/irrigation";
+import "./mutations/siteLayer";
 import "./mutations/layout";
 
 export const schema = builder.toSchema();

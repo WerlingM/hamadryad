@@ -26,6 +26,10 @@ builder.prismaObject("Home", {
       nullable: true,
       description: "Null until someone first saves an irrigation sketch for the home.",
     }),
+    siteLayer: t.relation("siteLayer", {
+      nullable: true,
+      description: "Null until someone first saves site features for the home.",
+    }),
     myRole: t.field({
       type: MemberRoleEnum,
       nullable: true,

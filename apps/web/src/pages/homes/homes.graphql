@@ -38,6 +38,9 @@ query Home($id: ID!) {
     irrigationLayer {
       ...IrrigationLayerFields
     }
+    siteLayer {
+      ...SiteLayerFields
+    }
     yards {
       ...YardFields
     }

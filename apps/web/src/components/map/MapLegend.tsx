@@ -2,15 +2,28 @@ import { SUNLIGHT_COLORS, SUNLIGHT_LABELS, SUNLIGHT_VALUES } from "../../lib/bed
 import { ConditionGlyphs, SUNLIGHT_ICONS } from "../ui/ConditionIcons";
 import { PARCEL_LINE } from "./mapColors";
 import { COLORS } from "../../lib/irrigation";
+import { SITE_KINDS, type SiteKind } from "../../lib/siteFeatures";
 
 interface MapLegendProps {
   showBeds: boolean;
   showParcel: boolean;
   showIrrigation?: boolean;
+  /** Kinds of site feature on the map, in legend order. */
+  siteKinds?: SiteKind[];
 }
 
-/** Explains the map's colors: bed fills by sunlight, the lot boundary, and irrigation pipes and zones. */
-export function MapLegend({ showBeds, showParcel, showIrrigation = false }: MapLegendProps) {
+/** A site kind's swatch: a filled box for areas, a stroke for lines, a dot for points. */
+function siteSwatch(kind: SiteKind) {
+  const { geometry, fill, stroke } = SITE_KINDS[kind];
+  if (geometry === "Polygon") return <span className="map-legend__swatch" style={{ background: fill, outline: `1px solid ${stroke}` }} />;
+  if (geometry === "LineString") {
+    return <span className={`map-legend__swatch map-legend__swatch--line${kind === "FENCE" ? " map-legend__swatch--dashed" : ""}`} style={{ borderColor: kind === "FENCE" ? stroke : fill }} />;
+  }
+  return <span className="map-legend__swatch map-legend__swatch--round" style={{ background: fill, borderColor: stroke }} />;
+}
+
+/** Explains the map's colors: bed fills by sunlight, the lot boundary, irrigation pipes and zones, and site features. */
+export function MapLegend({ showBeds, showParcel, showIrrigation = false, siteKinds = [] }: MapLegendProps) {
   return (
     <div className="map-legend" aria-label="Map legend" role="group">
       {showBeds &&
@@ -39,6 +52,12 @@ export function MapLegend({ showBeds, showParcel, showIrrigation = false }: MapL
           </div>
         </>
       )}
+      {siteKinds.map((kind) => (
+        <div key={kind} className="map-legend__item">
+          {siteSwatch(kind)}
+          {SITE_KINDS[kind].label}
+        </div>
+      ))}
     </div>
   );
 }

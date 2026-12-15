@@ -1,10 +1,9 @@
-import { useState } from "react";
 import type { PlacedPlantingFragment } from "../../gql/graphql";
-import { LENGTH_UNITS, defaultLengthUnit, fromCm, lengthUnitLabel, toCm, type LengthUnit } from "../../lib/lengthUnits";
 import { spreadMeters } from "../../lib/plantLayout";
 import { useLayoutStore } from "../../stores/layoutStore";
 import { PlantSymbol } from "../catalog/PlantSymbol";
 import { button, input } from "../ui/styles";
+import { MetersInput } from "../ui/MetersInput";
 import { clearPlanting } from "./layoutActions";
 import { plantName } from "./plantFeatures";
 import "./plants.css";
@@ -12,8 +11,6 @@ import "./plants.css";
 /** Which planting Place and Fill add (with how many are placed), a Clear button, and the fill spacing. */
 export function PlantingPicker({ plantings }: { plantings: PlacedPlantingFragment[] }) {
   const { activePlantingId, setActivePlanting, spacingM, setSpacing, plants } = useLayoutStore();
-  const [unit, setUnit] = useState<LengthUnit>(() => defaultLengthUnit(spacingM * 100));
-  const [typed, setTyped] = useState<string | null>(null);
   const active = plantings.find((p) => p.id === activePlantingId);
   const placed = (id: string) => plants.filter((p) => p.plantingId === id).length;
   const activePlaced = active ? placed(active.id) : 0;
@@ -23,14 +20,6 @@ export function PlantingPicker({ plantings }: { plantings: PlacedPlantingFragmen
     if (!planting) return;
     const spacing = spreadMeters(planting.species);
     setActivePlanting(planting.id, spacing);
-    setUnit(defaultLengthUnit(spacing * 100));
-    setTyped(null);
-  };
-  const changeSpacing = (value: string, nextUnit: LengthUnit) => {
-    setTyped(value);
-    setUnit(nextUnit);
-    const cm = toCm(value, nextUnit);
-    if (cm && cm >= 5) setSpacing(cm / 100);
   };
 
   return (
@@ -55,36 +44,14 @@ export function PlantingPicker({ plantings }: { plantings: PlacedPlantingFragmen
         </button>
       )}
       {active && (
-        <label className="layout-picker__spacing">
-          Spacing
-          <input
-            style={{ ...input, marginTop: 0, width: "4.5rem" }}
-            type="number"
-            min={0}
-            step="any"
-            value={typed ?? fromCm(Math.round(spacingM * 100), unit)}
-            onChange={(e) => changeSpacing(e.target.value, unit)}
-            aria-describedby="layout-spacing-help"
-          />
-          <select
-            style={{ ...input, marginTop: 0, width: "auto" }}
-            aria-label="Spacing unit"
-            value={unit}
-            onChange={(e) => {
-              const next = e.target.value as LengthUnit;
-              changeSpacing(fromCm(Math.round(spacingM * 100), next), next);
-            }}
-          >
-            {LENGTH_UNITS.map((u) => (
-              <option key={u} value={u}>
-                {lengthUnitLabel(u)}
-              </option>
-            ))}
-          </select>
-          <span id="layout-spacing-help" className="visually-hidden">
-            Distance between plants when filling an area; starts at the plant's mature spread.
-          </span>
-        </label>
+        <MetersInput
+          key={active.id}
+          label="Spacing"
+          meters={spacingM}
+          min={0.05}
+          onChange={setSpacing}
+          help="Distance between plants when filling an area; starts at the plant's mature spread."
+        />
       )}
     </div>
   );

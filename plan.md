@@ -997,7 +997,7 @@ Verified: the layout API functions against the database (outline required, plant
 
 ---
 
-### Sprint 11 — Site Features
+### Sprint 11 — Site Features ✅ COMPLETE (built 2026-12-15)
 
 **Goal:** The plan shows the house and hardscape that give beds their context.
 
@@ -1007,6 +1007,15 @@ Verified: the layout API functions against the database (outline required, plant
 - Possible follow-up: import the house outline from public building-footprint data
 
 **Done when:** a home's house, driveway, sidewalk and an existing tree canopy are drawn and shown with the beds.
+
+**Build notes:** Changes from the plan:
+
+- **Kinds by shape.** Areas: house, shed or garage, deck or patio, driveway, sidewalk or walkway, lawn. Lines: garden path (drawn at its width) and fence, which wasn't in the plan. Points: existing tree (canopy width), stepping stone, rock, birdbath, compost bin. "Path" is a line with a width rather than an area, which is easier to draw along a curve.
+- **Shared with irrigation.** The parsing and conflict-checked save (`apps/api/src/lib/featureLayer.ts`) and the web editor (`components/featureLayer/`: store factory, Terra Draw hook, editor panel, toolbar toggle) now serve both layers; the irrigation editor was moved onto them unchanged. The length-with-units field from the plant arranger became `components/ui/MetersInput.tsx`.
+- **Drawing order:** lawn, paving and buildings under the beds; existing trees and objects above the beds but under the plants, so they don't hide what's planted.
+- Not done: importing the house outline from building-footprint data (left as a follow-up).
+
+Verified: site layer validation and conflict-checked saves against the database on a temporary home; drawing every shape, labels, sizes, kind changes, delete, cancel and the irrigation editor in a scratch page with the real map components. The signed-in pages were not browser-tested.
 
 ---
 

@@ -11,9 +11,3 @@
   min-width: 0;
 }
 
-.layout-picker__spacing {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-}

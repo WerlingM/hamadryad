@@ -1,0 +1,15 @@
+fragment SiteLayerFields on SiteLayer {
+  id
+  featureCollection
+  updatedAt
+  updatedBy {
+    id
+    displayName
+  }
+}
+
+mutation SaveSiteLayer($homeId: ID!, $featureCollection: JSON!, $baseUpdatedAt: DateTime) {
+  saveSiteLayer(homeId: $homeId, featureCollection: $featureCollection, baseUpdatedAt: $baseUpdatedAt) {
+    ...SiteLayerFields
+  }
+}

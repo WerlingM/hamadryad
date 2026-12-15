@@ -45,14 +45,3 @@ export function describeFeature(feature: Pick<IrrigationFeature, "geometry" | "p
   const kind = feature.geometry.type === "Point" ? MARKERS[markerType ?? "OTHER"].label : KIND_LABELS[feature.geometry.type];
   return label ? `${kind}: ${label}` : kind;
 }
-
-/** The features of a saved layer (already validated by the API), or none. */
-export function layerFeatures(featureCollection: unknown): IrrigationFeature[] {
-  const fc = featureCollection as GeoJSON.FeatureCollection | null | undefined;
-  return (fc?.features ?? []) as IrrigationFeature[];
-}
-
-export const toFeatureCollection = (features: IrrigationFeature[]): GeoJSON.FeatureCollection<IrrigationGeometry, IrrigationProps> => ({
-  type: "FeatureCollection",
-  features,
-});

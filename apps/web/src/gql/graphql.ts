@@ -258,6 +258,8 @@ export type Home = {
   name: Scalars['String']['output'];
   notes?: Maybe<Scalars['String']['output']>;
   parcelGeoJson?: Maybe<Scalars['JSON']['output']>;
+  /** Null until someone first saves site features for the home. */
+  siteLayer?: Maybe<SiteLayer>;
   updatedAt: Scalars['DateTime']['output'];
   yards: Array<Yard>;
 };
@@ -355,6 +357,8 @@ export type Mutation = {
   saveBedLayout: Bed;
   /** Replace the home's whole irrigation sketch. Fails with CONFLICT if it changed since baseUpdatedAt (the updatedAt you loaded, or null if there was no sketch yet), so one person's save never silently overwrites another's. */
   saveIrrigationLayer: IrrigationLayer;
+  /** Replace all of the home's site features (house, paving, lawn, existing trees). Fails with CONFLICT if it changed since baseUpdatedAt (the updatedAt you loaded, or null if there were none yet), so one person's save never silently overwrites another's. */
+  saveSiteLayer: SiteLayer;
   updateBed: Bed;
   updateCatalogSpecies: CatalogSpecies;
   updateHome: Home;
@@ -482,6 +486,14 @@ export type MutationSaveBedLayoutArgs = {
 
 /** Root mutation type */
 export type MutationSaveIrrigationLayerArgs = {
+  baseUpdatedAt?: InputMaybe<Scalars['DateTime']['input']>;
+  featureCollection: Scalars['JSON']['input'];
+  homeId: Scalars['ID']['input'];
+};
+
+
+/** Root mutation type */
+export type MutationSaveSiteLayerArgs = {
   baseUpdatedAt?: InputMaybe<Scalars['DateTime']['input']>;
   featureCollection: Scalars['JSON']['input'];
   homeId: Scalars['ID']['input'];
@@ -714,6 +726,17 @@ export type RegisterInput = {
   displayName: Scalars['String']['input'];
   email: Scalars['String']['input'];
   password: Scalars['String']['input'];
+};
+
+/** A home's site features: the house, paving, lawn, existing trees and other things the beds sit among. */
+export type SiteLayer = {
+  __typename?: 'SiteLayer';
+  /** GeoJSON FeatureCollection. Properties: kind, label (string or null), and sizeM for kinds with a size. Areas: HOUSE, OUTBUILDING, DECK, DRIVEWAY, WALKWAY, LAWN. Lines: PATH (sizeM = width), FENCE. Points (sizeM = diameter): TREE, STEPPING_STONE, ROCK, BIRDBATH, COMPOST. */
+  featureCollection: Scalars['JSON']['output'];
+  id: Scalars['ID']['output'];
+  /** Pass back as saveSiteLayer's baseUpdatedAt to detect conflicting saves. */
+  updatedAt: Scalars['DateTime']['output'];
+  updatedBy?: Maybe<User>;
 };
 
 export type Sunlight =
@@ -971,6 +994,17 @@ export type SaveBedLayoutMutationVariables = Exact<{
 
 export type SaveBedLayoutMutation = { __typename?: 'Mutation', saveBedLayout: { __typename?: 'Bed', id: string, name: string, description?: string | null, sunlight: Sunlight, moisture: Moisture, sortOrder: number, geometry?: unknown | null, layoutUpdatedAt?: string | null, yard: { __typename?: 'Yard', id: string } } };
 
+export type SiteLayerFieldsFragment = { __typename?: 'SiteLayer', id: string, featureCollection: unknown, updatedAt: string, updatedBy?: { __typename?: 'User', id: string, displayName: string } | null };
+
+export type SaveSiteLayerMutationVariables = Exact<{
+  homeId: Scalars['ID']['input'];
+  featureCollection: Scalars['JSON']['input'];
+  baseUpdatedAt?: InputMaybe<Scalars['DateTime']['input']>;
+}>;
+
+
+export type SaveSiteLayerMutation = { __typename?: 'Mutation', saveSiteLayer: { __typename?: 'SiteLayer', id: string, featureCollection: unknown, updatedAt: string, updatedBy?: { __typename?: 'User', id: string, displayName: string } | null } };
+
 export type CreateYardMutationVariables = Exact<{
   homeId: Scalars['ID']['input'];
   input: CreateYardInput;
@@ -1062,7 +1096,7 @@ export type HomeQueryVariables = Exact<{
 }>;
 
 
-export type HomeQuery = { __typename?: 'Query', home?: { __typename?: 'Home', parcelGeoJson?: unknown | null, id: string, name: string, address: string, notes?: string | null, myRole?: MemberRole | null, irrigationLayer?: { __typename?: 'IrrigationLayer', id: string, featureCollection: unknown, updatedAt: string, updatedBy?: { __typename?: 'User', id: string, displayName: string } | null } | null, yards: Array<{ __typename?: 'Yard', id: string, name: string, location: YardLocation, description?: string | null, sortOrder: number, beds: Array<{ __typename?: 'Bed', id: string, name: string, description?: string | null, sunlight: Sunlight, moisture: Moisture, sortOrder: number, geometry?: unknown | null, layoutUpdatedAt?: string | null, plantings: Array<{ __typename?: 'Planting', id: string, nickname?: string | null, quantity: number, status: PlantingStatus, positions: unknown, species: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, form?: PlantForm | null, bloomColor?: BloomColor | null, symbolPattern?: SymbolPattern | null, symbolColor?: string | null, matureSpreadCm?: number | null } }>, yard: { __typename?: 'Yard', id: string } }> }> } | null };
+export type HomeQuery = { __typename?: 'Query', home?: { __typename?: 'Home', parcelGeoJson?: unknown | null, id: string, name: string, address: string, notes?: string | null, myRole?: MemberRole | null, irrigationLayer?: { __typename?: 'IrrigationLayer', id: string, featureCollection: unknown, updatedAt: string, updatedBy?: { __typename?: 'User', id: string, displayName: string } | null } | null, siteLayer?: { __typename?: 'SiteLayer', id: string, featureCollection: unknown, updatedAt: string, updatedBy?: { __typename?: 'User', id: string, displayName: string } | null } | null, yards: Array<{ __typename?: 'Yard', id: string, name: string, location: YardLocation, description?: string | null, sortOrder: number, beds: Array<{ __typename?: 'Bed', id: string, name: string, description?: string | null, sunlight: Sunlight, moisture: Moisture, sortOrder: number, geometry?: unknown | null, layoutUpdatedAt?: string | null, plantings: Array<{ __typename?: 'Planting', id: string, nickname?: string | null, quantity: number, status: PlantingStatus, positions: unknown, species: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, form?: PlantForm | null, bloomColor?: BloomColor | null, symbolPattern?: SymbolPattern | null, symbolColor?: string | null, matureSpreadCm?: number | null } }>, yard: { __typename?: 'Yard', id: string } }> }> } | null };
 
 export type CreateHomeMutationVariables = Exact<{
   input: CreateHomeInput;
@@ -1212,6 +1246,17 @@ export const PlantingFieldsFragmentDoc = gql`
   }
 }
     ${PlantingSummaryFragmentDoc}`;
+export const SiteLayerFieldsFragmentDoc = gql`
+    fragment SiteLayerFields on SiteLayer {
+  id
+  featureCollection
+  updatedAt
+  updatedBy {
+    id
+    displayName
+  }
+}
+    `;
 export const CatalogSpeciesFieldsFragmentDoc = gql`
     fragment CatalogSpeciesFields on CatalogSpecies {
   ...CatalogSpeciesSummary
@@ -1862,6 +1907,45 @@ export function useSaveBedLayoutMutation(baseOptions?: Apollo.MutationHookOption
 export type SaveBedLayoutMutationHookResult = ReturnType<typeof useSaveBedLayoutMutation>;
 export type SaveBedLayoutMutationResult = Apollo.MutationResult<SaveBedLayoutMutation>;
 export type SaveBedLayoutMutationOptions = Apollo.BaseMutationOptions<SaveBedLayoutMutation, SaveBedLayoutMutationVariables>;
+export const SaveSiteLayerDocument = gql`
+    mutation SaveSiteLayer($homeId: ID!, $featureCollection: JSON!, $baseUpdatedAt: DateTime) {
+  saveSiteLayer(
+    homeId: $homeId
+    featureCollection: $featureCollection
+    baseUpdatedAt: $baseUpdatedAt
+  ) {
+    ...SiteLayerFields
+  }
+}
+    ${SiteLayerFieldsFragmentDoc}`;
+export type SaveSiteLayerMutationFn = Apollo.MutationFunction<SaveSiteLayerMutation, SaveSiteLayerMutationVariables>;
+
+/**
+ * __useSaveSiteLayerMutation__
+ *
+ * To run a mutation, you first call `useSaveSiteLayerMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useSaveSiteLayerMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [saveSiteLayerMutation, { data, loading, error }] = useSaveSiteLayerMutation({
+ *   variables: {
+ *      homeId: // value for 'homeId'
+ *      featureCollection: // value for 'featureCollection'
+ *      baseUpdatedAt: // value for 'baseUpdatedAt'
+ *   },
+ * });
+ */
+export function useSaveSiteLayerMutation(baseOptions?: Apollo.MutationHookOptions<SaveSiteLayerMutation, SaveSiteLayerMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<SaveSiteLayerMutation, SaveSiteLayerMutationVariables>(SaveSiteLayerDocument, options);
+      }
+export type SaveSiteLayerMutationHookResult = ReturnType<typeof useSaveSiteLayerMutation>;
+export type SaveSiteLayerMutationResult = Apollo.MutationResult<SaveSiteLayerMutation>;
+export type SaveSiteLayerMutationOptions = Apollo.BaseMutationOptions<SaveSiteLayerMutation, SaveSiteLayerMutationVariables>;
 export const CreateYardDocument = gql`
     mutation CreateYard($homeId: ID!, $input: CreateYardInput!) {
   createYard(homeId: $homeId, input: $input) {
@@ -2290,6 +2374,9 @@ export const HomeDocument = gql`
     irrigationLayer {
       ...IrrigationLayerFields
     }
+    siteLayer {
+      ...SiteLayerFields
+    }
     yards {
       ...YardFields
     }
@@ -2297,6 +2384,7 @@ export const HomeDocument = gql`
 }
     ${HomeSummaryFragmentDoc}
 ${IrrigationLayerFieldsFragmentDoc}
+${SiteLayerFieldsFragmentDoc}
 ${YardFieldsFragmentDoc}`;
 
 /**
