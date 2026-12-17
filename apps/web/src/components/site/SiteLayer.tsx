@@ -15,13 +15,15 @@ const PATH = "site-path";
 const FENCE = "site-fence";
 const TREE = "site-tree";
 const TREE_TRUNK = "site-tree-trunk";
+/** Invisible circles at each tree's canopy size, for hover (see CANOPY_HIT in PlantLayer). */
+const TREE_HIT = "site-tree-hit";
 const POINT = "site-point";
 const LABEL = "site-label";
 const LINE_LABEL = "site-line-label";
-const LAYERS = [AREA, AREA_EDGE, PATH, FENCE, TREE, TREE_TRUNK, POINT, LABEL, LINE_LABEL];
-const HOVER_LAYERS = [AREA, PATH, FENCE, TREE, POINT];
+const LAYERS = [AREA, AREA_EDGE, PATH, FENCE, TREE, TREE_HIT, TREE_TRUNK, POINT, LABEL, LINE_LABEL];
+const HOVER_LAYERS = [AREA, PATH, FENCE, TREE_HIT, POINT];
 /** Layers drawn above a site feature's hover target, which name themselves instead. */
-const ABOVE = ["plants-body", "plants-canopy", "beds-fill"];
+const ABOVE = ["plants-body", "plants-canopy-hit", "beds-fill"];
 
 const kindIs = (...kinds: string[]): ExpressionSpecification => ["in", ["get", "kind"], ["literal", kinds]];
 const size: ExpressionSpecification = ["get", "sizeM"];
@@ -42,6 +44,16 @@ function layers(lat: number): [LayerSpecification, string][] {
     [{ id: PATH, type: "line", ...src, filter: kindIs("PATH"), layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": ["get", "fill"], "line-width": metersToPixels(size, lat) } }, "beds-fill"],
     [{ id: FENCE, type: "line", ...src, filter: kindIs("FENCE"), paint: { "line-color": ["get", "stroke"], "line-width": 2, "line-dasharray": [4, 1] } }, "beds-fill"],
     [{ id: TREE, type: "symbol", ...src, filter: kindIs("TREE"), layout: { ...iconLayout, "icon-image": ["get", "canopy"], "icon-size": metersToPixels(size, lat, 1 / CANOPY_SIZE) } }, "plants-canopy"],
+    [
+      {
+        id: TREE_HIT,
+        type: "circle",
+        ...src,
+        filter: kindIs("TREE"),
+        paint: { "circle-radius": metersToPixels(size, lat, 0.5), "circle-opacity": 0, "circle-pitch-alignment": "map" },
+      },
+      "plants-canopy",
+    ],
     [{ id: TREE_TRUNK, type: "symbol", ...src, filter: kindIs("TREE"), layout: { ...iconLayout, "icon-image": ["get", "pattern"], "icon-size": cappedIconSize(size, lat, PATTERN_SIZE) } }, "plants-canopy"],
     [
       {

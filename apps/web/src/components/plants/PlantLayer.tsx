@@ -13,7 +13,12 @@ const CANOPY = "plants-canopy";
 const BODY = "plants-body";
 const PATTERN = "plants-pattern";
 const OUTSIDE = "plants-outside";
-const LAYERS = [CANOPY, BODY, PATTERN, OUTSIDE];
+/**
+ * Invisible circles at each tree's canopy size, for hover. MapLibre hit-tests icons with their size
+ * one zoom level in, so a canopy icon (which doubles each zoom) answers far outside what's drawn.
+ */
+const CANOPY_HIT = "plants-canopy-hit";
+const LAYERS = [CANOPY, CANOPY_HIT, BODY, PATTERN, OUTSIDE];
 /** Plants go under the bed name labels. */
 const BEFORE = "beds-label";
 
@@ -55,6 +60,16 @@ export function PlantLayer({ beds }: PlantLayerProps) {
         filter: ["get", "tree"],
         layout: { ...iconLayout, "icon-image": ["get", "canopy"], "icon-size": metersToPixels(spread, lat, 1 / CANOPY_SIZE) },
         paint: { "icon-opacity": faded },
+      },
+      before
+    );
+    map.addLayer(
+      {
+        id: CANOPY_HIT,
+        type: "circle",
+        source: SOURCE_ID,
+        filter: ["get", "tree"],
+        paint: { "circle-radius": metersToPixels(spread, lat, 0.5), "circle-opacity": 0, "circle-pitch-alignment": "map" },
       },
       before
     );
@@ -109,14 +124,14 @@ export function PlantLayer({ beds }: PlantLayerProps) {
       if (typeof name === "string") popup.setLngLat(e.lngLat).setText(name).addTo(map);
     };
     const onLeave = () => popup.remove();
-    [BODY, CANOPY].forEach((layer) => {
+    [BODY, CANOPY_HIT].forEach((layer) => {
       map.on("mousemove", layer, onMove);
       map.on("mouseleave", layer, onLeave);
     });
 
     return () => {
       popup.remove();
-      [BODY, CANOPY].forEach((layer) => {
+      [BODY, CANOPY_HIT].forEach((layer) => {
         map.off("mousemove", layer, onMove);
         map.off("mouseleave", layer, onLeave);
       });
