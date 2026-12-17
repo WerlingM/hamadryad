@@ -1130,5 +1130,190 @@
         "url": "https://en.wikipedia.org/wiki/Chionanthus_virginicus"
       }
     ]
+  },
+  {
+    "commonName": "Spotted Beebalm",
+    "scientificName": "Monarda punctata",
+    "description": "Also called horsemint. Tiers of pale yellow, purple-spotted flowers ringed by showy pink-lilac bracts, on a short-lived, aromatic perennial for dry, sandy soil. A favorite of wasps and native bees.",
+    "nativeRange": "Eastern and central United States, mostly on sandy coastal plain soils",
+    "sunlight": "FULL_SUN",
+    "moisture": "DRY",
+    "form": "PERENNIAL",
+    "nativeStatus": "NATIVE",
+    "bloomColor": "PINK",
+    "bloomMonthStart": 7,
+    "bloomMonthEnd": 9,
+    "matureHeightCm": 60,
+    "matureSpreadCm": 45,
+    "tags": [
+      "pollinator",
+      "drought-tolerant",
+      "deer-resistant"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Monarda_punctata"
+      }
+    ]
+  },
+  {
+    "commonName": "Aromatic Aster",
+    "scientificName": "Symphyotrichum oblongifolium",
+    "description": "Formerly Aster oblongifolius. A bushy mound of small, fragrant leaves covered in blue-violet daisies in fall, among the last nectar of the year for migrating monarchs. Host plant for pearl crescent butterflies.",
+    "nativeRange": "Central and eastern United States",
+    "sunlight": "FULL_SUN",
+    "moisture": "DRY",
+    "form": "PERENNIAL",
+    "nativeStatus": "NATIVE",
+    "bloomColor": "BLUE",
+    "bloomMonthStart": 9,
+    "bloomMonthEnd": 11,
+    "matureHeightCm": 60,
+    "matureSpreadCm": 75,
+    "tags": [
+      "pollinator",
+      "host-plant",
+      "drought-tolerant",
+      "deer-resistant"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Symphyotrichum_oblongifolium"
+      }
+    ]
+  },
+  {
+    "commonName": "American Cranberrybush",
+    "scientificName": "Viburnum trilobum",
+    "description": "Also listed as Viburnum opulus var. americanum. Upright shrub with maple-like leaves, flat lacecap clusters of white flowers in late spring, and glossy red fruit that hangs on into winter for birds. Prefers cool summers; at the southern edge of its range in Virginia.",
+    "nativeRange": "Canada and the northern United States",
+    "sunlight": "VARIABLE",
+    "moisture": "MOIST",
+    "form": "SHRUB",
+    "nativeStatus": "NATIVE",
+    "bloomColor": "WHITE",
+    "bloomMonthStart": 5,
+    "bloomMonthEnd": 6,
+    "matureHeightCm": 300,
+    "matureSpreadCm": 300,
+    "tags": [
+      "bird-food",
+      "pollinator"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Viburnum_trilobum"
+      }
+    ]
+  },
+  {
+    "commonName": "Ruby Spice Summersweet",
+    "scientificName": "Clethra alnifolia 'Ruby Spice'",
+    "description": "A deep-pink cultivar of the native coastal sweetpepperbush. Spikes of spicy-sweet flowers in midsummer, when few shrubs bloom, and yellow fall color. Spreads slowly by suckers; tolerates shade and wet soil.",
+    "nativeRange": "Species: Atlantic and Gulf coastal plain, Maine to Texas",
+    "sunlight": "VARIABLE",
+    "moisture": "MOIST",
+    "form": "SHRUB",
+    "nativeStatus": "NATIVE",
+    "bloomColor": "PINK",
+    "bloomMonthStart": 7,
+    "bloomMonthEnd": 8,
+    "matureHeightCm": 150,
+    "matureSpreadCm": 150,
+    "tags": [
+      "pollinator",
+      "rain-garden",
+      "deer-resistant"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Clethra_alnifolia"
+      }
+    ]
+  },
+  {
+    "commonName": "Cutleaf Coneflower",
+    "scientificName": "Rudbeckia laciniata",
+    "description": "Tall, spreading coneflower with deeply cut leaves and drooping yellow petals around a green cone. Grows in moist meadows and stream banks; seed heads feed goldfinches.",
+    "nativeRange": "Most of North America",
+    "sunlight": "VARIABLE",
+    "moisture": "MOIST",
+    "form": "PERENNIAL",
+    "nativeStatus": "NATIVE",
+    "bloomColor": "YELLOW",
+    "bloomMonthStart": 7,
+    "bloomMonthEnd": 9,
+    "matureHeightCm": 180,
+    "matureSpreadCm": 90,
+    "tags": [
+      "pollinator",
+      "bird-food",
+      "rain-garden"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Rudbeckia_laciniata"
+      }
+    ],
+    "symbolPattern": "SPOKES"
+  },
+  {
+    "commonName": "Swamp Rose Mallow",
+    "scientificName": "Hibiscus moscheutos",
+    "description": "Shrubby perennial of marshes with dinner-plate pink or white flowers, often with a crimson eye, through late summer. Dies back to the ground each winter and emerges late in spring.",
+    "nativeRange": "Eastern United States",
+    "sunlight": "FULL_SUN",
+    "moisture": "WET",
+    "form": "PERENNIAL",
+    "nativeStatus": "NATIVE",
+    "bloomColor": "PINK",
+    "bloomMonthStart": 7,
+    "bloomMonthEnd": 9,
+    "matureHeightCm": 180,
+    "matureSpreadCm": 120,
+    "tags": [
+      "pollinator",
+      "host-plant",
+      "rain-garden"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Hibiscus_moscheutos"
+      }
+    ],
+    "symbolPattern": "DOT"
+  },
+  {
+    "commonName": "Common Milkweed",
+    "scientificName": "Asclepias syriaca",
+    "description": "Broad-leaved milkweed with fragrant, dusky pink flower balls and warty pods. A key monarch host plant. Spreads widely by underground runners, so it suits meadows better than tidy beds.",
+    "nativeRange": "Eastern and central North America",
+    "sunlight": "FULL_SUN",
+    "moisture": "AVERAGE",
+    "form": "PERENNIAL",
+    "nativeStatus": "NATIVE",
+    "bloomColor": "PINK",
+    "bloomMonthStart": 6,
+    "bloomMonthEnd": 8,
+    "matureHeightCm": 120,
+    "matureSpreadCm": 60,
+    "tags": [
+      "pollinator",
+      "host-plant",
+      "drought-tolerant",
+      "deer-resistant"
+    ],
+    "externalLinks": [
+      {
+        "label": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Asclepias_syriaca"
+      }
+    ]
   }
 ]
