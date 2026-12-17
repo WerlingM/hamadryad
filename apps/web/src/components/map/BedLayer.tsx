@@ -4,6 +4,8 @@ import { useMap } from "./MapContext";
 import type { BedFieldsFragment } from "../../gql/graphql";
 import { SUNLIGHT_COLORS } from "../../lib/bedAttributes";
 import { getMapMode } from "../../stores/mapMode";
+import { useMapStore } from "../../stores/mapStore";
+import { MULCH } from "../../lib/plan/planColors";
 
 const SOURCE_ID = "beds";
 const FILL = "beds-fill";
@@ -24,7 +26,7 @@ interface BedLayerProps {
   onSelect: (id: string) => void;
 }
 
-/** Draws beds as fills colored by sunlight, labels them, and reports clicks. */
+/** Draws beds as fills colored by sunlight (or as mulch in the plan view), labels them, and reports clicks. */
 export function BedLayer({ beds, selectedId, onSelect }: BedLayerProps) {
   const map = useMap();
   const onSelectRef = useRef(onSelect);
@@ -102,6 +104,15 @@ export function BedLayer({ beds, selectedId, onSelect }: BedLayerProps) {
   useEffect(() => {
     map.getSource<GeoJSONSource>(SOURCE_ID)?.setData(data);
   }, [map, data]);
+
+  // The plan view shows beds as mulch, as on a drawn plan; otherwise their color tells their sunlight.
+  const plan = useMapStore((s) => s.baseLayer === "plan");
+  useEffect(() => {
+    map.setPaintProperty(FILL, "fill-color", plan ? MULCH.fill : sunlightColor);
+    map.setPaintProperty(FILL, "fill-opacity", plan ? 1 : 0.45);
+    map.setPaintProperty(OUTLINE, "line-color", plan ? MULCH.stroke : sunlightColor);
+    map.setPaintProperty(OUTLINE, "line-width", plan ? 1.2 : 2);
+  }, [map, plan]);
 
   useEffect(() => {
     map.setFilter(SELECTED, ["==", ["get", "id"], selectedId ?? ""]);

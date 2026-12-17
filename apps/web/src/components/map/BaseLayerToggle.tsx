@@ -1,12 +1,13 @@
 import { useEffect } from "react";
 import { useMap } from "./MapContext";
-import { SATELLITE_LAYER_ID } from "./baseStyle";
+import { showBaseLayer } from "./baseStyle";
 import { useMapStore, type BaseLayer } from "../../stores/mapStore";
 import { button } from "../ui/styles";
 
 const OPTIONS: { value: BaseLayer; label: string }[] = [
   { value: "map", label: "Map" },
   { value: "satellite", label: "Satellite" },
+  { value: "plan", label: "Plan" },
 ];
 
 export function BaseLayerToggle() {
@@ -14,7 +15,7 @@ export function BaseLayerToggle() {
   const { baseLayer, setBaseLayer } = useMapStore();
 
   useEffect(() => {
-    map.setLayoutProperty(SATELLITE_LAYER_ID, "visibility", baseLayer === "satellite" ? "visible" : "none");
+    showBaseLayer(map, baseLayer);
   }, [map, baseLayer]);
 
   return (

@@ -1,5 +1,5 @@
 import { BLOOM_COLORS, PLANT_FORM_LABELS, SYMBOL_PATTERN_LABELS } from "../../lib/plantAppearance";
-import { resolveSymbol, symbolDrawing, type SymbolShape, type SymbolSpecies } from "../../lib/plantSymbol";
+import { resolveSymbol, symbolDrawing, type ResolvedSymbol, type SymbolShape, type SymbolSpecies } from "../../lib/plantSymbol";
 import { Tooltip } from "../ui/Tooltip";
 
 /** "Plan symbol: perennial (forb), magenta, star". */
@@ -14,9 +14,9 @@ function Shape({ shape }: { shape: SymbolShape }) {
   return shape.kind === "circle" ? <circle cx={shape.cx} cy={shape.cy} r={shape.r} {...paint} /> : <path d={shape.d} {...paint} />;
 }
 
-/** The symbol's shapes in its 100×100 box; place and size it with the enclosing <svg> or <g>. */
-export function PlantSymbolShapes({ species, size }: { species: SymbolSpecies; size: number }) {
-  const { shapes, patternScale, bodyCount } = symbolDrawing(resolveSymbol(species), size);
+/** A resolved symbol's shapes in its 100×100 box, drawn `size` units across; place it with the enclosing <svg> or <g>. */
+export function SymbolShapes({ symbol, size }: { symbol: ResolvedSymbol; size: number }) {
+  const { shapes, patternScale, bodyCount } = symbolDrawing(symbol, size);
   return (
     <>
       {shapes.slice(0, bodyCount).map((shape, i) => (
@@ -30,6 +30,11 @@ export function PlantSymbolShapes({ species, size }: { species: SymbolSpecies; s
     </>
   );
 }
+
+/** A species' symbol shapes in its 100×100 box. */
+export const PlantSymbolShapes = ({ species, size }: { species: SymbolSpecies; size: number }) => (
+  <SymbolShapes symbol={resolveSymbol(species)} size={size} />
+);
 
 /** The bare SVG, for legends and filter chips. */
 export function PlantSymbolSvg({ species, size }: { species: SymbolSpecies; size: number }) {

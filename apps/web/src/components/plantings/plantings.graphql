@@ -30,6 +30,9 @@ fragment PlacedPlanting on Planting {
     symbolPattern
     symbolColor
     matureSpreadCm
+    bloomMonthStart
+    bloomMonthEnd
+    moisture
   }
 }
 

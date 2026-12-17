@@ -1,0 +1,22 @@
+fragment PlanNoteFields on PlanNote {
+  id
+  text
+  anchor
+  label
+}
+
+mutation CreatePlanNote($homeId: ID!, $input: PlanNoteInput!) {
+  createPlanNote(homeId: $homeId, input: $input) {
+    ...PlanNoteFields
+  }
+}
+
+mutation UpdatePlanNote($id: ID!, $input: PlanNoteInput!) {
+  updatePlanNote(id: $id, input: $input) {
+    ...PlanNoteFields
+  }
+}
+
+mutation DeletePlanNote($id: ID!) {
+  deletePlanNote(id: $id)
+}

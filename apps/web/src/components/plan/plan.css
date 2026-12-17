@@ -1,0 +1,92 @@
+/* Planting plan sheet: controls above a paper-shaped SVG that prints at true size. */
+.plan-page {
+  min-height: 100vh;
+  padding: 16px;
+}
+
+.plan-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 16px;
+  max-width: 17in;
+  margin: 0 auto 16px;
+}
+
+.plan-toolbar__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-basis: 100%;
+}
+
+.plan-toolbar__field {
+  display: grid;
+  gap: 4px;
+  font-size: 0.9rem;
+}
+
+.plan-toolbar__month input {
+  width: 13rem;
+  accent-color: var(--color-bloom);
+}
+
+.plan-toolbar__notes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 24rem;
+}
+
+.plan-toolbar__note-text {
+  flex: 1 1 16rem;
+}
+
+.plan-toolbar__hint {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.plan-sheet {
+  max-width: 17in;
+  margin: 0 auto;
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-menu);
+  background: #fff;
+}
+
+.plan-sheet__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.plan-sheet__svg--adding {
+  cursor: crosshair;
+}
+
+.plan-note__handle {
+  cursor: move;
+}
+
+@media print {
+  .plan-page {
+    min-height: 0;
+    padding: 0;
+  }
+  .plan-sheet {
+    max-width: none;
+    border: 0;
+    box-shadow: none;
+  }
+  .plan-sheet__svg {
+    width: var(--sheet-w);
+    height: var(--sheet-h);
+  }
+  .plan-note__selected {
+    stroke: none;
+  }
+}

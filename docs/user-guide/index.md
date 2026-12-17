@@ -24,7 +24,7 @@ After signing in you land on **Your homes**, a list of every property you have a
 
 ### The home map
 
-The map shows the area around the home. On a phone, the map sits at the top of the page with the home's details below it. Use the **Map** / **Satellite** buttons at the top left to switch between a street map and aerial imagery, and the controls at the top right to zoom and rotate (drag with the right mouse button, or two fingers, to tilt or turn).
+The map shows the area around the home. On a phone, the map sits at the top of the page with the home's details below it. Use the **Map** / **Satellite** / **Plan** buttons at the top left to switch between a street map, aerial imagery, and a plan view that drops the base map and shows beds as mulch, like a drawn garden plan, and the controls at the top right to zoom and rotate (drag with the right mouse button, or two fingers, to tilt or turn).
 
 **Importing your lot boundary:** click **Import lot boundary** and choose a GeoJSON file (`.geojson` or `.json`) of your property. Many county GIS websites let you download a parcel this way. The map zooms to the lot and outlines it in gold. To fix a wrong boundary, click **⋯** next to the home's name, choose **Replace lot boundary**, and pick another file.
 
@@ -102,6 +102,18 @@ Each home can have a sketch of its irrigation drawn over the map: drip zones, pi
 - **If someone else saved first:** when two people edit the same sketch, the second save is refused rather than overwriting the first. Click **Discard mine and reload** to see their version, then make your changes again.
 
 While you're editing site features or irrigation, or arranging plants, beds can't be clicked or drawn, and the other editors can't be opened; save or cancel first.
+
+### Planting plans
+
+Click **Planting plan** under the home's address (or **Print this bed's planting plan** in a bed's **⋯** menu) for a sheet to print: the property drawn to scale in flat plan colors, every placed plant as its symbol at mature size, a plant list, a north arrow and a scale bar.
+
+- **Sheet:** the whole property, all of one yard, or one bed. A yard or bed sheet zooms in on it and lists only the plants it shows.
+- **Paper:** letter, legal or tabloid, all landscape. The plan picks the largest standard scale that fits, such as 1/8" = 1'-0". Print at actual size (100%, not "fit to page") and you can measure the plan with an architect's scale.
+- **Plant list:** every species on the sheet with its symbol, common and scientific names, bloom months and how many are drawn, grouped by plant form or by soil moisture.
+- **Bloom color:** drag the slider to a month and only the plants blooming then keep their flower color; the rest turn foliage green. Slide back to **All year** to show every plant in its bloom color.
+- **Notes:** click **Add a note**, click the spot it's about, type the note and click **Add note**. Drag a note to move its text; select it to change the words, drag the ringed dot to move what it points to, or delete it. Notes are saved as you go and appear on every sheet that shows their spot.
+
+Only plants you've placed on the map appear on the plan (see [Arranging plants in a bed](#arranging-plants-in-a-bed)).
 
 ### Reports
 

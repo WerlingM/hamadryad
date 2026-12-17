@@ -18,6 +18,7 @@ import { MaintenancePoster } from "./pages/reports/MaintenancePoster";
 
 // The map page pulls in MapLibre (~1 MB), so load it only when needed.
 const HomeMap = lazy(() => import("./pages/homes/HomeMap"));
+const PlanSheetPage = lazy(() => import("./pages/homes/PlanSheetPage"));
 
 const protect = (element: ReactNode) => (
   <ProtectedRoute>
@@ -39,6 +40,7 @@ export const router = createBrowserRouter([
     ],
   },
   { path: "/homes/:homeId/edit", element: protect(<HomeFormPage />) },
+  { path: "/homes/:homeId/plan", element: protect(<PlanSheetPage />) },
   { path: "/catalog", element: protect(<CatalogBrowse />) },
   { path: "/catalog/new", element: protect(<SpeciesFormPage />) },
   { path: "/catalog/:speciesId", element: protect(<SpeciesDetail />) },

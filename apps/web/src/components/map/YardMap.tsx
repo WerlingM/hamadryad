@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { maplibregl } from "./maplibre";
-import { addSatelliteLayer, BASE_STYLE_URL, DEFAULT_VIEW } from "./baseStyle";
+import { addBaseLayers, BASE_STYLE_URL, DEFAULT_VIEW } from "./baseStyle";
 import { MapContext } from "./MapContext";
 import type { Bounds } from "../../lib/geo";
 
@@ -31,7 +31,7 @@ export function YardMap({ initialBounds, children }: YardMapProps) {
     instance.addControl(new maplibregl.NavigationControl(), "top-right");
     instance.addControl(new maplibregl.ScaleControl({ unit: "imperial" }), "bottom-left");
     instance.on("load", () => {
-      addSatelliteLayer(instance);
+      addBaseLayers(instance);
       setMap(instance);
     });
 

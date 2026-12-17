@@ -127,6 +127,20 @@ Same shape and rules as `BedComment`, keyed by `plantingId`.
 
 Photo files live on disk (the `uploads` volume in production), not in the database. The API deletes a photo's file after deleting its row, including when the row goes because its planting, bed, yard, or home was deleted. See [API Design](api.md#photos) for upload and serving.
 
+### PlanNote *(implemented)*
+A note on the printed planting plan: its text sits at `label`, with a leader line to the spot it describes at `anchor`. Notes belong to the home (cascade on delete) and appear on any sheet that shows their anchor.
+
+| Column | Type | Notes |
+|---|---|---|
+| id | UUID PK | |
+| homeId | UUID FK → Home | indexed |
+| text | TEXT | up to 300 characters |
+| anchorLng, anchorLat | DOUBLE PRECISION | the spot the note points to (WGS 84) |
+| labelLng, labelLat | DOUBLE PRECISION | where the text sits |
+| createdAt, updatedAt | TIMESTAMPTZ | |
+
+Plain floats rather than PostGIS: notes are only drawn, never queried by location.
+
 ### SiteLayer *(implemented)*
 The house, paving, lawn, existing trees and other things the beds sit among. Same columns and save rules as [IrrigationLayer](#irrigationlayer-implemented): one row per home, a GeoJSON FeatureCollection replaced on each save.
 

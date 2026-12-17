@@ -41,6 +41,9 @@ query Home($id: ID!) {
     siteLayer {
       ...SiteLayerFields
     }
+    planNotes {
+      ...PlanNoteFields
+    }
     yards {
       ...YardFields
     }

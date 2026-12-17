@@ -1,6 +1,7 @@
 import { create } from "zustand";
 
-export type BaseLayer = "map" | "satellite";
+/** What lies under the app's layers: the street map, satellite imagery, or plain paper for a planting-plan view. */
+export type BaseLayer = "map" | "satellite" | "plan";
 
 /**
  * Bed drawing flow: idle → drawing (clicking points on the map) → outlined (shape

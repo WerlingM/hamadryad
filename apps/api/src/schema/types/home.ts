@@ -30,6 +30,10 @@ builder.prismaObject("Home", {
       nullable: true,
       description: "Null until someone first saves site features for the home.",
     }),
+    planNotes: t.relation("planNotes", {
+      description: "Notes on the printed planting plan.",
+      query: { orderBy: { createdAt: "asc" } },
+    }),
     myRole: t.field({
       type: MemberRoleEnum,
       nullable: true,

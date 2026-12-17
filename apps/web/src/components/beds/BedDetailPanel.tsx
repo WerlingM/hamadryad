@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { Hexagon, Pencil, Trash2, X } from "lucide-react";
+import { Hexagon, Pencil, Printer, Trash2, X } from "lucide-react";
 import { useBedDetailQuery, useDeleteBedMutation, useUpdateBedMutation } from "../../gql/graphql";
 import { errorMessage } from "../../lib/errors";
 import { MOISTURE_LABELS, SUNLIGHT_LABELS } from "../../lib/bedAttributes";
@@ -69,6 +69,7 @@ function BedDetail({ bedId }: { bedId: string }) {
                 arrangeBlocked
                   ? { label: `Arrange plants: ${arrangeBlocked.replace(/\.$/, "").toLowerCase()}`, icon: Hexagon, onSelect: () => undefined, disabled: true }
                   : { label: "Arrange plants on the map", icon: Hexagon, onSelect: () => mapBed && startArranging(mapBed) },
+                { label: "Print this bed's planting plan", icon: Printer, onSelect: () => navigate(`/homes/${home.id}/plan?sheet=bed:${bed.id}`) },
                 { label: "Edit bed", icon: Pencil, onSelect: () => setEditing(true) },
                 { label: "Delete bed", icon: Trash2, onSelect: handleDelete, danger: true, disabled: deleting },
               ]}

@@ -39,8 +39,8 @@ apps/
       router.tsx         React Router route table
       stores/            Zustand stores (auth token, map UI state, map editors; mapMode.ts keeps editors exclusive)
       pages/             route-level components, with co-located .graphql operations
-      components/        reusable pieces (layout, ui styles, homes, yards, beds, plantings, plants, site, irrigation, featureLayer, map, catalog)
-      lib/               small shared helpers (labels, roles, error messages)
+      components/        reusable pieces (layout, ui styles, homes, yards, beds, plantings, plants, site, irrigation, featureLayer, plan, map, catalog)
+      lib/               small shared helpers (labels, roles, error messages); lib/plan/ holds the plan sheet's geometry, scales and legend
       gql/graphql.ts      generated types + Apollo hooks — do not hand-edit
 docs/                   this documentation
 codegen.ts               GraphQL Code Generator config (root — spans both apps)

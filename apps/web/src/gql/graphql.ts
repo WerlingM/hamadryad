@@ -258,6 +258,8 @@ export type Home = {
   name: Scalars['String']['output'];
   notes?: Maybe<Scalars['String']['output']>;
   parcelGeoJson?: Maybe<Scalars['JSON']['output']>;
+  /** Notes on the printed planting plan. */
+  planNotes: Array<PlanNote>;
   /** Null until someone first saves site features for the home. */
   siteLayer?: Maybe<SiteLayer>;
   updatedAt: Scalars['DateTime']['output'];
@@ -340,12 +342,14 @@ export type Mutation = {
   createBed: Bed;
   createCatalogSpecies: CatalogSpecies;
   createHome: Home;
+  createPlanNote: PlanNote;
   createPlanting: Planting;
   createYard: Yard;
   deleteBed: Scalars['Boolean']['output'];
   /** Refused while any planting uses the species; remove or change those plantings first. */
   deleteCatalogSpecies: Scalars['Boolean']['output'];
   deleteHome: Scalars['Boolean']['output'];
+  deletePlanNote: Scalars['Boolean']['output'];
   deletePlanting: Scalars['Boolean']['output'];
   deletePlantingPhoto: Scalars['Boolean']['output'];
   deleteYard: Scalars['Boolean']['output'];
@@ -362,6 +366,7 @@ export type Mutation = {
   updateBed: Bed;
   updateCatalogSpecies: CatalogSpecies;
   updateHome: Home;
+  updatePlanNote: PlanNote;
   updatePlanting: Planting;
   updateYard: Yard;
 };
@@ -408,6 +413,13 @@ export type MutationCreateHomeArgs = {
 
 
 /** Root mutation type */
+export type MutationCreatePlanNoteArgs = {
+  homeId: Scalars['ID']['input'];
+  input: PlanNoteInput;
+};
+
+
+/** Root mutation type */
 export type MutationCreatePlantingArgs = {
   bedId: Scalars['ID']['input'];
   input: CreatePlantingInput;
@@ -435,6 +447,12 @@ export type MutationDeleteCatalogSpeciesArgs = {
 
 /** Root mutation type */
 export type MutationDeleteHomeArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+/** Root mutation type */
+export type MutationDeletePlanNoteArgs = {
   id: Scalars['ID']['input'];
 };
 
@@ -522,6 +540,13 @@ export type MutationUpdateHomeArgs = {
 
 
 /** Root mutation type */
+export type MutationUpdatePlanNoteArgs = {
+  id: Scalars['ID']['input'];
+  input: PlanNoteInput;
+};
+
+
+/** Root mutation type */
 export type MutationUpdatePlantingArgs = {
   id: Scalars['ID']['input'];
   input: UpdatePlantingInput;
@@ -545,6 +570,26 @@ export type PageInfo = {
   hasNextPage: Scalars['Boolean']['output'];
   hasPreviousPage: Scalars['Boolean']['output'];
   startCursor?: Maybe<Scalars['String']['output']>;
+};
+
+/** A note on the printed planting plan, with a leader line from its text to the spot it describes. */
+export type PlanNote = {
+  __typename?: 'PlanNote';
+  /** [lng, lat] of the spot the leader line points to. */
+  anchor: Array<Scalars['Float']['output']>;
+  id: Scalars['ID']['output'];
+  /** [lng, lat] where the note's text sits. */
+  label: Array<Scalars['Float']['output']>;
+  text: Scalars['String']['output'];
+  updatedAt: Scalars['DateTime']['output'];
+};
+
+export type PlanNoteInput = {
+  /** [lng, lat] of the spot the note points to. */
+  anchor?: InputMaybe<Array<Scalars['Float']['input']>>;
+  /** [lng, lat] where the note's text sits. */
+  label?: InputMaybe<Array<Scalars['Float']['input']>>;
+  text?: InputMaybe<Scalars['String']['input']>;
 };
 
 /** What kind of plant it is; sets the plan symbol's shape and the maintenance rules. */
@@ -919,9 +964,34 @@ export type SaveIrrigationLayerMutationVariables = Exact<{
 
 export type SaveIrrigationLayerMutation = { __typename?: 'Mutation', saveIrrigationLayer: { __typename?: 'IrrigationLayer', id: string, featureCollection: unknown, updatedAt: string, updatedBy?: { __typename?: 'User', id: string, displayName: string } | null } };
 
+export type PlanNoteFieldsFragment = { __typename?: 'PlanNote', id: string, text: string, anchor: Array<number>, label: Array<number> };
+
+export type CreatePlanNoteMutationVariables = Exact<{
+  homeId: Scalars['ID']['input'];
+  input: PlanNoteInput;
+}>;
+
+
+export type CreatePlanNoteMutation = { __typename?: 'Mutation', createPlanNote: { __typename?: 'PlanNote', id: string, text: string, anchor: Array<number>, label: Array<number> } };
+
+export type UpdatePlanNoteMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  input: PlanNoteInput;
+}>;
+
+
+export type UpdatePlanNoteMutation = { __typename?: 'Mutation', updatePlanNote: { __typename?: 'PlanNote', id: string, text: string, anchor: Array<number>, label: Array<number> } };
+
+export type DeletePlanNoteMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type DeletePlanNoteMutation = { __typename?: 'Mutation', deletePlanNote: boolean };
+
 export type PlantingSummaryFragment = { __typename?: 'Planting', id: string, nickname?: string | null, quantity: number, status: PlantingStatus, datePlanted?: string | null, positions: unknown, species: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, sunlight: SunlightExt, moisture: MoistureExt, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, matureHeightCm?: number | null, matureSpreadCm?: number | null, form?: PlantForm | null, nativeStatus?: NativeStatus | null, bloomColor?: BloomColor | null, symbolPattern?: SymbolPattern | null, symbolColor?: string | null, tags: Array<string> }, photos: Array<{ __typename?: 'PlantingPhoto', id: string, url: string }> };
 
-export type PlacedPlantingFragment = { __typename?: 'Planting', id: string, nickname?: string | null, quantity: number, status: PlantingStatus, positions: unknown, species: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, form?: PlantForm | null, bloomColor?: BloomColor | null, symbolPattern?: SymbolPattern | null, symbolColor?: string | null, matureSpreadCm?: number | null } };
+export type PlacedPlantingFragment = { __typename?: 'Planting', id: string, nickname?: string | null, quantity: number, status: PlantingStatus, positions: unknown, species: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, form?: PlantForm | null, bloomColor?: BloomColor | null, symbolPattern?: SymbolPattern | null, symbolColor?: string | null, matureSpreadCm?: number | null, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, moisture: MoistureExt } };
 
 export type PlantingFieldsFragment = { __typename?: 'Planting', datePurchased?: string | null, source?: string | null, pricePaidCents?: number | null, maintenanceNotes?: string | null, id: string, nickname?: string | null, quantity: number, status: PlantingStatus, datePlanted?: string | null, positions: unknown, externalLinks: Array<{ __typename?: 'ExternalLink', label: string, url: string }>, bed: { __typename?: 'Bed', id: string, name: string, sunlight: Sunlight, moisture: Moisture }, photos: Array<{ __typename?: 'PlantingPhoto', id: string, url: string, caption?: string | null, takenAt?: string | null, createdAt: string }>, comments: Array<{ __typename?: 'PlantingComment', id: string, body: string, createdAt: string, author: { __typename?: 'User', id: string, displayName: string } }>, species: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, sunlight: SunlightExt, moisture: MoistureExt, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, matureHeightCm?: number | null, matureSpreadCm?: number | null, form?: PlantForm | null, nativeStatus?: NativeStatus | null, bloomColor?: BloomColor | null, symbolPattern?: SymbolPattern | null, symbolColor?: string | null, tags: Array<string> } };
 
@@ -1011,7 +1081,7 @@ export type CreateYardMutationVariables = Exact<{
 }>;
 
 
-export type CreateYardMutation = { __typename?: 'Mutation', createYard: { __typename?: 'Yard', id: string, name: string, location: YardLocation, description?: string | null, sortOrder: number, beds: Array<{ __typename?: 'Bed', id: string, name: string, description?: string | null, sunlight: Sunlight, moisture: Moisture, sortOrder: number, geometry?: unknown | null, layoutUpdatedAt?: string | null, plantings: Array<{ __typename?: 'Planting', id: string, nickname?: string | null, quantity: number, status: PlantingStatus, positions: unknown, species: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, form?: PlantForm | null, bloomColor?: BloomColor | null, symbolPattern?: SymbolPattern | null, symbolColor?: string | null, matureSpreadCm?: number | null } }>, yard: { __typename?: 'Yard', id: string } }> } };
+export type CreateYardMutation = { __typename?: 'Mutation', createYard: { __typename?: 'Yard', id: string, name: string, location: YardLocation, description?: string | null, sortOrder: number, beds: Array<{ __typename?: 'Bed', id: string, name: string, description?: string | null, sunlight: Sunlight, moisture: Moisture, sortOrder: number, geometry?: unknown | null, layoutUpdatedAt?: string | null, plantings: Array<{ __typename?: 'Planting', id: string, nickname?: string | null, quantity: number, status: PlantingStatus, positions: unknown, species: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, form?: PlantForm | null, bloomColor?: BloomColor | null, symbolPattern?: SymbolPattern | null, symbolColor?: string | null, matureSpreadCm?: number | null, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, moisture: MoistureExt } }>, yard: { __typename?: 'Yard', id: string } }> } };
 
 export type UpdateYardMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -1019,7 +1089,7 @@ export type UpdateYardMutationVariables = Exact<{
 }>;
 
 
-export type UpdateYardMutation = { __typename?: 'Mutation', updateYard: { __typename?: 'Yard', id: string, name: string, location: YardLocation, description?: string | null, sortOrder: number, beds: Array<{ __typename?: 'Bed', id: string, name: string, description?: string | null, sunlight: Sunlight, moisture: Moisture, sortOrder: number, geometry?: unknown | null, layoutUpdatedAt?: string | null, plantings: Array<{ __typename?: 'Planting', id: string, nickname?: string | null, quantity: number, status: PlantingStatus, positions: unknown, species: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, form?: PlantForm | null, bloomColor?: BloomColor | null, symbolPattern?: SymbolPattern | null, symbolColor?: string | null, matureSpreadCm?: number | null } }>, yard: { __typename?: 'Yard', id: string } }> } };
+export type UpdateYardMutation = { __typename?: 'Mutation', updateYard: { __typename?: 'Yard', id: string, name: string, location: YardLocation, description?: string | null, sortOrder: number, beds: Array<{ __typename?: 'Bed', id: string, name: string, description?: string | null, sunlight: Sunlight, moisture: Moisture, sortOrder: number, geometry?: unknown | null, layoutUpdatedAt?: string | null, plantings: Array<{ __typename?: 'Planting', id: string, nickname?: string | null, quantity: number, status: PlantingStatus, positions: unknown, species: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, form?: PlantForm | null, bloomColor?: BloomColor | null, symbolPattern?: SymbolPattern | null, symbolColor?: string | null, matureSpreadCm?: number | null, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, moisture: MoistureExt } }>, yard: { __typename?: 'Yard', id: string } }> } };
 
 export type DeleteYardMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -1084,7 +1154,7 @@ export type DeleteCatalogSpeciesMutation = { __typename?: 'Mutation', deleteCata
 
 export type HomeSummaryFragment = { __typename?: 'Home', id: string, name: string, address: string, notes?: string | null, myRole?: MemberRole | null };
 
-export type YardFieldsFragment = { __typename?: 'Yard', id: string, name: string, location: YardLocation, description?: string | null, sortOrder: number, beds: Array<{ __typename?: 'Bed', id: string, name: string, description?: string | null, sunlight: Sunlight, moisture: Moisture, sortOrder: number, geometry?: unknown | null, layoutUpdatedAt?: string | null, plantings: Array<{ __typename?: 'Planting', id: string, nickname?: string | null, quantity: number, status: PlantingStatus, positions: unknown, species: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, form?: PlantForm | null, bloomColor?: BloomColor | null, symbolPattern?: SymbolPattern | null, symbolColor?: string | null, matureSpreadCm?: number | null } }>, yard: { __typename?: 'Yard', id: string } }> };
+export type YardFieldsFragment = { __typename?: 'Yard', id: string, name: string, location: YardLocation, description?: string | null, sortOrder: number, beds: Array<{ __typename?: 'Bed', id: string, name: string, description?: string | null, sunlight: Sunlight, moisture: Moisture, sortOrder: number, geometry?: unknown | null, layoutUpdatedAt?: string | null, plantings: Array<{ __typename?: 'Planting', id: string, nickname?: string | null, quantity: number, status: PlantingStatus, positions: unknown, species: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, form?: PlantForm | null, bloomColor?: BloomColor | null, symbolPattern?: SymbolPattern | null, symbolColor?: string | null, matureSpreadCm?: number | null, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, moisture: MoistureExt } }>, yard: { __typename?: 'Yard', id: string } }> };
 
 export type HomesQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -1096,7 +1166,7 @@ export type HomeQueryVariables = Exact<{
 }>;
 
 
-export type HomeQuery = { __typename?: 'Query', home?: { __typename?: 'Home', parcelGeoJson?: unknown | null, id: string, name: string, address: string, notes?: string | null, myRole?: MemberRole | null, irrigationLayer?: { __typename?: 'IrrigationLayer', id: string, featureCollection: unknown, updatedAt: string, updatedBy?: { __typename?: 'User', id: string, displayName: string } | null } | null, siteLayer?: { __typename?: 'SiteLayer', id: string, featureCollection: unknown, updatedAt: string, updatedBy?: { __typename?: 'User', id: string, displayName: string } | null } | null, yards: Array<{ __typename?: 'Yard', id: string, name: string, location: YardLocation, description?: string | null, sortOrder: number, beds: Array<{ __typename?: 'Bed', id: string, name: string, description?: string | null, sunlight: Sunlight, moisture: Moisture, sortOrder: number, geometry?: unknown | null, layoutUpdatedAt?: string | null, plantings: Array<{ __typename?: 'Planting', id: string, nickname?: string | null, quantity: number, status: PlantingStatus, positions: unknown, species: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, form?: PlantForm | null, bloomColor?: BloomColor | null, symbolPattern?: SymbolPattern | null, symbolColor?: string | null, matureSpreadCm?: number | null } }>, yard: { __typename?: 'Yard', id: string } }> }> } | null };
+export type HomeQuery = { __typename?: 'Query', home?: { __typename?: 'Home', parcelGeoJson?: unknown | null, id: string, name: string, address: string, notes?: string | null, myRole?: MemberRole | null, irrigationLayer?: { __typename?: 'IrrigationLayer', id: string, featureCollection: unknown, updatedAt: string, updatedBy?: { __typename?: 'User', id: string, displayName: string } | null } | null, siteLayer?: { __typename?: 'SiteLayer', id: string, featureCollection: unknown, updatedAt: string, updatedBy?: { __typename?: 'User', id: string, displayName: string } | null } | null, planNotes: Array<{ __typename?: 'PlanNote', id: string, text: string, anchor: Array<number>, label: Array<number> }>, yards: Array<{ __typename?: 'Yard', id: string, name: string, location: YardLocation, description?: string | null, sortOrder: number, beds: Array<{ __typename?: 'Bed', id: string, name: string, description?: string | null, sunlight: Sunlight, moisture: Moisture, sortOrder: number, geometry?: unknown | null, layoutUpdatedAt?: string | null, plantings: Array<{ __typename?: 'Planting', id: string, nickname?: string | null, quantity: number, status: PlantingStatus, positions: unknown, species: { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, form?: PlantForm | null, bloomColor?: BloomColor | null, symbolPattern?: SymbolPattern | null, symbolColor?: string | null, matureSpreadCm?: number | null, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, moisture: MoistureExt } }>, yard: { __typename?: 'Yard', id: string } }> }> } | null };
 
 export type CreateHomeMutationVariables = Exact<{
   input: CreateHomeInput;
@@ -1173,6 +1243,14 @@ export const IrrigationLayerFieldsFragmentDoc = gql`
     id
     displayName
   }
+}
+    `;
+export const PlanNoteFieldsFragmentDoc = gql`
+    fragment PlanNoteFields on PlanNote {
+  id
+  text
+  anchor
+  label
 }
     `;
 export const CatalogSpeciesSummaryFragmentDoc = gql`
@@ -1311,6 +1389,9 @@ fragment PlacedPlanting on Planting {
     symbolPattern
     symbolColor
     matureSpreadCm
+    bloomMonthStart
+    bloomMonthEnd
+    moisture
   }
 }
     `;
@@ -1580,6 +1661,105 @@ export function useSaveIrrigationLayerMutation(baseOptions?: Apollo.MutationHook
 export type SaveIrrigationLayerMutationHookResult = ReturnType<typeof useSaveIrrigationLayerMutation>;
 export type SaveIrrigationLayerMutationResult = Apollo.MutationResult<SaveIrrigationLayerMutation>;
 export type SaveIrrigationLayerMutationOptions = Apollo.BaseMutationOptions<SaveIrrigationLayerMutation, SaveIrrigationLayerMutationVariables>;
+export const CreatePlanNoteDocument = gql`
+    mutation CreatePlanNote($homeId: ID!, $input: PlanNoteInput!) {
+  createPlanNote(homeId: $homeId, input: $input) {
+    ...PlanNoteFields
+  }
+}
+    ${PlanNoteFieldsFragmentDoc}`;
+export type CreatePlanNoteMutationFn = Apollo.MutationFunction<CreatePlanNoteMutation, CreatePlanNoteMutationVariables>;
+
+/**
+ * __useCreatePlanNoteMutation__
+ *
+ * To run a mutation, you first call `useCreatePlanNoteMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCreatePlanNoteMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [createPlanNoteMutation, { data, loading, error }] = useCreatePlanNoteMutation({
+ *   variables: {
+ *      homeId: // value for 'homeId'
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useCreatePlanNoteMutation(baseOptions?: Apollo.MutationHookOptions<CreatePlanNoteMutation, CreatePlanNoteMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<CreatePlanNoteMutation, CreatePlanNoteMutationVariables>(CreatePlanNoteDocument, options);
+      }
+export type CreatePlanNoteMutationHookResult = ReturnType<typeof useCreatePlanNoteMutation>;
+export type CreatePlanNoteMutationResult = Apollo.MutationResult<CreatePlanNoteMutation>;
+export type CreatePlanNoteMutationOptions = Apollo.BaseMutationOptions<CreatePlanNoteMutation, CreatePlanNoteMutationVariables>;
+export const UpdatePlanNoteDocument = gql`
+    mutation UpdatePlanNote($id: ID!, $input: PlanNoteInput!) {
+  updatePlanNote(id: $id, input: $input) {
+    ...PlanNoteFields
+  }
+}
+    ${PlanNoteFieldsFragmentDoc}`;
+export type UpdatePlanNoteMutationFn = Apollo.MutationFunction<UpdatePlanNoteMutation, UpdatePlanNoteMutationVariables>;
+
+/**
+ * __useUpdatePlanNoteMutation__
+ *
+ * To run a mutation, you first call `useUpdatePlanNoteMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdatePlanNoteMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updatePlanNoteMutation, { data, loading, error }] = useUpdatePlanNoteMutation({
+ *   variables: {
+ *      id: // value for 'id'
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useUpdatePlanNoteMutation(baseOptions?: Apollo.MutationHookOptions<UpdatePlanNoteMutation, UpdatePlanNoteMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdatePlanNoteMutation, UpdatePlanNoteMutationVariables>(UpdatePlanNoteDocument, options);
+      }
+export type UpdatePlanNoteMutationHookResult = ReturnType<typeof useUpdatePlanNoteMutation>;
+export type UpdatePlanNoteMutationResult = Apollo.MutationResult<UpdatePlanNoteMutation>;
+export type UpdatePlanNoteMutationOptions = Apollo.BaseMutationOptions<UpdatePlanNoteMutation, UpdatePlanNoteMutationVariables>;
+export const DeletePlanNoteDocument = gql`
+    mutation DeletePlanNote($id: ID!) {
+  deletePlanNote(id: $id)
+}
+    `;
+export type DeletePlanNoteMutationFn = Apollo.MutationFunction<DeletePlanNoteMutation, DeletePlanNoteMutationVariables>;
+
+/**
+ * __useDeletePlanNoteMutation__
+ *
+ * To run a mutation, you first call `useDeletePlanNoteMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useDeletePlanNoteMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [deletePlanNoteMutation, { data, loading, error }] = useDeletePlanNoteMutation({
+ *   variables: {
+ *      id: // value for 'id'
+ *   },
+ * });
+ */
+export function useDeletePlanNoteMutation(baseOptions?: Apollo.MutationHookOptions<DeletePlanNoteMutation, DeletePlanNoteMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<DeletePlanNoteMutation, DeletePlanNoteMutationVariables>(DeletePlanNoteDocument, options);
+      }
+export type DeletePlanNoteMutationHookResult = ReturnType<typeof useDeletePlanNoteMutation>;
+export type DeletePlanNoteMutationResult = Apollo.MutationResult<DeletePlanNoteMutation>;
+export type DeletePlanNoteMutationOptions = Apollo.BaseMutationOptions<DeletePlanNoteMutation, DeletePlanNoteMutationVariables>;
 export const PlantingDetailDocument = gql`
     query PlantingDetail($id: ID!) {
   planting(id: $id) {
@@ -2377,6 +2557,9 @@ export const HomeDocument = gql`
     siteLayer {
       ...SiteLayerFields
     }
+    planNotes {
+      ...PlanNoteFields
+    }
     yards {
       ...YardFields
     }
@@ -2385,6 +2568,7 @@ export const HomeDocument = gql`
     ${HomeSummaryFragmentDoc}
 ${IrrigationLayerFieldsFragmentDoc}
 ${SiteLayerFieldsFragmentDoc}
+${PlanNoteFieldsFragmentDoc}
 ${YardFieldsFragmentDoc}`;
 
 /**

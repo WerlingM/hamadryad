@@ -1019,7 +1019,7 @@ Verified: site layer validation and conflict-checked saves against the database 
 
 ---
 
-### Sprint 12 — Plan View & Printable Sheet
+### Sprint 12 — Plan View & Printable Sheet ✅ COMPLETE (built 2026-12-16)
 
 **Goal:** A printable planting plan in the flat, illustrated style of the reference designs.
 
@@ -1031,6 +1031,17 @@ Verified: site layer validation and conflict-checked saves against the database 
 - Month slider coloring only the plants in bloom that month
 
 **Done when:** a property prints as an overall sheet and per-yard sheets that read like the Minneapolis design.
+
+**Build notes:** Changes from the plan:
+
+- **The sheet is SVG, not the map.** A page at `/homes/:id/plan` draws the plan as an SVG the size of the paper, in points, so it prints crisp and at a true scale (the largest standard architectural or engineering scale that fits). Sheet, paper, bloom month and legend grouping live in the URL. The map also gained a **Plan** base option (paper background, beds as mulch) for on-screen work.
+- **Letter paper too**, beside legal and tabloid, all landscape.
+- **Per-bed sheets** as well as per-yard ones; a sheet's plant list counts the plants it actually shows.
+- **Notes** are a `PlanNote` table (text, anchor, label position), saved as they're placed, dragged or edited, and shown on every sheet that includes their anchor. Text that would fall outside a sheet's frame is pulled inside it.
+- Plants not yet planted are drawn like the rest: the sheet is a design, and most of it is usually planned.
+- Shared pieces: `SymbolShapes` draws any resolved plan symbol (plants, out-of-bloom foliage, existing trees); plan colors live in `lib/plan/planColors.ts`.
+
+Verified: the sheet in a scratch page with the real page component and a cached property (house, driveway, sidewalk, lawn, existing oak, two front beds and a rain garden): whole-property, back-yard and single-bed sheets on tabloid and letter, July bloom coloring, moisture grouping, and adding, dragging, editing and deleting notes against a stand-in API; printed to PDF as one page per sheet at 17 × 11 and 11 × 8.5 in. Note mutations refuse anonymous calls and notes are deleted with their home. The signed-in pages were not browser-tested.
 
 ---
 

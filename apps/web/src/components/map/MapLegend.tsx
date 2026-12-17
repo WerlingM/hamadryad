@@ -3,6 +3,8 @@ import { ConditionGlyphs, SUNLIGHT_ICONS } from "../ui/ConditionIcons";
 import { PARCEL_LINE } from "./mapColors";
 import { COLORS } from "../../lib/irrigation";
 import { SITE_KINDS, type SiteKind } from "../../lib/siteFeatures";
+import { MULCH } from "../../lib/plan/planColors";
+import { useMapStore } from "../../stores/mapStore";
 
 interface MapLegendProps {
   showBeds: boolean;
@@ -24,9 +26,17 @@ function siteSwatch(kind: SiteKind) {
 
 /** Explains the map's colors: bed fills by sunlight, the lot boundary, irrigation pipes and zones, and site features. */
 export function MapLegend({ showBeds, showParcel, showIrrigation = false, siteKinds = [] }: MapLegendProps) {
+  const plan = useMapStore((s) => s.baseLayer === "plan");
   return (
     <div className="map-legend" aria-label="Map legend" role="group">
+      {showBeds && plan && (
+        <div className="map-legend__item">
+          <span className="map-legend__swatch" style={{ background: MULCH.fill, outline: `1px solid ${MULCH.stroke}` }} />
+          Bed
+        </div>
+      )}
       {showBeds &&
+        !plan &&
         SUNLIGHT_VALUES.map((value) => (
           <div key={value} className="map-legend__item">
             <span className="map-legend__swatch" style={{ background: SUNLIGHT_COLORS[value] }} />

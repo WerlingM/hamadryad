@@ -65,6 +65,7 @@ model Home {
   yards           Yard[]
   irrigationLayer IrrigationLayer?
   siteLayer       SiteLayer?
+  planNotes       PlanNote[]
 
   @@index([ownerId])
   @@index([parcelGeometry], type: Gist)
@@ -352,4 +353,23 @@ model SiteLayer {
   updatedBy User? @relation(fields: [updatedById], references: [id], onDelete: SetNull)
 
   @@map("site_layers")
+}
+
+/// A note on the printed planting plan: text placed at `label`, with a leader line to `anchor`.
+/// Plain lon/lat floats: notes are only drawn, never queried spatially.
+model PlanNote {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  homeId    String   @db.Uuid
+  text      String
+  anchorLng Float
+  anchorLat Float
+  labelLng  Float
+  labelLat  Float
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  home Home @relation(fields: [homeId], references: [id], onDelete: Cascade)
+
+  @@index([homeId])
+  @@map("plan_notes")
 }
