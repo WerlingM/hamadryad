@@ -106,7 +106,7 @@ export function SpeciesDetail() {
       }
     >
       {loading && <p>Loading…</p>}
-      {error && <p style={errorText}>{error.message}</p>}
+      {error && <p style={errorText}>{errorMessage(error)}</p>}
       {deleteError && <p style={errorText}>{deleteError}</p>}
       {!loading && !error && !species && <p style={errorText}>Species not found.</p>}
       {species && (

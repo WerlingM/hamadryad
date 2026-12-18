@@ -1,5 +1,6 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import type { CookieOptions, Response } from "express";
 
 const BCRYPT_ROUNDS = 12;
 
@@ -65,4 +66,29 @@ export function verifyRefreshToken(token: string): RefreshTokenPayload {
   ) as RefreshTokenPayload;
   if (payload.type !== "refresh") throw new Error("Invalid token type");
   return payload;
+}
+
+const REFRESH_COOKIE_PATH = "/auth/refresh";
+
+/**
+ * Options for the httpOnly refresh-token cookie. Secure (HTTPS-only) in production unless
+ * COOKIE_SECURE is "false", for a deployment served over plain HTTP on a home network.
+ */
+export function refreshCookieOptions(): CookieOptions {
+  const production = process.env.NODE_ENV === "production";
+  return {
+    httpOnly: true,
+    secure: production && process.env.COOKIE_SECURE !== "false",
+    sameSite: "strict",
+    maxAge: 30 * 24 * 60 * 60 * 1000,
+    path: REFRESH_COOKIE_PATH,
+  };
+}
+
+export function setRefreshCookie(res: Response, refreshToken: string): void {
+  res.cookie("refresh_token", refreshToken, refreshCookieOptions());
+}
+
+export function clearRefreshCookie(res: Response): void {
+  res.clearCookie("refresh_token", { path: REFRESH_COOKIE_PATH });
 }

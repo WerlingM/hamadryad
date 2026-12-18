@@ -11,6 +11,7 @@ import { Tooltip } from "../../components/ui/Tooltip";
 import { errorText, iconButton, muted } from "../../components/ui/styles";
 import { useSearchParam } from "../../lib/useSearchParam";
 import "../../components/reports/reports.css";
+import { errorMessage } from "../../lib/errors";
 
 export function CrossHomeReport() {
   const [source, setSource] = useSearchParam("from");
@@ -42,7 +43,7 @@ export function CrossHomeReport() {
         <HomeSelect label="Candidates for" value={target} onChange={setTarget} exclude={source} />
       </div>
       {!ready && <p style={muted}>Choose both homes to see candidates.</p>}
-      {error && <p style={errorText}>{error.message}</p>}
+      {error && <p style={errorText}>{errorMessage(error)}</p>}
       {loading && <p>Loading…</p>}
       {ready && data && candidates.length === 0 && (
         <p style={muted}>

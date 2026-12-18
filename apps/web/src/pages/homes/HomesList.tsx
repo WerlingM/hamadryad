@@ -4,6 +4,7 @@ import { useHomesQuery } from "../../gql/graphql";
 import { PageLayout } from "../../components/layout/PageLayout";
 import { card, errorText, muted, primaryButton, row } from "../../components/ui/styles";
 import { LotThumbnail } from "../../components/homes/LotThumbnail";
+import { errorMessage } from "../../lib/errors";
 
 export function HomesList() {
   const { data, loading, error } = useHomesQuery();
@@ -20,7 +21,7 @@ export function HomesList() {
       }
     >
       {loading && <p>Loading…</p>}
-      {error && <p style={errorText}>{error.message}</p>}
+      {error && <p style={errorText}>{errorMessage(error)}</p>}
       {!loading && !error && homes.length === 0 && (
         <p style={muted}>You have no homes yet. Add one to get started.</p>
       )}

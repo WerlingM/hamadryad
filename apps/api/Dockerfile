@@ -1,6 +1,8 @@
 # ── Stage 1: builder ──────────────────────────────────────────────────────────
-FROM node:20-alpine AS builder
+FROM docker.io/library/node:20-alpine AS builder
 
+# Prisma picks its query engine by OpenSSL version, so build where the runner will run.
+RUN apk add --no-cache openssl
 RUN corepack enable && corepack prepare pnpm@latest --activate
 
 WORKDIR /app
@@ -16,19 +18,30 @@ COPY apps/api ./apps/api
 
 RUN pnpm --filter @hamadryad/api exec prisma generate
 RUN pnpm --filter @hamadryad/api run build
+RUN pnpm --filter @hamadryad/api run build:seed
 RUN pnpm --filter @hamadryad/api deploy --prod /prod/api
+# deploy installs fresh packages, so generate the Prisma client (and Pothos's datamodel)
+# again inside them. Prisma finds the client package from the schema's folder.
+RUN cp -r /app/apps/api/prisma /prod/api/prisma \
+ && cd /prod/api && PATH="$PWD/node_modules/.bin:$PATH" prisma generate
 
 # ── Stage 2: runner ───────────────────────────────────────────────────────────
-FROM node:20-alpine AS runner
+FROM docker.io/library/node:20-alpine AS runner
 
+# Prisma's engines need OpenSSL, which the alpine image leaves out.
+RUN apk add --no-cache openssl
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+# Owned by the app user so the uploads volume, created from it, is writable.
+RUN mkdir /uploads && chown appuser:appgroup /uploads
 
 WORKDIR /app
 
 COPY --from=builder /prod/api/node_modules ./node_modules
 COPY --from=builder /app/apps/api/dist ./dist
-COPY --from=builder /app/apps/api/prisma ./prisma
-COPY --from=builder /app/apps/api/node_modules/.prisma ./node_modules/.prisma
+COPY --from=builder /prod/api/prisma ./prisma
+# The compiled seed (node seed/prisma/seed.js) and the catalog it loads.
+COPY --from=builder /app/apps/api/dist-seed ./seed
+COPY --from=builder /app/apps/api/prisma/fixtures ./seed/prisma/fixtures
 
 ENV NODE_ENV=production
 ENV API_PORT=3001
@@ -37,4 +50,4 @@ USER appuser
 
 EXPOSE 3001
 
-CMD ["sh", "-c", "node node_modules/.bin/prisma migrate deploy && node dist/index.js"]
+CMD ["sh", "-c", "node node_modules/prisma/build/index.js migrate deploy && exec node dist/index.js"]

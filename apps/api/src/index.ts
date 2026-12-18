@@ -10,15 +10,22 @@ import {
   verifyRefreshToken,
   signAccessToken,
   signRefreshToken,
+  setRefreshCookie,
+  clearRefreshCookie,
 } from "./lib/auth";
 import { prisma } from "./lib/prisma";
 import { registerUploadRoutes } from "./routes/uploads";
+import { formatGraphQLError } from "./lib/graphqlErrors";
+import { createRateLimiter, limitByIp } from "./lib/rateLimit";
 
 const PORT = parseInt(process.env.API_PORT ?? "3001", 10);
 const IS_DEV = process.env.NODE_ENV !== "production";
 
 async function main() {
   const app = express();
+  // Behind the web container's nginx (and any TLS proxy in front of it), the client's
+  // address comes from X-Forwarded-For. TRUST_PROXY is the number of proxies to trust.
+  app.set("trust proxy", parseInt(process.env.TRUST_PROXY ?? "0", 10));
 
   app.use(
     helmet({
@@ -40,7 +47,9 @@ async function main() {
   app.use(express.json({ limit: "5mb" }));
 
   // ── REST: token refresh ────────────────────────────────────────────────────
-  app.post("/auth/refresh", async (req, res) => {
+  // Pages refresh on load and every 15 minutes, so this only stops token hammering.
+  const refreshes = createRateLimiter({ limit: 100, windowMs: 15 * 60_000 });
+  app.post("/auth/refresh", limitByIp(refreshes, "token refreshes"), async (req, res) => {
     const token: string | undefined = req.cookies["refresh_token"];
     if (!token) {
       res.status(401).json({ error: "No refresh token" });
@@ -56,7 +65,7 @@ async function main() {
       });
 
       if (!user) {
-        res.clearCookie("refresh_token", { path: "/auth/refresh" });
+        clearRefreshCookie(res);
         res.status(401).json({ error: "User not found" });
         return;
       }
@@ -65,17 +74,11 @@ async function main() {
       const newRefreshToken = signRefreshToken(user.id);
       const newAccessToken = signAccessToken({ sub: user.id, email: user.email });
 
-      res.cookie("refresh_token", newRefreshToken, {
-        httpOnly: true,
-        secure: !IS_DEV,
-        sameSite: "strict",
-        maxAge: 30 * 24 * 60 * 60 * 1000,
-        path: "/auth/refresh",
-      });
+      setRefreshCookie(res, newRefreshToken);
 
       res.json({ token: newAccessToken });
     } catch {
-      res.clearCookie("refresh_token", { path: "/auth/refresh" });
+      clearRefreshCookie(res);
       res.status(401).json({ error: "Invalid or expired refresh token" });
     }
   });
@@ -83,7 +86,7 @@ async function main() {
   // ── REST: sign out ─────────────────────────────────────────────────────────
   // The refresh cookie is httpOnly, so only the server can clear it.
   app.post("/auth/logout", (_req, res) => {
-    res.clearCookie("refresh_token", { path: "/auth/refresh" });
+    clearRefreshCookie(res);
     res.status(204).end();
   });
 
@@ -93,7 +96,9 @@ async function main() {
   // ── Apollo Server ──────────────────────────────────────────────────────────
   const server = new ApolloServer({
     schema,
-    introspection: true,
+    // Codegen and Apollo Sandbox use introspection in development; production doesn't need it.
+    introspection: IS_DEV,
+    formatError: formatGraphQLError(IS_DEV),
   });
 
   await server.start();
@@ -108,10 +113,24 @@ async function main() {
     res.json({ status: "ok" });
   });
 
-  app.listen(PORT, () => {
+  const httpServer = app.listen(PORT, () => {
     console.log(`API listening on http://localhost:${PORT}`);
     console.log(`GraphQL endpoint: http://localhost:${PORT}/graphql`);
   });
+
+  // In a container Node runs as process 1, which gets no default signal handling: without
+  // this, `podman stop` waits out its timeout and then kills the API mid-request.
+  const shutdown = (signal: string) => {
+    console.log(`${signal} received, shutting down`);
+    httpServer.close(async () => {
+      await server.stop();
+      await prisma.$disconnect();
+      process.exit(0);
+    });
+    setTimeout(() => process.exit(1), 8000).unref();
+  };
+  process.once("SIGTERM", () => shutdown("SIGTERM"));
+  process.once("SIGINT", () => shutdown("SIGINT"));
 }
 
 main().catch((err) => {

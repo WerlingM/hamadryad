@@ -9,6 +9,7 @@ import { button, errorText, muted } from "../../components/ui/styles";
 import { MONTH_NAMES } from "../../lib/maintenance";
 import { useSearchParam } from "../../lib/useSearchParam";
 import "../../components/reports/reports.css";
+import { errorMessage } from "../../lib/errors";
 
 const MONTH_SHORT = MONTH_NAMES.map((m) => m.slice(0, 3));
 
@@ -64,7 +65,7 @@ export function MaintenanceReport() {
           Whole year
         </button>
       </div>
-      {error && <p style={errorText}>{error.message}</p>}
+      {error && <p style={errorText}>{errorMessage(error)}</p>}
       {loading && !data && <p>Loading…</p>}
       {data && items.length === 0 && (
         <p style={muted}>No tasks yet. Add plantings to your beds, and the calendar fills in from their plant types and bloom times.</p>

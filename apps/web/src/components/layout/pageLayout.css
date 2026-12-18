@@ -1,0 +1,21 @@
+.page-main {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.page-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+/* Phones: more room for content, and long titles wrap above their buttons. */
+@media (max-width: 640px) {
+  .page-main {
+    padding: 16px 12px;
+  }
+}

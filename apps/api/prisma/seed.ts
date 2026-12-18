@@ -27,7 +27,8 @@ async function main() {
     console.log(`Created admin user: ${user.email} (id: ${user.id})`);
   }
 
-  await seedHomes(prisma, user.id);
+  // Sample homes help in development; a real deployment starts with none.
+  if (process.env.NODE_ENV !== "production") await seedHomes(prisma, user.id);
   await seedCatalog(prisma);
 }
 

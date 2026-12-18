@@ -1,0 +1,39 @@
+.toaster {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(420px, calc(100vw - 24px));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.toaster__toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 10px 10px 14px;
+  border-left: 4px solid var(--color-danger);
+  border-radius: var(--radius);
+  background: var(--color-text);
+  color: var(--color-cream);
+  box-shadow: var(--shadow-menu);
+  pointer-events: auto;
+}
+
+.toaster__toast span {
+  flex: 1;
+}
+
+.toaster__close {
+  --focus-ring: var(--color-leaf);
+  display: inline-flex;
+  padding: 2px;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}

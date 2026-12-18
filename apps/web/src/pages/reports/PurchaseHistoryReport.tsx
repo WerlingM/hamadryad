@@ -7,6 +7,7 @@ import { errorText, input, muted } from "../../components/ui/styles";
 import { formatDay, formatPrice } from "../../lib/plantingAttributes";
 import { useSearchParam } from "../../lib/useSearchParam";
 import "../../components/reports/reports.css";
+import { errorMessage } from "../../lib/errors";
 
 export function PurchaseHistoryReport() {
   const [homeId, setHomeId] = useSearchParam("home");
@@ -37,7 +38,7 @@ export function PurchaseHistoryReport() {
           <input type="search" placeholder="e.g. nursery name" value={source} onChange={(e) => setSource(e.target.value)} style={input} />
         </label>
       </div>
-      {error && <p style={errorText}>{error.message}</p>}
+      {error && <p style={errorText}>{errorMessage(error)}</p>}
       {loading && !data && <p>Loading…</p>}
       {data && rows.length === 0 && <p style={muted}>No purchases match. Add a purchase date, source, or price to a planting to see it here.</p>}
       {rows.length > 0 && (

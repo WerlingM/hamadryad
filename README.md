@@ -6,7 +6,7 @@ Node.js/TypeScript (Apollo Server + Pothos + Prisma) backend, React (Vite + Apol
 
 ## Status
 
-Sprint 1 (foundation) is complete: authentication, the GraphQL API skeleton, and a login page work end to end. Everything else — homes, the map, garden beds, the plant catalog, plantings, irrigation, reporting — is planned but not yet built.
+Sprints 1–13 are built: homes and yards on a map, garden beds, a shared native-plant catalog, plantings with photos, irrigation and site sketches, reports, printable planting plans, and a production setup with backups. See the [documentation index](docs/index.md#current-status) for details.
 
 ## Quick start
 
@@ -18,7 +18,7 @@ pnpm db:migrate && pnpm seed
 pnpm dev
 ```
 
-For prerequisites, the full setup walkthrough, and day-to-day scripts, see the [Developer Guide](docs/developer-guide/index.md).
+For prerequisites, the full setup walkthrough, and day-to-day scripts, see the [Developer Guide](docs/developer-guide/index.md). To run it for real (environment variables, seeding accounts, upgrades, backups), see [Deployment](docs/developer-guide/deployment.md).
 
 ## Documentation
 

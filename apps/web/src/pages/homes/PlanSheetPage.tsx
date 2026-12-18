@@ -15,6 +15,7 @@ import { PlanNoteBar } from "../../components/plan/PlanNoteBar";
 import { usePlanNotes } from "../../components/plan/usePlanNotes";
 import { errorText } from "../../components/ui/styles";
 import "../../components/plan/plan.css";
+import { errorMessage } from "../../lib/errors";
 
 /** "yard:<id>" or "bed:<id>" in the URL; anything else is the whole property. */
 function parseScope(value: string): PlanScope {
@@ -97,7 +98,14 @@ export default function PlanSheetPage() {
         </p>
       </div>
       {loading && !data && <p className="plan-toolbar">Loading…</p>}
-      {error && <p className="plan-toolbar" style={errorText}>{error.message}</p>}
+      {error && <p className="plan-toolbar" style={errorText}>{errorMessage(error)}</p>}
+      {data && !home && <p className="plan-toolbar" style={errorText}>Home not found.</p>}
+      {model && model.plants.length === 0 && (
+        <p className="plan-toolbar plan-toolbar__hint no-print">
+          No plants are placed on the map yet, so the plan shows only beds and site features. To place them, open a bed on
+          the map and choose <strong>Arrange plants on the map</strong> from its ⋯ menu.
+        </p>
+      )}
       {home && model && (
         <div className="plan-sheet">
           <PlanSheet

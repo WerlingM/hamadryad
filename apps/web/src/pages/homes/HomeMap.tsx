@@ -32,6 +32,7 @@ import { geometryBounds } from "../../lib/geo";
 import { canEdit } from "../../lib/roles";
 import type { HomeOutletContext } from "./homeOutlet";
 import "./homeMap.css";
+import { errorMessage } from "../../lib/errors";
 
 /**
  * Core page for a home: sidebar with details and yards beside a full-screen map.
@@ -58,7 +59,7 @@ export default function HomeMap() {
     return (
       <PageLayout title="Home" back={{ to: "/homes", label: "Homes" }}>
         {loading && <p>Loading…</p>}
-        {error && <p style={errorText}>{error.message}</p>}
+        {error && <p style={errorText}>{errorMessage(error)}</p>}
         {!loading && !error && <p style={errorText}>Home not found.</p>}
       </PageLayout>
     );

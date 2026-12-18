@@ -9,6 +9,7 @@ import { EMPTY_SPECIES, SpeciesForm, type SpeciesFormValues } from "../../compon
 import { errorText } from "../../components/ui/styles";
 import { toSpeciesFormValues, toSpeciesInput } from "./speciesFormValues";
 import { useCatalogListPath } from "../../stores/catalogStore";
+import { errorMessage } from "../../lib/errors";
 
 /** Lists and tag pickers may now be stale (new names, tags, sort positions): drop them. */
 function evictCatalogLists(cache: { evict: (o: { fieldName: string }) => boolean; gc: () => string[] }) {
@@ -49,7 +50,7 @@ export function SpeciesFormPage() {
       back={{ to: back, label: species?.commonName ?? "Plant catalog" }}
     >
       {isEdit && loading && <p>Loading…</p>}
-      {isEdit && error && <p style={errorText}>{error.message}</p>}
+      {isEdit && error && <p style={errorText}>{errorMessage(error)}</p>}
       {isEdit && !loading && !error && !species && <p style={errorText}>Species not found.</p>}
       {(!isEdit || species) && (
         <SpeciesForm

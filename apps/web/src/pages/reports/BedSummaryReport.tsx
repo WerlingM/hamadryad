@@ -8,6 +8,7 @@ import { errorText, muted } from "../../components/ui/styles";
 import { formatPrice } from "../../lib/plantingAttributes";
 import { useSearchParam } from "../../lib/useSearchParam";
 import "../../components/reports/reports.css";
+import { errorMessage } from "../../lib/errors";
 
 export function BedSummaryReport() {
   const [chosen, setHomeId] = useSearchParam("home");
@@ -24,7 +25,7 @@ export function BedSummaryReport() {
         <HomeSelect label="Home" value={homeId} onChange={setHomeId} />
       </div>
       {homes?.length === 0 && <p style={muted}>Add a home to see its beds here.</p>}
-      {error && <p style={errorText}>{error.message}</p>}
+      {error && <p style={errorText}>{errorMessage(error)}</p>}
       {loading && !data && <p>Loading…</p>}
       {data && rows.length === 0 && <p style={muted}>This home has no beds yet. Draw one on the home's map.</p>}
       {rows.length > 0 && (

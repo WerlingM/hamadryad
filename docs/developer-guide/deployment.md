@@ -4,26 +4,78 @@
 
 ## Production compose
 
-`docker-compose.yml` at the repo root defines three services, brought up with `podman compose up`:
+`docker-compose.yml` at the repo root defines three services, brought up with `podman compose up -d`:
 
-- **`db`** — `postgis/postgis:16-3.4`, with a health check gating startup of the API until Postgres accepts connections. Data persists in the `pgdata` volume.
-- **`api`** — built from `apps/api/Dockerfile` (multi-stage: compiles TypeScript, then runs `prisma migrate deploy` before starting the compiled server). Listens on `3001`.
-- **`web`** — built from `apps/web/Dockerfile` (Vite build served by nginx). Listens on `3000`.
+- **`db`**: `postgis/postgis:16-3.4`, with a health check gating startup of the API until Postgres accepts connections. Data persists in the `pgdata` volume.
+- **`api`**: built from `apps/api/Dockerfile`. A multi-stage build compiles the TypeScript and the seed script; at start the container runs `prisma migrate deploy`, then the server. It isn't published on the host: everything reaches it through `web`. Photos persist in the `uploads` volume.
+- **`web`**: built from `apps/web/Dockerfile`: the Vite build served by nginx on `WEB_PORT` (default `3000`). nginx also proxies `/graphql`, `/auth/`, `/upload` and `/uploads/` to the API, so the browser sees one origin, as with Vite's proxy in development. It looks the API up through the container network's DNS on each request, so restarting the API alone is safe.
 
 `docker-compose.dev.yml` is a local-dev override: it publishes the `db` port to the host and disables the `api`/`web` services entirely (via Compose `profiles`), since those run locally with hot reload instead. Always pass both files together in dev: `podman compose -f docker-compose.yml -f docker-compose.dev.yml up ...`.
 
 ## Environment variables
 
-`.env.example` at the repo root is the source of truth for every variable the stack needs (database credentials, JWT secrets and lifetimes, CORS origin, the registration guard, seed admin credentials). Copy it to `.env` and fill in real values — don't duplicate the variable list here; if it changes, `.env.example` is what's authoritative.
+`.env.example` at the repo root is the source of truth for every variable the stack needs. Copy it to `.env` and fill in real values; don't duplicate the variable list here. If it changes, `.env.example` is what's authoritative.
 
-Two production-specific requirements worth calling out:
-- `ALLOW_REGISTRATION` must be `"false"` in production — the compose file hardcodes this in the `api` service's environment block regardless of `.env`, so `register` can't be reached even if a `.env` mistake sets it to `"true"`.
-- `JWT_SECRET` and `JWT_REFRESH_SECRET` must be distinct, high-entropy values — a leaked one shouldn't compromise the other class of token.
+Production requirements worth calling out:
+- **Registration stays off.** `ALLOW_REGISTRATION` is hardcoded to `"false"` in the `api` service, whatever `.env` says, so `register` can't be reached. Accounts come from the seed (below).
+- **Distinct secrets.** `JWT_SECRET` and `JWT_REFRESH_SECRET` must be distinct, high-entropy values, so a leaked one doesn't compromise the other class of token.
+- **HTTPS, or `COOKIE_SECURE=false`.** The refresh-token cookie is HTTPS-only by default. Browsers drop it over plain HTTP (except on `localhost`), and users are then signed out on every reload. Put a TLS proxy (Caddy, nginx, Traefik) in front of `web`, or, on a trusted home network only, set `COOKIE_SECURE=false`.
+- **`TRUST_PROXY`** is the number of proxies in front of the API, so rate limits see each visitor's address rather than the proxy's. The default `1` counts the web container's nginx. Add one for a TLS proxy in front of it.
 
-## Migrations in production
+## First deploy
 
-The API container runs `prisma migrate deploy` (non-interactive, applies only pending migrations) as part of its startup command, before the server starts listening. There's no separate migration step to remember — deploying a new image is sufficient.
+1. `cp .env.example .env` and set real values for the database password and both JWT secrets. Leave `NODE_ENV` unset; compose sets `production`.
+2. `podman compose up -d --build`. The API applies all migrations as it starts.
+3. Create the first account and load the plant catalog. Run the seed in the API container, passing the admin details only for this command:
+
+   ```sh
+   podman exec -e SEED_ADMIN_EMAIL=you@example.com -e SEED_ADMIN_PASSWORD='…' \
+     -e SEED_ADMIN_DISPLAY_NAME='Your Name' yardscape_api_1 node seed/prisma/seed.js
+   ```
+
+   In production the seed adds the account and the 52-species catalog but no sample homes. It's safe to run again: existing accounts and species are kept. More accounts are added the same way, with a different email.
+
+Use `podman exec` with the container name (`<project>_api_1`; the project defaults to the repo folder's name) rather than `podman compose exec`: podman-compose 1.0 prints the full command, environment and secrets included, and rebuilds the environment from `.env`.
+
+## Upgrades
+
+```sh
+git pull
+podman compose build
+podman compose up -d --force-recreate
+```
+
+`--force-recreate` is needed with podman-compose 1.0, which otherwise keeps running the old containers after a rebuild. Data lives in the volumes, so recreating containers loses nothing. The API applies any new migrations as it starts. Take a backup first.
+
+## Rate limits
+
+The API counts requests per visitor address, in memory (they reset when the API restarts):
+
+| What | Limit |
+|---|---|
+| Sign-in attempts from one address | 30 per 15 minutes |
+| Failed sign-ins for one account | 10 per 15 minutes; a successful sign-in clears the count |
+| Registrations from one address (dev only; production has none) | 10 per hour |
+| Token refreshes from one address | 100 per 15 minutes |
+
+Over a limit, sign-in answers with a `RATE_LIMITED` error saying how many minutes to wait, and `/auth/refresh` with HTTP 429.
 
 ## Backups
 
-Not yet implemented. Two volumes hold data: `pgdata` (the database) and `uploads` (planting photos, which the database only references by file name), so a backup needs both, taken together. `pgdata` is a named volume; a `pg_dump` cron job or compose-managed backup script is planned for the hardening sprint (see the [roadmap](../../plan.md#sprint-9--polish--production-hardening)).
+Two volumes hold data: `pgdata` (the database) and `uploads` (planting photos, which the database only references by file name). A backup needs both, taken together.
+
+`scripts/backup.sh [destination]` writes a timestamped folder holding `db.dump` (`pg_dump`, custom format) and `uploads.tar.gz`, then keeps only the newest 14 folders (`BACKUP_KEEP`). The destination defaults to `./backups`, or `BACKUP_DIR`. The stack must be running. A failed run leaves a `.partial` folder and never replaces a good backup. Run it nightly from the host's crontab:
+
+```
+30 2 * * * cd /path/to/yardscape && scripts/backup.sh /srv/backups/hamadryad >> /var/log/hamadryad-backup.log 2>&1
+```
+
+Copy the backup folder somewhere off the machine too (another disk, cloud storage): a backup on the same disk doesn't survive that disk failing.
+
+**Restoring.** `scripts/restore.sh <backup folder>` replaces all current data and photos with the backup, after you type `restore` to confirm. It stops the web container while it works, so nobody edits mid-restore, and restarts the API afterward, which applies any migrations newer than the backup.
+
+Both scripts find the containers by their compose labels. Set `COMPOSE_PROJECT_NAME` if the stack was started with `-p`, and `ENGINE=docker` to use Docker instead of podman.
+
+## Migrations in production
+
+The API container runs `prisma migrate deploy` (non-interactive, applies only pending migrations) as part of its startup command, before the server starts listening. There's no separate migration step to remember: deploying a new image is sufficient.

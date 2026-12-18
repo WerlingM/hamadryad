@@ -68,9 +68,12 @@ const TILE_PX = 512;
  * times `factor`. Pixels per meter double each zoom level, so two stops with exponential base 2
  * are exact. `lat` is the map's latitude, fixed for a yard.
  */
-export function metersToPixels(meters: ExpressionSpecification, lat: number, factor = 1): ExpressionSpecification {
+export function metersToPixels(meters: ExpressionSpecification, lat: number, factor = 1, addPx = 0): ExpressionSpecification {
   const pxPerMeter = (zoom: number) => (TILE_PX * 2 ** zoom) / (EARTH_CIRCUMFERENCE_M * Math.cos((lat * Math.PI) / 180));
-  return ["interpolate", ["exponential", 2], ["zoom"], 0, ["*", meters, pxPerMeter(0) * factor], 24, ["*", meters, pxPerMeter(24) * factor]];
+  // A ["zoom"] interpolation can't be nested in arithmetic, so a fixed pixel margin goes
+  // into each stop; base-2 interpolation keeps it exactly addPx at every zoom between.
+  const stop = (zoom: number): ExpressionSpecification => ["+", ["*", meters, pxPerMeter(zoom) * factor], addPx];
+  return ["interpolate", ["exponential", 2], ["zoom"], 0, stop(0), 24, stop(24)];
 }
 
 /** As metersToPixels, capped at `maxPx` then divided by it: an icon-size that grows with the plant up to a limit. */

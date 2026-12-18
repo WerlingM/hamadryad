@@ -27,9 +27,16 @@ A few things don't fit GraphQL cleanly and stay as plain REST:
 - **Refresh token**: long-lived JWT (30 days default, `JWT_REFRESH_EXPIRES_IN`), stored as an `httpOnly; Secure; SameSite=Strict` cookie scoped to `/auth/refresh`. Rotated on every use.
 - Separate signing secrets for access vs. refresh tokens, so a leaked access token can't be used to mint new refresh tokens.
 - On every GraphQL request, `context.ts` looks up the user by the access token's subject claim and re-fetches it from the database (rather than trusting the JWT payload alone), so deleting a user's row revokes access immediately instead of waiting for token expiry.
-- `register` is gated by `ALLOW_REGISTRATION` (env var) — off in production; users are created via `pnpm seed` instead.
+- `register` is gated by `ALLOW_REGISTRATION` (env var) — off in production; users are created by the seed instead (see [First deploy](../developer-guide/deployment.md#first-deploy)).
+- Emails match without regard to case. Sign-in, registration and token refresh are rate limited per visitor address, and failed sign-ins per account; see [Rate limits](../developer-guide/deployment.md#rate-limits).
 
 `@pothos/plugin-scope-auth` enforces authentication declaratively: an `authenticated` scope is computed once per request from `ctx.user !== null` and can be required on any type or field.
+
+## Errors
+
+Every error carries an `extensions.code` the client can act on: `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `BAD_USER_INPUT` (with a message naming the field, e.g. `name: is required`), `CONFLICT` (a layer or layout changed since it was loaded), `RATE_LIMITED` (with `retryAfter` in seconds), or `INTERNAL_SERVER_ERROR`.
+
+Resolvers validate their input with Zod and throw coded errors themselves. `formatError` (`lib/graphqlErrors.ts`) catches what slips past: a Prisma unique-constraint error becomes `BAD_USER_INPUT` ("That scientific name is already in use."), a missing record `NOT_FOUND`, a malformed ID `BAD_USER_INPUT`. In production any other error is logged and reaches the client only as a generic `INTERNAL_SERVER_ERROR`, with no stack trace. Introspection is also off in production; `pnpm codegen` runs against the dev server.
 
 ## Home access rules
 
@@ -57,6 +64,7 @@ Error codes the client can rely on: `UNAUTHENTICATED` (missing/expired token —
 - **Sprint 6:** `planting(id)`, `Bed.plantings(filter: PlantingFilter)` (by `status` and/or `speciesId`, oldest first), `Planting.photos` (oldest first) and `Planting.comments` (newest first), `createPlanting(bedId, input)`, `updatePlanting(id, input)`, `deletePlanting`, `addPlantingComment`, `addPlantingPhoto(plantingId, input)`, `deletePlantingPhoto`, `deleteCatalogSpecies`, and `CatalogSpecies.plantingCount`. Relation fields (`Bed.plantings`, `Planting.species`, and so on) are batched by the Pothos Prisma plugin's query planning, so a bed list doesn't cost a query per bed and no hand-written DataLoader is needed. A planting's species must exist in the catalog; `quantity` is 1 or more; `pricePaidCents` is the total for the planting.
 - **Sprint 8:** the report queries `purchaseHistory(filter)`, `bedSummary(homeId)`, `crossHomeCandidates(sourceHomeId, targetHomeId)`, and `maintenanceCalendar(homeId, month)`. See [Reports](#reports).
 - **Sprint 9:** `CatalogSpecies.form`, `nativeStatus`, `bloomColor`, `symbolPattern` and `symbolColor`, the same fields on the create and update inputs, and `form` / `nativeStatus` on `CatalogFilter`.
+- **Sprint 13:** no schema changes. Error codes and messages tidied (see [Errors](#errors)), sign-in rate limited, and `login`/`register` validated like every other mutation, with length limits.
 - **Sprint 12:** `Home.planNotes` and `createPlanNote`, `updatePlanNote`, `deletePlanNote` (owners and editors), with positions as `[lng, lat]`. `PlacedPlanting` now carries each species' bloom months and moisture for the plan sheet; the sheet itself is drawn in the browser.
 - **Sprint 11:** `Home.siteLayer` (null until first saved) and `saveSiteLayer(homeId, featureCollection, baseUpdatedAt)`, saved like irrigation. See [Site layer saves](#site-layer-saves).
 - **Sprint 10:** `Planting.positions`, `Bed.layoutUpdatedAt`, and `saveBedLayout(bedId, plantings, baseLayoutUpdatedAt)`. See [Plant layout saves](#plant-layout-saves).

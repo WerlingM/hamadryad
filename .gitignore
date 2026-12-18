@@ -83,3 +83,7 @@ dist
 
 # Uploaded photos in local dev (production uses the uploads volume)
 apps/api/uploads/
+dist-seed
+
+# Production backups (scripts/backup.sh)
+backups/

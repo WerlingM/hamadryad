@@ -33,12 +33,17 @@ services:
       JWT_EXPIRES_IN: 15m
       JWT_REFRESH_EXPIRES_IN: 30d
       UPLOAD_DIR: /uploads
+      # Hardcoded: production accounts come from the seed, never self sign-up.
       ALLOW_REGISTRATION: "false"
       CORS_ORIGIN: ${CORS_ORIGIN}
+      # Requests arrive through the web container's nginx; raise by one for each proxy
+      # (e.g. a TLS terminator) in front of it.
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+      # "false" only when serving over plain HTTP (e.g. on a home network); see the deployment guide.
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
     volumes:
       - uploads:/uploads
-    ports:
-      - "3001:3001"
+    # Not published: the web container proxies /graphql, /auth and /upload(s) to it.
 
   web:
     build:
@@ -48,7 +53,7 @@ services:
     depends_on:
       - api
     ports:
-      - "3000:80"
+      - "${WEB_PORT:-3000}:80"
 
 volumes:
   pgdata:

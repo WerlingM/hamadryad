@@ -28,7 +28,7 @@ apps/
     prisma/
       schema.prisma      database schema (source of truth)
       migrations/
-      seed.ts            admin user, sample homes (seedHomes.ts), native species catalog (seedCatalog.ts)
+      seed.ts            admin user, sample homes in dev only (seedHomes.ts), native species catalog (seedCatalog.ts); compiled for production by tsconfig.seed.json
       fixtures/          sample-parcel.geojson for testing parcel import; virginia-natives.json catalog seed
   web/                  React (Vite) frontend
     public/              logo.svg (source of truth for the logo), generated app-icon PNGs, web manifest
@@ -43,6 +43,7 @@ apps/
       lib/               small shared helpers (labels, roles, error messages); lib/plan/ holds the plan sheet's geometry, scales and legend
       gql/graphql.ts      generated types + Apollo hooks — do not hand-edit
 docs/                   this documentation
+scripts/                backup.sh and restore.sh for the production stack (see Deployment)
 codegen.ts               GraphQL Code Generator config (root — spans both apps)
 docker-compose.yml       production compose (db + api + web)
 docker-compose.dev.yml   dev override (db only; api/web run locally with hot reload)
@@ -59,7 +60,7 @@ docker-compose.dev.yml   dev override (db only; api/web run locally with hot rel
 ## Day-to-day dev loop
 
 - `pnpm dev` — runs `tsx watch` for the API and Vite for the web app in parallel. Vite proxies `/graphql` and `/auth` to `localhost:3001`, so there's no CORS to think about in dev.
-- `pnpm codegen` — regenerates `apps/web/src/gql/graphql.ts` from the live schema plus every `.graphql` file under `apps/web/src`. **The API must be running first.** Codegen only emits a typed hook for an operation if a `.graphql` file for it exists — a component importing a hook with nothing generating it is usually a missing `.graphql` file, not a broken import.
+- `pnpm codegen` — regenerates `apps/web/src/gql/graphql.ts` from the live schema plus every `.graphql` file under `apps/web/src`. **The dev API must be running first** (production turns introspection off). Codegen only emits a typed hook for an operation if a `.graphql` file for it exists — a component importing a hook with nothing generating it is usually a missing `.graphql` file, not a broken import.
 - `pnpm typecheck` — runs `tsc --noEmit` in both workspaces. Treat this as a required gate before calling any change done.
 - `pnpm build` — compiles the API and builds the web bundle.
 
@@ -86,7 +87,7 @@ Bed drawing, plant arranging, and the site and irrigation editors each create th
 
 ## Deployment
 
-See [Deployment](deployment.md) for running the full stack (including the web/api containers) via `podman compose`.
+See [Deployment](deployment.md) for running the full stack (including the web/api containers) via `podman compose`: first deploy, seeding, upgrades, rate limits, and backups.
 
 ## Backlog
 

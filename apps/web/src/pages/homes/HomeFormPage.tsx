@@ -3,6 +3,7 @@ import { useCreateHomeMutation, useHomeQuery, useUpdateHomeMutation } from "../.
 import { PageLayout } from "../../components/layout/PageLayout";
 import { HomeForm, type HomeFormValues } from "../../components/homes/HomeForm";
 import { errorText } from "../../components/ui/styles";
+import { errorMessage } from "../../lib/errors";
 
 const toInput = (values: HomeFormValues) => ({
   name: values.name,
@@ -44,7 +45,7 @@ export function HomeFormPage() {
       back={isEdit ? { to: `/homes/${homeId}`, label: home?.name ?? "Home" } : { to: "/homes", label: "Homes" }}
     >
       {isEdit && loading && <p>Loading…</p>}
-      {isEdit && error && <p style={errorText}>{error.message}</p>}
+      {isEdit && error && <p style={errorText}>{errorMessage(error)}</p>}
       {isEdit && !loading && !error && !home && <p style={errorText}>Home not found.</p>}
       {(!isEdit || home) && (
         <HomeForm

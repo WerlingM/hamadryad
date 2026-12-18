@@ -1045,7 +1045,7 @@ Verified: the sheet in a scratch page with the real page component and a cached 
 
 ---
 
-### Sprint 13 — Polish & Production Hardening
+### Sprint 13 — Polish & Production Hardening ✅ COMPLETE (built 2026-12-18)
 
 **Goal:** App ready for real daily use.
 
@@ -1059,6 +1059,20 @@ Verified: the sheet in a scratch page with the real page component and a cached 
 - Full prod Docker Compose build tested end-to-end
 - `README.md`: setup, env vars, seed instructions, backup procedure
 - Backup: `pg_dump` via cron or compose-managed script, documented
+
+**Build notes:** Changes from the plan:
+
+- **The production stack didn't work end to end before this sprint**, and building it found why: nginx didn't proxy the API paths, the image left out the Prisma CLI that runs migrations and started it the wrong way, the generated client wasn't copied, the uploads volume wasn't writable, and nothing could run the TypeScript seed. All fixed; nginx also re-resolves the API so an API restart doesn't strand it, and the API now stops cleanly on SIGTERM.
+- **Setup docs live in the [deployment guide](docs/developer-guide/deployment.md)**, not `README.md`, which stays an overview that links there (per the repo's doc rules).
+- **Rate limiting covers GraphQL `login` and `register`**, not just REST, since that's where passwords arrive; failed sign-ins are also limited per account. In-memory counters, fine for one API process.
+- **Most validation was already in place**; `login`/`register` were the exceptions and now match. Database errors that slip past validation get readable messages, and in production unexpected errors are logged and hidden.
+- **Toasts only for failures nothing else shows** (uncaught rejections). Forms and panels keep their inline messages, now in plain wording for offline and server problems.
+- **Loading and empty states and phone layouts were mostly done**; this sprint filled the gaps (catalog with no matches, plan sheet with no placed plants, page padding on phones).
+- **Backups are host scripts** (`scripts/backup.sh`, `scripts/restore.sh`) run from cron, keeping 14 by default.
+- **A Sprint 10 bug turned up:** the red ring around plants placed outside their bed was never drawn, because MapLibre rejected its radius expression. Fixed.
+- New: `COOKIE_SECURE=false` for serving over plain HTTP on a home network; introspection off in production.
+
+Verified: the production images built and run under podman with a throwaway project: migrations, seeding, sign-in, session surviving reload, creating a home, yard, bed and planting, photo upload and download through nginx, oversize upload refused, registration refused, introspection blocked; in Firefox, the homes list, map (no console errors), plan sheet, catalog empty state and phone layout; offline errors inline and as toasts; API restarts recovered through nginx in about a second; backup, pruning and restore of both database and photos. Sign-in rate limits checked on a separate dev API instance.
 
 ---
 

@@ -79,7 +79,7 @@ function PlantingDetail({ plantingId }: { plantingId: string }) {
       </div>
 
       {loading && <p>Loading…</p>}
-      {loadError && <p style={errorText}>{loadError.message}</p>}
+      {loadError && <p style={errorText}>{errorMessage(loadError)}</p>}
       {!loading && !loadError && !planting && <p style={errorText}>Planting not found.</p>}
 
       {planting && editing && (

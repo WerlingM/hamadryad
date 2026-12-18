@@ -9,6 +9,7 @@ import { PrintButton } from "../../components/reports/PrintButton";
 import { errorText } from "../../components/ui/styles";
 import { useSearchParam } from "../../lib/useSearchParam";
 import "../../components/reports/poster.css";
+import { errorMessage } from "../../lib/errors";
 
 const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
 
@@ -40,7 +41,7 @@ export function MaintenancePoster() {
         <PrintButton />
         <p className="poster-toolbar__hint">Prints on one landscape sheet; a large property may run to a second.</p>
       </div>
-      {error && <p style={errorText}>{error.message}</p>}
+      {error && <p style={errorText}>{errorMessage(error)}</p>}
       {loading && !data && <p className="poster-toolbar">Loading…</p>}
       {home && data && (
         <article className="poster" aria-label={`${home.name} yard care by month`}>

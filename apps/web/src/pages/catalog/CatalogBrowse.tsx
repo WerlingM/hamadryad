@@ -9,6 +9,7 @@ import { button, errorText, muted, primaryButton } from "../../components/ui/sty
 import { useDebounced } from "../../lib/useDebounced";
 import { filtersFromParams, filtersToParams } from "./catalogFilterParams";
 import { useCatalogStore } from "../../stores/catalogStore";
+import { errorMessage } from "../../lib/errors";
 
 const PAGE_SIZE = 20;
 
@@ -54,7 +55,7 @@ export function CatalogBrowse() {
       }
     >
       <CatalogFilters values={values} onChange={(next) => setParams(filtersToParams(next), { replace: true })} />
-      {error && <p style={errorText}>{error.message}</p>}
+      {error && <p style={errorText}>{errorMessage(error)}</p>}
       {catalog && (
         <p style={muted}>
           {catalog.totalCount === 1 ? "1 species" : `${catalog.totalCount} species`}
@@ -62,6 +63,12 @@ export function CatalogBrowse() {
         </p>
       )}
       {!catalog && loading && <p>Loading…</p>}
+      {catalog?.totalCount === 0 && !loading && (
+        <p style={muted}>
+          No species match these filters. Try fewer filters, or{" "}
+          <Link to="/catalog/new">add the species</Link> yourself.
+        </p>
+      )}
       {edges.map(({ node }) => (
         <SpeciesCard key={node.id} species={node} />
       ))}

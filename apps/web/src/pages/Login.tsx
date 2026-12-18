@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "../stores/authStore";
 import { useLoginMutation } from "../gql/graphql";
+import { errorMessage } from "../lib/errors";
 import { errorText, input, primaryButton } from "../components/ui/styles";
 
 export function Login() {
@@ -31,7 +32,7 @@ export function Login() {
       setAuth(payload.token, payload.user);
       navigate("/homes", { replace: true });
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "An unexpected error occurred.");
+      setError(errorMessage(err));
     }
   };
 

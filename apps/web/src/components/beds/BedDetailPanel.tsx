@@ -82,7 +82,7 @@ function BedDetail({ bedId }: { bedId: string }) {
       </div>
 
       {loading && <p>Loading…</p>}
-      {loadError && <p style={errorText}>{loadError.message}</p>}
+      {loadError && <p style={errorText}>{errorMessage(loadError)}</p>}
       {!loading && !loadError && !bed && <p style={errorText}>Bed not found.</p>}
 
       {bed && editing && (

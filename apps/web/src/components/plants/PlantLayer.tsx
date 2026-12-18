@@ -108,7 +108,7 @@ export function PlantLayer({ beds }: PlantLayerProps) {
         source: SOURCE_ID,
         filter: ["get", "outside"],
         paint: {
-          "circle-radius": ["+", metersToPixels(spread, lat, 0.5), 3],
+          "circle-radius": metersToPixels(spread, lat, 0.5, 3),
           "circle-opacity": 0,
           "circle-stroke-color": "#a4452c", // --color-danger
           "circle-stroke-width": 2.5,
