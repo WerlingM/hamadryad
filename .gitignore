@@ -87,3 +87,7 @@ dist-seed
 
 # Production backups (scripts/backup.sh)
 backups/
+
+# CDK output and cached lookups
+cdk.out
+cdk.context.json
