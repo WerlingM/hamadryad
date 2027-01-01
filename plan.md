@@ -1076,6 +1076,12 @@ Verified: the production images built and run under podman with a throwaway proj
 
 ---
 
+### Sprints 14–21 — AWS Deployment
+
+Planned in the [AWS deployment plan](docs/developer-guide/aws-deployment-plan.md): AWS foundation, network and data, app readiness, Cognito (two sprints), compute and edge, CI/CD, and operations with the prod launch.
+
+---
+
 ## Key Technical Decisions Summary
 
 | Decision | Choice | Reason |

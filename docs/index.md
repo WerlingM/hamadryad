@@ -12,6 +12,8 @@ Hamadryad is a full-stack app for planning, visualizing, and tracking residentia
 
 - [Product concept](../concept.md) — the original vision document for the full application.
 - [Sprint roadmap](../plan.md) — sprint-by-sprint delivery plan for the whole project.
+- [AWS deployment plan](developer-guide/aws-deployment-plan.md) — Sprints 14–21: moving to AWS with Cognito sign-in and CI/CD.
+- [AWS account and domain setup](developer-guide/aws-account-setup.md) — one-time steps for accounts, sign-in, DNS, email and GitHub access.
 - [Backlog](developer-guide/backlog.md) — future tasks not yet scheduled in the roadmap.
 - [Sprint 1 build notes](../sprint1.md) — implementation record and known gotchas for the foundation sprint.
 

@@ -1,0 +1,22 @@
+{
+  "name": "@hamadryad/infra",
+  "version": "0.0.1",
+  "private": true,
+  "description": "AWS infrastructure for Hamadryad, defined with the AWS CDK",
+  "scripts": {
+    "cdk": "cdk",
+    "synth": "cdk synth --quiet",
+    "test": "tsx --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "^2.280.1",
+    "constructs": "^10.8.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.11",
+    "aws-cdk": "^2.1153.0",
+    "tsx": "^4.15.7",
+    "typescript": "^5.5.3"
+  }
+}

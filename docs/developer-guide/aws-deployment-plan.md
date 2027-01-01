@@ -1,0 +1,388 @@
+# AWS Deployment Plan
+
+[Docs home](../index.md) · [Developer Guide](index.md)
+
+Plan for running Hamadryad on AWS with two environments, dev and prod, at `hamadryad.garden`. It continues the [sprint roadmap](../../plan.md) as Sprints 14–21. The current self-hosted setup is described in the [deployment guide](deployment.md); this plan replaces it once prod is live.
+
+## Goals and constraints
+
+- **Security first**, then room to scale, then low cost. Cost is kept down by choosing small sizes and leaving out optional extras, never by weakening isolation or encryption.
+- **Expected load:** hundreds of users, in one region (`us-east-1`, Northern Virginia). It costs the same as Ohio, is closest to the first users, and is where CloudFront's certificates and firewall have to be, so nothing needs a second region. The trade-off is that it has had more large outages than Ohio.
+- **Two environments:**
+  - Dev and prod are built from the same infrastructure code.
+  - Prod starts empty except for the schema and the plant catalog seed. No data is migrated from the home deployment.
+- **Sign-in through Amazon Cognito, with email sent by SES.**
+  - Registration is off at launch; self-signup is planned for later.
+  - The user pool is set up so OAuth and SAML identity providers can be added.
+- **Infrastructure as code:**
+  - Written in AWS CDK (TypeScript), in this repository.
+  - Secrets live in AWS Secrets Manager; other settings live in the CDK code.
+- **Database migrations are run by hand** when a release changes the schema, never automatically when the app starts.
+- **Map tile providers are configured per environment**, so you can switch to another compatible provider without rebuilding.
+
+## Architecture
+
+```
+                 Route 53 (hamadryad.garden, dev.hamadryad.garden)
+                                   │
+ Browser ──HTTPS──► CloudFront + WAF ─────────────┬─────► S3: web build + config.json
+                                                  │
+                    /graphql /auth /uploads /health
+                                                  ▼
+                              ┌──────── VPC (us-east-1, 2 AZs) ────────┐
+                              │ private:  internal ALB ─► ECS Fargate API│──► S3: photos
+                              │ isolated: RDS PostgreSQL + PostGIS       │
+                              │ public:   NAT gateway (outbound only)    │──► Cognito, ECR
+                              └──────────────────────────────────────────┘
+ Cognito user pool (managed sign-in pages, auth.hamadryad.garden) ──► SES (email)
+```
+
+| Concern | Choice | Reason |
+|---|---|---|
+| Compute | **ECS on Fargate**, ARM, starting at 1 task of 0.25 vCPU / 0.5 GB | Runs the existing API container with no servers to patch and no Kubernetes to run. EKS costs about $73 a month before it runs anything. Can add tasks or autoscaling later. |
+| Database | **RDS for PostgreSQL** with PostGIS, `db.t4g.micro` (dev) and `db.t4g.small` (prod), encrypted, TLS required | Managed backups and point-in-time restore. Multi-AZ is a single setting that starts **off** and can be turned on for prod when uptime matters more than about $25 a month. |
+| Web app | **S3 behind CloudFront** | Replaces the nginx container. One address for the app and API means the refresh cookie and CSP stay simple. |
+| API origin | **Internal ALB reached through a CloudFront VPC origin** | Nothing in the VPC is reachable from the internet. CloudFront is the only way in, and the WAF sits in front of it. |
+| Firewall | **AWS WAF on CloudFront** | AWS managed rule sets (common attacks, known bad inputs, IP reputation) plus a per-IP rate limit. |
+| Outbound | **One NAT gateway per environment** | The API needs to reach Cognito and ECR. A free S3 gateway endpoint keeps photo traffic off the NAT. Cheaper NAT instances were considered and rejected because they are servers you have to patch. |
+| Secrets | **Secrets Manager** | Holds the RDS credentials (RDS creates and rotates them), the Cognito app-client secret and the photo-URL signing key. Nothing secret goes in git, images or task definitions. |
+| Accounts | **AWS Organizations**, three accounts | Your existing account becomes the *management* account, used only for billing, the organization, the domain registration and logs. Dev and prod each get their own account, so a mistake in dev can't touch prod. |
+| Human access | **IAM Identity Center** | Gives single sign-on with MFA into each account. There are no IAM users and no long-lived keys. |
+| CI access | **GitHub OIDC** | No AWS keys are stored in GitHub. Each account's deploy role trusts only this repository and only the matching GitHub environment (`dev` or `prod`). See [Pipeline security](#pipeline-security). |
+
+### Estimated monthly cost
+
+These are rough us-east-1 list prices before free-tier credits; they will be checked against the first bills.
+
+| Item | Dev | Prod |
+|---|---|---|
+| RDS instance and storage | ~$15 | ~$30 |
+| Fargate (1 task) | ~$8 | ~$8 |
+| Internal ALB | ~$17 | ~$17 |
+| NAT gateway (plus data) | ~$33 | ~$33 |
+| WAF | ~$8 | ~$8 |
+| CloudFront, S3, Route 53, Secrets Manager, CloudWatch, GuardDuty | ~$8 | ~$10 |
+| **Total** | **~$90** | **~$105** |
+
+Cognito is expected to be free at hundreds of users. Federated (OAuth/SAML) users are billed separately; check current pricing before adding a provider. The domain costs about $15–40 a year depending on the domain ending. To spend less in dev, its API can be scaled to zero and its database stopped outside working hours (a backlog item, not part of these sprints).
+
+## How the domain and routing work
+
+This is a short orientation; the [setup guide](aws-account-setup.md) has the full steps.
+
+1. **Registering the domain:**
+   - `hamadryad.garden` is registered with Route 53 until December 2029.
+   - The registration stays in the account that bought it, and its name servers point at the prod account's zone.
+2. **Hosted zone:**
+   - A Route 53 *hosted zone* is the list of DNS records for the domain.
+   - The prod account holds the zone for `hamadryad.garden`. It hands `dev.hamadryad.garden` to a separate zone in the dev account, so each environment manages its own records.
+3. **Certificates:**
+   - ACM issues free HTTPS certificates and renews them automatically. It checks you own the domain through a DNS record that CDK creates.
+   - CloudFront's certificates must be created in `us-east-1`, which is the region everything else uses too.
+4. **Address records:**
+   - An *alias* record points `hamadryad.garden` (and `dev.hamadryad.garden`) at CloudFront.
+   - CloudFront sends API paths to the ALB and everything else to the web bucket.
+   - `auth.` records point at Cognito's sign-in pages.
+5. **Email records** (SPF, DKIM and DMARC) let SES send sign-up and password-reset mail from the domain without it landing in spam.
+
+## Photo storage on S3
+
+Photos move from the local `/uploads` folder to a private, encrypted bucket with versioning, one bucket per environment.
+
+### How the app talks to S3
+
+| Option | How it works | Trade-offs |
+|---|---|---|
+| **A. API in the middle (chosen)** | Uploads still go to `POST /upload`. The API checks the file is really an image (it reads the file's first bytes), then writes it to S3. `GET /uploads/:name` keeps its signed links and streams the object from S3. | This is the smallest change: the browser code doesn't change and the image check stays on the server. Every photo passes through the API, which is fine at this scale. |
+| B. Direct upload with presigned URLs | The API hands out a short-lived upload URL, the browser uploads straight to S3, and the API checks the object afterwards. Downloads redirect to a presigned S3 URL. | Takes load off the API, but the server only checks the file after the upload, presigned links change every time so browsers can't cache them, and the S3 domain has to be allowed in the CSP. |
+| C. CloudFront signed URLs | Photos are served from a CloudFront path that only reads from the bucket, using CloudFront-signed links. | Best caching and the fastest worldwide, but needs a CloudFront signing key and the most setup. |
+
+Option A is enough for the expected load. B or C is the path to scale later. Whichever is chosen, the API reaches storage through a small *storage driver* interface, so the choice can change without touching the routes.
+
+### Photos in local development
+
+| Option | Trade-offs |
+|---|---|
+| **Filesystem driver (default)** | `pnpm dev` works offline exactly as it does now. The S3 code path isn't exercised locally. |
+| **S3 driver pointed at the dev bucket** | Turned on with one environment variable and an Identity Center login (`aws sso login`). Tests the real S3 code against real AWS. Needs internet access and dev-account credentials. |
+| LocalStack or another S3-compatible container | Runs offline. Only the S3 API would be imitated: the storage driver accepts a custom S3 address, so the rest of the AWS setup doesn't need to run locally. It adds another container that has to behave like the real S3. |
+
+The plan builds the first two. Because the driver accepts a custom S3 address, a local S3 imitation can be added later without changing any code.
+
+## Sign-in with Cognito
+
+- **One user pool per environment**, on the Essentials tier:
+  - It uses Cognito's managed sign-in pages, styled to match Hamadryad, at `auth.hamadryad.garden`.
+  - Email is the username. MFA is optional (an authenticator app); passwords follow a strong policy.
+  - Self-signup is off; turning it on is a single CDK setting.
+  - Cognito sends its email through SES from `no-reply@hamadryad.garden`.
+- **The API stays between the browser and Cognito.** It keeps the current shape: an access token held in browser memory and an httpOnly refresh cookie.
+  - `/auth/login` sends the browser to Cognito's sign-in page. It uses PKCE and a state check, which protect the redirect from being hijacked or forged.
+  - `/auth/callback` exchanges the sign-in code using the app client's secret, creates or updates the matching `User` row, sets the httpOnly refresh cookie, and returns the browser to the app.
+  - `/auth/refresh` exchanges that cookie with Cognito for a fresh access token.
+  - `/auth/logout` revokes the refresh token, clears the cookie and signs out of Cognito.
+  - No token is ever stored in `localStorage`, and Apollo's refresh-and-retry logic stays as it is.
+- **The API checks Cognito's access tokens against Cognito's published signing keys.**
+  - Each `User` is linked to a Cognito user ID.
+  - Existing users in local dev databases are linked by verified email the first time they sign in.
+  - Password hashes, the `login` and `register` mutations, the sign-in rate limits and the JWT secrets are removed.
+  - Cognito's own lockout handles repeated failed sign-ins, and the WAF rate limit covers the auth paths.
+- **Photo links get their own signing key**, since they're currently signed with a key derived from `JWT_SECRET`.
+- **Adding users while registration is off:**
+  - An admin invites them through Cognito, and SES sends the invitation email.
+  - Their app account is created when they first sign in.
+  - The seed no longer creates an admin user.
+- **Federated sign-in** (Google, Microsoft, SAML) is added later as identity-provider settings in CDK. Linking a federated login to an existing user is a backlog item.
+- **Local development uses the dev user pool**, with `localhost` allowed as a callback address.
+
+## Configuration at runtime
+
+The web app is built once and the same build is promoted from dev to prod.
+
+- **The `config.json` file:**
+  - Each environment's settings come from a `config.json` that CDK writes into that environment's web bucket.
+  - It holds the map style URL, the satellite imagery URL and its attribution, and the sign-in endpoints.
+  - Switching map providers means changing the CDK settings and redeploying; the app doesn't need rebuilding.
+- **The Content-Security-Policy:**
+  - CloudFront adds it to every response, using the same tile-provider settings, so the CSP always allows exactly the providers in use. This covers the CSP item in the backlog.
+- **Local dev:**
+  - It reads the same file from `apps/web/public`, with the current OpenFreeMap and Esri defaults.
+
+## Migrations, seeding and releases
+
+- **The image no longer migrates when it starts.**
+  - Migrations run as a one-off ECS task from the release's image, started by a GitHub workflow that you trigger by hand.
+  - Prod needs approval.
+  - The catalog seed runs the same way.
+- **Safety check before deploying:**
+  - Every deploy first runs `prisma migrate status` against the target database.
+  - If the release has migrations that haven't been applied, the deploy stops and points to the migrate workflow.
+- **Schema changes are written so the old and new versions of the app both work while they're applied:**
+  - First add the new columns or tables, then deploy the code that uses them.
+  - Remove what's no longer used in a later release.
+  - The developer guide will explain this pattern.
+
+## CI/CD (GitHub Actions)
+
+| Workflow | Trigger | What it does |
+|---|---|---|
+| `ci` | Every pull request | Runs typecheck and the build, builds the images (without pushing them), and runs `cdk synth`. It has no AWS access. |
+| `deploy-dev` | Push to `main`, through the `dev` GitHub environment | Builds the ARM images, pushes them to dev ECR with the commit SHA as the tag, uploads the web build, checks for unapplied migrations, deploys CDK and the ECS service, and clears the CloudFront cache |
+| `release-prod` | A `v*` tag, with approval in the `prod` GitHub environment | Copies the tested images to prod ECR by digest, so it's exactly the same image, then does the same steps as dev against prod |
+| `migrate` / `seed` | Started by hand, from `main` for dev or from the release's `v*` tag for prod | Runs the one-off ECS task. Prod needs approval. |
+
+- **Image registries:** each account has its own ECR, with scanning when an image is pushed and old images cleaned up automatically.
+- **Dependencies:** Dependabot keeps GitHub Actions and npm packages up to date.
+
+### Pipeline security
+
+The repository is public and on GitHub's free plan. That suits this pipeline: standard runners are free, and on this plan required reviewers, which the prod approval depends on, only work in public repositories. **Making the repository private without a paid plan would remove the prod approval.** Being public also means that anyone can open a pull request and read the workflow logs, so:
+
+- **Pull requests never get AWS access:**
+  - `ci` runs with a read-only token and no AWS role. `pull_request_target` is not used.
+  - To review infrastructure changes before merging, run `cdk diff` from a laptop.
+- **GitHub environments control who can deploy:**
+  - `dev` accepts only the `main` branch.
+  - `prod` accepts only `v*` tags, requires a reviewer and doesn't let admins bypass the rules. "Prevent self-review" stays off, because a sole maintainer couldn't approve their own releases.
+- **AWS trust is exact:**
+  - Each deploy role's trust policy matches the full OIDC subject (repository and environment) and the audience, with no wildcards.
+  - The repository opts in to GitHub's immutable subject format, which includes its numeric owner and repository IDs, so nobody can gain access by reusing its name.
+- **CDK permissions are limited:** by default, CDK's bootstrap lets CloudFormation act as an administrator, which would make any deploy role an administrator too. Both accounts are bootstrapped with a custom execution policy covering only the services this plan uses. Roles created by a deployment must carry a permissions boundary with the same limits.
+- **The pipeline can't change its own access:** the deploy roles, their policies and the security baseline are in stacks that only a person can deploy, through single sign-on.
+- **Builds and deploys are separate jobs:**
+  - Dependencies are installed and the app is built in a job without AWS access. Only the deploy job can request an AWS login (`id-token: write`).
+  - Third-party actions are pinned to full commit SHAs, which Dependabot updates.
+- **Logs are treated as public:** workflows don't print secrets, database contents or full `cdk diff` output, and don't upload them as artifacts.
+- **The repository is protected:**
+  - `main` is the default branch; manual workflows can only be started if they exist there. It requires a pull request with `ci` passing, and blocks force pushes and deletion.
+  - Only the maintainer can create, move or delete `v*` tags.
+  - Workflow tokens are read-only by default, and workflows from all outside contributors need approval to run.
+  - Secret scanning and push protection are on.
+- **The maintainer's GitHub account can deploy to AWS**, so it uses a passkey or hardware security key, and unused tokens and SSH keys are removed.
+
+## Operations
+
+- **Alerts:** one SNS topic per account sends email for every alarm.
+- **Up/down monitoring:**
+  - A Route 53 health check calls `/health` through CloudFront.
+  - Alarms also fire when the ECS running-task count drops to zero, the ALB returns too many 5xx errors or finds no healthy targets, and when RDS is low on CPU headroom, storage or connections.
+- **Logs:**
+  - Application logs go to CloudWatch Logs, kept 30 days in dev and 90 in prod.
+  - The ALB, CloudFront and WAF write their logs to a log bucket.
+- **Budget alerts and reports:**
+  - Each account has an AWS budget that alerts at 80% and 100% of its forecast, and Cost Anomaly Detection is turned on.
+  - A weekly AWS Budgets cost report is emailed.
+  - A CloudWatch dashboard per environment shows traffic, errors, latency and database health.
+- **Backups:**
+  - RDS keeps automated backups with point-in-time restore: 7 days in dev, 30 in prod.
+  - Prod has deletion protection, and a final snapshot is taken if the database is ever deleted.
+  - Old versions of photos are kept for 30 days.
+  - Copying backups to a separate account is a backlog item.
+- **Security baseline:**
+  - Organization-wide:
+    - Root accounts have MFA and are otherwise unused.
+    - An organization-wide CloudTrail log is written to a locked log bucket in the management account.
+    - GuardDuty and IAM Access Analyzer are on.
+    - S3 public access is blocked for the dev and prod accounts. The management account is left out because it's a personal account with unrelated buckets.
+  - Policies applied to every account (service control policies):
+    - Only `us-east-1` can be used, plus services that don't belong to a region.
+    - Accounts can't leave the organization.
+    - CloudTrail and GuardDuty can't be turned off.
+
+## Repository layout
+
+The infrastructure lives in this repository, under `infra/`, as a new workspace package. With one person maintaining it, an app change and the infrastructure it needs land in the same commit, and the pipeline sits next to the code it builds. A separate repository only pays off when a different team owns the infrastructure.
+
+```
+infra/
+  bin/          CDK app: one set of stacks per environment
+  lib/          stacks: organization, baseline, access, foundation (DNS, SES), network, data, auth, service, edge, monitoring
+  config/       per-environment settings (sizes, domains, tile providers, retention)
+  test/         checks on the security-critical parts of the templates
+.github/workflows/
+```
+
+## Sprints
+
+Each sprint ends with something working and documented. Steps marked *(manual)* are done once, by hand, in the AWS console or CLI, and the guide written in that sprint covers them.
+
+### Sprint 14 — AWS foundation
+
+**In progress.** The CDK code, the access-check workflow and the [setup guide](aws-account-setup.md) are written. Steps 1–9 of the guide are done: accounts, sign-in, security baseline, organization policies, GitHub settings, deploy roles, and DNS. Email (step 10), billing reports (11) and the GitHub access check (12) remain.
+
+- *(Manual)* Accounts and access:
+  - Secure the root user of your existing account and turn on AWS Organizations.
+  - Create the dev and prod accounts and set up IAM Identity Center with MFA.
+- Organization security:
+  - Set up the organization CloudTrail log, GuardDuty, Access Analyzer and the account-wide S3 public-access block.
+  - Apply the service control policies listed under the security baseline above.
+- *(Manual)* Domain:
+  - Register `hamadryad.garden` with Route 53 (done).
+  - Point its name servers at the prod zone, and hand `dev.` to the dev account's zone.
+- SES:
+  - Create the domain identity with DKIM, SPF and DMARC.
+  - *(Manual)* Ask AWS to move SES out of its sandbox (a support request that takes about a day, so it's started early).
+- CDK setup:
+  - Create the `infra/` package and bootstrap CDK in both accounts, with the restricted execution policy.
+  - Create the GitHub OIDC deploy roles, each limited to its own GitHub environment.
+- *(Manual)* GitHub hardening, done before the deploy roles are created:
+  - Change the default branch from `feature/sprint1-scaffolding` to `main`.
+  - Secure the maintainer's account, and apply the repository settings listed under [Pipeline security](#pipeline-security). The required `ci` check is added in Sprint 20, once that workflow exists.
+  - Create the `dev` and `prod` environments with their rules.
+- Billing: budgets, Cost Anomaly Detection and the weekly cost report.
+- Docs: the account and domain setup guide, written for someone new to AWS.
+- **Done when:**
+  - You can sign in to both accounts through SSO.
+  - `cdk deploy` of the foundation stack works from a laptop.
+  - The domain resolves through Route 53.
+  - SES has verified the domain.
+  - A test workflow can assume the dev role from the `dev` environment, and is refused without it.
+
+### Sprint 15 — Network and data
+
+- **Network:** a VPC across two AZs, with public, private and isolated subnets, a NAT gateway, an S3 gateway endpoint and VPC flow logs.
+- **Database:**
+  - RDS PostgreSQL with PostGIS, encrypted and with TLS required.
+  - Its credentials are created and stored by RDS in Secrets Manager.
+  - Backups and deletion protection follow the settings above.
+- **Storage and registries:** the photo bucket, the web bucket, the log bucket, and ECR repositories.
+- **Done when:**
+  - Both environments' networks and databases are deployed.
+  - An ECS Exec session or a one-off task can connect to the database over TLS.
+
+### Sprint 16 — App readiness for AWS
+
+- Photos and secrets:
+  - The storage driver, with filesystem and S3 implementations; the S3 one accepts a custom address.
+  - A separate photo-link signing key.
+- Configuration and the CSP:
+  - Runtime `config.json`, including the map tile provider settings; local dev uses the current defaults.
+  - The CSP is built from that configuration.
+- Migrations and seeding:
+  - Migrations are taken out of the container start command.
+  - A catalog-only seed mode is added.
+  - The compose instructions are updated so migrations are run by hand there too.
+- `/health` reports whether the database is reachable.
+- **Done when:**
+  - Local dev works with both storage drivers; the S3 one is tested against the dev bucket.
+  - Changing the tile settings changes the map without a rebuild.
+  - Typecheck and the build pass.
+
+### Sprint 17 — Cognito, part 1: user pool and API
+
+- CDK:
+  - User pool with SES email and a confidential app client whose secret is in Secrets Manager.
+  - Managed sign-in domain: Cognito's own address for dev to start with; custom domains come in Sprint 19, once the parent addresses exist.
+- API:
+  - The `/auth/login`, `/auth/callback`, `/auth/refresh` and `/auth/logout` routes.
+  - Checking Cognito tokens.
+  - Linking each `User` to a Cognito ID, including the database migration and linking existing local users by email.
+- Removing the old sign-in:
+  - Remove password sign-in, `register`, the sign-in rate limits and the JWT secrets.
+  - Update the seed and `.env.example` to match.
+- **Done when:**
+  - Local API sign-in, refresh and sign-out work against the dev user pool.
+  - Old access tokens are rejected.
+
+### Sprint 18 — Cognito, part 2: web app and user admin
+
+- Web app:
+  - The sign-in and sign-out flows; the login page becomes a short handoff to Cognito's sign-in page.
+  - Sessions keep working across reloads.
+- Cognito pages: styled to match the app, with optional MFA, plus password reset and account recovery through SES email.
+- User admin:
+  - A documented way to invite users.
+  - A setting to turn self-signup on later.
+  - Notes on adding a federated identity provider.
+- Docs: update the user guide (sign-in, MFA, password reset), the API docs and the architecture docs.
+- **Done when:**
+  - An invited user gets the email, sets a password, signs in and sees their homes.
+  - A password reset and MFA setup both work.
+
+### Sprint 19 — Compute and edge
+
+- The ECS service and task definition:
+  - ARM, with secrets injected from Secrets Manager.
+  - Task permissions limited to the photo bucket and the app's own secrets.
+- Edge and DNS:
+  - Internal ALB, CloudFront with the VPC origin and the web bucket, and the WAF.
+  - Certificates, DNS records and the custom `auth.` sign-in domains.
+  - Security headers and the CSP.
+- First dev deploy from a laptop: run migrations, seed the catalog, then invite the first user.
+- **Done when:**
+  - `https://dev.hamadryad.garden` works end to end: sign-in, map, plantings, photo upload and viewing, and plan sheets.
+  - Nothing in the VPC can be reached except through CloudFront.
+
+### Sprint 20 — CI/CD
+
+- The `ci`, `deploy-dev`, `release-prod`, `migrate` and `seed` workflows and the unapplied-migrations check, following the [Pipeline security](#pipeline-security) rules.
+- Make `ci` a required check on `main`.
+- ECR scanning and automatic cleanup of old images; Dependabot.
+- Docs: the release process, including how to ship schema changes safely.
+- **Done when:**
+  - A merge to `main` deploys dev with no manual steps.
+  - A tag produces a prod release that waits for approval.
+  - A deploy with an unapplied migration stops with a clear message.
+  - A pull request from a fork runs `ci` without any AWS access.
+
+### Sprint 21 — Operations and prod launch
+
+- Monitoring: the alarms, the health check, the SNS email alerts, the dashboards and log retention.
+- Prod stand-up through the pipeline: migrate, seed the catalog, invite the first users.
+- Restore drill: restore prod's database to a point in time into a scratch instance, and recover a deleted photo version.
+- Docs:
+  - Rewrite the [deployment guide](deployment.md) for AWS, with runbooks for deploying, rolling back, restoring, rotating secrets and responding to an alarm.
+  - The self-hosted compose stack is kept for local development only.
+- **Done when:**
+  - `https://hamadryad.garden` is live.
+  - The alarm emails have been tested.
+  - The restore drill has been documented.
+  - The first cost report has been compared with the estimate above.
+
+## Later (backlog candidates)
+
+- Turn on self-signup, and add federated identity providers with account linking.
+- Multi-AZ RDS and ECS autoscaling for prod.
+- Scale dev to zero outside working hours.
+- Direct-to-S3 photo uploads, or serving photos through CloudFront (options B and C above).
+- Copy backups to a separate account; add Security Hub.

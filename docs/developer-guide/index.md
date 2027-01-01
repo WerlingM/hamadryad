@@ -43,6 +43,7 @@ apps/
       lib/               small shared helpers (labels, roles, error messages); lib/plan/ holds the plan sheet's geometry, scales and legend
       gql/graphql.ts      generated types + Apollo hooks — do not hand-edit
 docs/                   this documentation
+infra/                  AWS infrastructure (CDK): config/ per-environment settings, lib/ stacks, test/ template checks
 scripts/                backup.sh and restore.sh for the production stack (see Deployment)
 codegen.ts               GraphQL Code Generator config (root — spans both apps)
 docker-compose.yml       production compose (db + api + web)
@@ -52,7 +53,7 @@ docker-compose.dev.yml   dev override (db only; api/web run locally with hot rel
 ## First-time setup
 
 1. Copy `.env.example` to `.env` and fill in real values — at minimum generate distinct `JWT_SECRET`/`JWT_REFRESH_SECRET` (the file has a one-liner for that) and set a `DB_PASSWORD`.
-2. `pnpm install` at the repo root (installs for both workspace packages).
+2. `pnpm install` at the repo root (installs for every workspace package).
 3. Start Postgres only: `podman compose -f docker-compose.yml -f docker-compose.dev.yml up db`. `docker-compose.dev.yml` disables the `api`/`web` services and publishes Postgres on `localhost:5432` for local tools to reach.
 4. Apply migrations: `pnpm db:migrate` (interactive, dev-friendly) or `pnpm db:migrate:deploy` (non-interactive, matches production).
 5. Seed data: `pnpm seed` — creates the admin user from `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` / `SEED_ADMIN_DISPLAY_NAME` in `.env`, plus sample homes ("Suburban Home", "Richmond Rental") each with front and back yards, and 52 native Virginia species (perennials, grasses, ferns, shrubs, vines, and trees) in the plant catalog. Safe to re-run; skips anything that already exists.
@@ -61,8 +62,9 @@ docker-compose.dev.yml   dev override (db only; api/web run locally with hot rel
 
 - `pnpm dev` — runs `tsx watch` for the API and Vite for the web app in parallel. Vite proxies `/graphql` and `/auth` to `localhost:3001`, so there's no CORS to think about in dev.
 - `pnpm codegen` — regenerates `apps/web/src/gql/graphql.ts` from the live schema plus every `.graphql` file under `apps/web/src`. **The dev API must be running first** (production turns introspection off). Codegen only emits a typed hook for an operation if a `.graphql` file for it exists — a component importing a hook with nothing generating it is usually a missing `.graphql` file, not a broken import.
-- `pnpm typecheck` — runs `tsc --noEmit` in both workspaces. Treat this as a required gate before calling any change done.
+- `pnpm typecheck` — runs `tsc --noEmit` in every workspace. Treat this as a required gate before calling any change done.
 - `pnpm build` — compiles the API and builds the web bundle.
+- `pnpm --filter @hamadryad/infra test` and `pnpm --filter @hamadryad/infra synth` — check the AWS infrastructure code. Neither needs an AWS account.
 
 ## Verifying the API directly
 
@@ -87,7 +89,7 @@ Bed drawing, plant arranging, and the site and irrigation editors each create th
 
 ## Deployment
 
-See [Deployment](deployment.md) for running the full stack (including the web/api containers) via `podman compose`: first deploy, seeding, upgrades, rate limits, and backups.
+See [Deployment](deployment.md) for running the full stack (including the web/api containers) via `podman compose`: first deploy, seeding, upgrades, rate limits, and backups. The [AWS deployment plan](aws-deployment-plan.md) covers the move to AWS (Sprints 14–21), and [AWS account and domain setup](aws-account-setup.md) has the one-time setup steps.
 
 ## Backlog
 

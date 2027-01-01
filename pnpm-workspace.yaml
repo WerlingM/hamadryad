@@ -1,5 +1,7 @@
+# Defines the monorepo workspaces, and which dependencies may run install scripts.
 packages:
   - "apps/*"
+  - "infra"
 allowBuilds:
   '@apollo/protobufjs': false
   '@prisma/client': false

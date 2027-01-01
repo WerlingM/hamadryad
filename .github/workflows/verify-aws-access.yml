@@ -1,0 +1,38 @@
+# Checks that the dev deploy role can be assumed from the dev environment, and only there.
+# Needs the repository secret AWS_DEV_DEPLOY_ROLE_ARN; see docs/developer-guide/aws-account-setup.md.
+name: verify-aws-access
+
+on: workflow_dispatch
+
+permissions: {}
+
+jobs:
+  allowed:
+    runs-on: ubuntu-latest
+    environment: dev
+    permissions:
+      id-token: write
+    steps:
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ secrets.AWS_DEV_DEPLOY_ROLE_ARN }}
+          aws-region: us-east-1
+
+  refused:
+    needs: allowed
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - id: assume
+        continue-on-error: true
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ secrets.AWS_DEV_DEPLOY_ROLE_ARN }}
+          aws-region: us-east-1
+          retry-max-attempts: 1
+      - name: Fail if the role was assumed without the dev environment
+        if: steps.assume.outcome == 'success'
+        run: |
+          echo "::error::The dev role was assumed outside the dev environment"
+          exit 1
