@@ -48,7 +48,7 @@ apps/
       gql/graphql.ts      generated types + Apollo hooks — do not hand-edit
 docs/                   this documentation
 infra/                  AWS infrastructure (CDK): config/ per-environment settings, lib/ stacks, test/ template checks
-scripts/                backup.sh and restore.sh for the production stack (see Deployment); cognito-env.sh for sign-in settings
+scripts/                backup.sh and restore.sh for the production stack (see Deployment); cognito-env.sh for sign-in settings; invite-user.sh to add people
 codegen.ts               GraphQL Code Generator config (root — spans both apps)
 docker-compose.yml       production compose (db + api + web)
 docker-compose.dev.yml   dev override (db only; api/web run locally with hot reload)
@@ -72,16 +72,7 @@ Local development uses the dev environment's Cognito user pool, so signing in ne
    aws sso login --profile hamadryad-dev
    scripts/cognito-env.sh >> apps/api/.env
    ```
-2. Invite yourself, or anyone else. Cognito emails a temporary password:
-
-   ```sh
-   aws cognito-idp admin-create-user --profile hamadryad-dev --region us-east-1 \
-     --user-pool-id <COGNITO_USER_POOL_ID> --username you@example.com \
-     --user-attributes Name=email,Value=you@example.com Name=email_verified,Value=true \
-     --desired-delivery-mediums EMAIL
-   ```
-
-   `email_verified` is what allows linking to an existing user with that address.
+2. Invite yourself with `scripts/invite-user.sh you@example.com`. If your local database already has a user for you, use its email address. See [Managing users](users.md).
 
 ## Day-to-day dev loop
 

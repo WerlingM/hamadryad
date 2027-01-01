@@ -29,17 +29,20 @@ People sign in on [Amazon Cognito](../developer-guide/aws-deployment-plan.md#sig
 | Route | What it does |
 |---|---|
 | `GET /auth/login?returnTo=/path` | Sends the browser to Cognito's sign-in page. `returnTo` must be a page of this app. |
+| `GET /auth/confirm` | Asks someone already signed in for their password again, then returns to `/account`. Needed before changing two-step sign-in. |
 | `GET /auth/callback` | Where Cognito returns. Exchanges the code, matches the person to a `User`, sets the refresh cookie and goes back to the app. On failure it goes to `/login?error=sign-in` or `?error=account`. |
 | `POST /auth/refresh` | Trades the cookie for a new access token, `{ token }`. 401 means the session has ended; 503 means Cognito couldn't be reached and the session is kept. |
 | `POST /auth/logout` | Revokes the session, clears the cookie and returns `{ url }`, Cognito's sign-out page, which the browser must visit. |
+| `GET /auth/mfa`, `POST /auth/mfa/start`, `/enable` and `/disable` | Read and change two-step sign-in. 403 means the password must be confirmed again. |
 
+- **Two-step sign-in:** Cognito's pages ask for codes, but have no screen for turning them on when it's optional, so the app has one. Changing it takes a token that can alter the Cognito account. Only `/auth/confirm` requests one; it's kept for ten minutes in an httpOnly cookie scoped to `/auth/mfa`, and the page never sees it.
 - **Protection during sign-in:** each one has its own state, nonce and PKCE secret, kept in an httpOnly cookie for ten minutes and usable once.
 - **Access token:** issued by Cognito and valid for 15 minutes. It's held only in memory in the frontend's Zustand `authStore`, never in `localStorage` or a readable cookie, and sent as `Authorization: Bearer <token>`. The API checks its signature against Cognito's published keys, without calling Cognito, so a token stays usable until it expires even after signing out.
 - **Refresh token:** valid for 30 days from signing in, in an `httpOnly; Secure; SameSite=Strict` cookie scoped to `/auth`. Every refresh replaces it, without extending the 30 days.
 - **Matching people to users:** `User.cognitoId` holds Cognito's ID. On a first sign-in, someone whose *verified* email address matches an existing user with no Cognito ID is linked to it; otherwise a user is created. An address linked to a different Cognito account is refused.
 - The sign-in routes allow 100 requests per address in 15 minutes. Cognito handles repeated wrong passwords.
 
-The code is in `apps/api/src/routes/auth.ts` and `apps/api/src/lib/auth/`.
+The code is in `apps/api/src/routes/auth.ts`, `apps/api/src/routes/mfa.ts` and `apps/api/src/lib/auth/`.
 
 ## Errors
 

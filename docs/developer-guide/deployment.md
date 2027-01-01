@@ -31,7 +31,7 @@ Production requirements worth calling out:
    ```sh
    podman exec yardscape_api_1 node seed/prisma/seed.js
    ```
-4. Invite people through Cognito, as described under [Signing in](index.md#signing-in). Their account here is created when they first sign in.
+4. Invite people through Cognito, as described in [Managing users](users.md). Their account here is created when they first sign in.
 
 Use `podman exec` with the container name (`<project>_api_1`; the project defaults to the repo folder's name) rather than `podman compose exec`: podman-compose 1.0 prints the full command, environment and secrets included, and rebuilds the environment from `.env`.
 

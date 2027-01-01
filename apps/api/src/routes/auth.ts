@@ -4,10 +4,11 @@
  */
 
 import { randomBytes } from "node:crypto";
-import type { Express } from "express";
+import type { Express, Response } from "express";
 import {
   clearRefreshCookie,
   readRefreshCookie,
+  setConfirmedCookie,
   setPendingCookie,
   setRefreshCookie,
   takePendingCookie,
@@ -25,6 +26,7 @@ import { verifyIdToken } from "../lib/auth/tokens";
 import { AccountProblem, userForSignIn } from "../lib/auth/users";
 import { prisma } from "../lib/prisma";
 import { limitByIp } from "../lib/rateLimit";
+import { registerMfaRoutes } from "./mfa";
 
 const MAX_RETURN_LENGTH = 500;
 const random = () => randomBytes(32).toString("base64url");
@@ -48,8 +50,23 @@ export function safeReturnPath(target: unknown): string {
 }
 
 /**
+ * Sends the browser to Cognito's sign-in page.
+ *
+ * @param res - Response to redirect.
+ * @param returnTo - Page of the app to come back to.
+ * @param confirming - Whether someone already signed in is confirming their password.
+ */
+function goToSignIn(res: Response, returnTo: string, confirming: boolean): void {
+  const pending = { state: random(), nonce: random(), verifier: random(), returnTo, confirming };
+  setPendingCookie(res, pending);
+  res.redirect(signInPageUrl(pending));
+}
+
+/**
  * Adds the sign-in routes.
  * GET /auth/login: goes to Cognito's sign-in page. ?returnTo= is the page to come back to.
+ * GET /auth/confirm: asks someone already signed in for their password again, then returns to
+ * /account, where they can change two-step sign-in (see mfa.ts).
  * GET /auth/callback: where Cognito returns. Sets the refresh cookie and goes back to the app,
  * or to /login with ?error= if something went wrong.
  * POST /auth/refresh: trades the cookie for an access token, as { token }.
@@ -67,9 +84,11 @@ export function registerAuthRoutes(app: Express): void {
   });
 
   app.get("/auth/login", limit, (req, res) => {
-    const pending = { state: random(), nonce: random(), verifier: random(), returnTo: safeReturnPath(req.query.returnTo) };
-    setPendingCookie(res, pending);
-    res.redirect(signInPageUrl(pending));
+    goToSignIn(res, safeReturnPath(req.query.returnTo), false);
+  });
+
+  app.get("/auth/confirm", limit, (_req, res) => {
+    goToSignIn(res, "/account?confirmed", true);
   });
 
   app.get("/auth/callback", limit, async (req, res) => {
@@ -80,12 +99,19 @@ export function registerAuthRoutes(app: Express): void {
       if (!pending || state !== pending.state || typeof code !== "string") throw new SignInRejected("unexpected callback");
       const tokens = await exchangeCode(code, pending.verifier);
       if (!tokens.idToken || !tokens.refreshToken) throw new Error("Cognito returned an incomplete sign-in");
-      await userForSignIn(prisma, await verifyIdToken(tokens.idToken, pending.nonce));
-      setRefreshCookie(res, tokens.refreshToken);
+      const identity = await verifyIdToken(tokens.idToken, pending.nonce);
+      if (pending.confirming) {
+        // The session they already have carries on; this sign-in only unlocks account settings.
+        setConfirmedCookie(res, tokens.accessToken);
+      } else {
+        await userForSignIn(prisma, identity);
+        setRefreshCookie(res, tokens.refreshToken);
+      }
       res.redirect(`${appOrigin}${pending.returnTo}`);
     } catch (err) {
       console.error("Sign-in failed:", err instanceof Error ? err.message : err);
-      res.redirect(`${appOrigin}/login?error=${err instanceof AccountProblem ? "account" : "sign-in"}`);
+      const page = pending?.confirming ? "/account" : "/login";
+      res.redirect(`${appOrigin}${page}?error=${err instanceof AccountProblem ? "account" : "sign-in"}`);
     }
   });
 
@@ -117,4 +143,6 @@ export function registerAuthRoutes(app: Express): void {
     if (current) await revokeToken(current).catch((err) => console.error("Could not revoke a session:", err));
     res.json({ url: signOutPageUrl() });
   });
+
+  registerMfaRoutes(app, limit);
 }

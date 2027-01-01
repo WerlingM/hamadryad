@@ -14,10 +14,12 @@ import {
   OAuthScope,
   UserPool,
   UserPoolEmail,
+  VerificationEmailStyle,
 } from 'aws-cdk-lib/aws-cognito';
 import { Secret } from 'aws-cdk-lib/aws-secretsmanager';
 import { Construct } from 'constructs';
 import { AuthConfig } from '../config/environments';
+import { signInAssets, signInStyle } from './sign-in-style';
 
 export interface AuthStackProps extends StackProps {
   config: AuthConfig;
@@ -76,6 +78,15 @@ export class AuthStack extends Stack {
           "<p>You'll choose your own password. The temporary one works for 7 days.</p>",
         ].join(''),
       },
+      // Sent for password resets, and to confirm a new address.
+      userVerification: {
+        emailStyle: VerificationEmailStyle.CODE,
+        emailSubject: 'Your Hamadryad code',
+        emailBody: [
+          '<p>Your Hamadryad code is <strong>{####}</strong>.</p>',
+          "<p>If you didn't ask for it, ignore this email. Your account hasn't changed.</p>",
+        ].join(''),
+      },
       deletionProtection: true,
       removalPolicy: RemovalPolicy.RETAIN,
     });
@@ -88,7 +99,9 @@ export class AuthStack extends Stack {
       authFlows: { userSrp: true },
       oAuth: {
         flows: { authorizationCodeGrant: true },
-        scopes: [OAuthScope.OPENID, OAuthScope.EMAIL, OAuthScope.PROFILE],
+        // COGNITO_ADMIN lets people change their own two-step sign-in. The API asks for it only when
+        // someone confirms their password to do that, never for an ordinary session.
+        scopes: [OAuthScope.OPENID, OAuthScope.EMAIL, OAuthScope.PROFILE, OAuthScope.COGNITO_ADMIN],
         callbackUrls: config.origins.map((origin) => `${origin}/auth/callback`),
         logoutUrls: config.origins.map((origin) => `${origin}/login`),
       },
@@ -108,7 +121,8 @@ export class AuthStack extends Stack {
     new CfnManagedLoginBranding(this, 'Branding', {
       userPoolId: pool.userPoolId,
       clientId: client.userPoolClientId,
-      useCognitoProvidedValues: true,
+      settings: signInStyle,
+      assets: signInAssets,
     });
 
     const cfnClient = client.node.defaultChild as CfnUserPoolClient;

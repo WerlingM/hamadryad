@@ -4,6 +4,7 @@
  */
 
 import { createHash } from "node:crypto";
+import type { PendingSignIn } from "./cookies";
 import { authSettings } from "./settings";
 
 const TIMEOUT_MS = 10_000;
@@ -59,16 +60,19 @@ async function requestTokens(form: Record<string, string>): Promise<Tokens> {
 /**
  * Builds the address of the sign-in page.
  *
- * @param request - Random values that tie the answer to this request.
+ * @param request - Random values that tie the answer to this request, and whether someone already
+ * signed in is confirming their password. That always asks for it, and the token that results may
+ * change account settings.
  * @returns The URL to send the browser to.
  */
-export function signInPageUrl({ state, nonce, verifier }: { state: string; nonce: string; verifier: string }): string {
+export function signInPageUrl({ state, nonce, verifier, confirming }: Omit<PendingSignIn, "returnTo">): string {
   const { signInUrl, clientId } = authSettings();
   const query = new URLSearchParams({
     response_type: "code",
     client_id: clientId,
     redirect_uri: callbackUrl(),
-    scope: "openid email profile",
+    scope: `openid email profile${confirming ? " aws.cognito.signin.user.admin" : ""}`,
+    ...(confirming && { prompt: "login" }),
     state,
     nonce,
     code_challenge_method: "S256",

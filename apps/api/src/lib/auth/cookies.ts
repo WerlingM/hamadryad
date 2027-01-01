@@ -1,6 +1,6 @@
 /**
- * @file The two sign-in cookies, which scripts in the page can't read: the refresh token, and the
- * details of a sign-in in progress.
+ * @file The sign-in cookies, which scripts in the page can't read: the refresh token, the details of
+ * a sign-in in progress, and proof that someone has just confirmed their password.
  */
 
 import type { CookieOptions, Request, Response } from "express";
@@ -9,6 +9,8 @@ import type { CookieOptions, Request, Response } from "express";
 // on a longer path, and would send it ahead of this one.
 const REFRESH = "cognito_refresh";
 const PENDING = "sign_in";
+const CONFIRMED = "confirmed";
+const TEN_MINUTES_MS = 10 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** A sign-in that has gone to Cognito and not come back yet. */
@@ -17,10 +19,12 @@ export interface PendingSignIn {
   nonce: string;
   verifier: string;
   returnTo: string;
+  /** True when someone already signed in is confirming their password, to change account settings. */
+  confirming: boolean;
 }
 
 /**
- * Options both cookies share. Secure (HTTPS-only) in production unless COOKIE_SECURE is "false",
+ * Options the cookies share. Secure (HTTPS-only) in production unless COOKIE_SECURE is "false",
  * for a deployment served over plain HTTP on a home network.
  */
 const common = (): CookieOptions => ({
@@ -30,6 +34,7 @@ const common = (): CookieOptions => ({
 const refreshOptions = (): CookieOptions => ({ ...common(), sameSite: "strict", path: "/auth" });
 // Lax, because the browser arrives at the callback from Cognito's site.
 const pendingOptions = (): CookieOptions => ({ ...common(), sameSite: "lax", path: "/auth/callback" });
+const confirmedOptions = (): CookieOptions => ({ ...common(), sameSite: "strict", path: "/auth/mfa" });
 
 /**
  * Reads the refresh token.
@@ -65,7 +70,7 @@ export function clearRefreshCookie(res: Response): void {
  * @param pending - The sign-in's details.
  */
 export function setPendingCookie(res: Response, pending: PendingSignIn): void {
-  res.cookie(PENDING, JSON.stringify(pending), { ...pendingOptions(), maxAge: 10 * 60 * 1000 });
+  res.cookie(PENDING, JSON.stringify(pending), { ...pendingOptions(), maxAge: TEN_MINUTES_MS });
 }
 
 /**
@@ -80,8 +85,35 @@ export function takePendingCookie(req: Request, res: Response): PendingSignIn | 
   try {
     const pending = JSON.parse(req.cookies[PENDING]) as Partial<PendingSignIn>;
     const complete = [pending.state, pending.nonce, pending.verifier, pending.returnTo].every((v) => typeof v === "string" && v);
-    return complete ? (pending as PendingSignIn) : null;
+    return complete ? { ...(pending as PendingSignIn), confirming: pending.confirming === true } : null;
   } catch {
     return null;
   }
+}
+
+/**
+ * Reads the access token from a recent password confirmation.
+ *
+ * @param req - Request to read from.
+ * @returns The token, or undefined if there wasn't one in the last ten minutes.
+ */
+export const readConfirmedCookie = (req: Request): string | undefined => req.cookies[CONFIRMED];
+
+/**
+ * Remembers a password confirmation for ten minutes.
+ *
+ * @param res - Response to add the cookie to.
+ * @param token - Access token that may change account settings.
+ */
+export function setConfirmedCookie(res: Response, token: string): void {
+  res.cookie(CONFIRMED, token, { ...confirmedOptions(), maxAge: TEN_MINUTES_MS });
+}
+
+/**
+ * Forgets a password confirmation.
+ *
+ * @param res - Response that clears the cookie.
+ */
+export function clearConfirmedCookie(res: Response): void {
+  res.clearCookie(CONFIRMED, confirmedOptions());
 }

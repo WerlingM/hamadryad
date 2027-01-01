@@ -1,13 +1,23 @@
-import { Link, NavLink } from "react-router-dom";
-import { ChartNoAxesColumn, ChevronDown, CircleUserRound, House, LogOut, Sprout } from "lucide-react";
+/**
+ * @file The bar at the top of every page: main navigation and the account menu.
+ */
+
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { ChartNoAxesColumn, ChevronDown, CircleUserRound, House, LogOut, Sprout, UserRoundCog } from "lucide-react";
 import { useAuthStore } from "../../stores/authStore";
 import { useSignOut } from "../../lib/useSignOut";
 import { ActionMenu } from "../ui/ActionMenu";
 import "./appHeader.css";
 
+/**
+ * The app header.
+ *
+ * @returns The header.
+ */
 export function AppHeader() {
   const { user } = useAuthStore();
   const signOut = useSignOut();
+  const navigate = useNavigate();
 
   return (
     <header className="app-header">
@@ -40,7 +50,10 @@ export function AppHeader() {
               <ChevronDown size={16} aria-hidden />
             </>
           }
-          items={[{ label: "Sign out", icon: LogOut, onSelect: signOut }]}
+          items={[
+            { label: "Account", icon: UserRoundCog, onSelect: () => navigate("/account") },
+            { label: "Sign out", icon: LogOut, onSelect: signOut },
+          ]}
         />
       )}
     </header>
