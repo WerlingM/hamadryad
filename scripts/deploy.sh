@@ -19,7 +19,11 @@ repository=$(output storage ApiRepositoryUri)
 if aws ecr describe-images --repository-name hamadryad-api --image-ids "imageTag=$tag" >/dev/null 2>&1; then
   echo "Image $tag is already in the registry."
 else
-  podman build --platform linux/arm64 -t "$repository:$tag" -f apps/api/Dockerfile .
+  # The ARM base image has its own name, so it doesn't replace the one local builds use. Without the
+  # cache, because cached layers would miss newer security fixes.
+  podman build --platform linux/arm64 --pull=always --no-cache \
+    --build-arg NODE_IMAGE=docker.io/arm64v8/node:24-alpine \
+    -t "$repository:$tag" -f apps/api/Dockerfile .
   aws ecr get-login-password | podman login --username AWS --password-stdin "${repository%%/*}"
   podman push "$repository:$tag"
 fi

@@ -49,6 +49,7 @@ The old API keeps running while a migration is applied, so a migration must not 
 
 | Problem | Where to look |
 |---|---|
+| The address isn't found just after the first deploy | A computer that looked it up too early remembers the failure for up to 15 minutes |
 | The API won't start, or answers with errors | `aws logs tail /hamadryad/api --follow --profile hamadryad-dev --region us-east-1` |
 | A database task failed | `scripts/run-task.sh` shows its log, which is also in `/hamadryad/tasks` |
 | Someone gets a 403 page from CloudFront | The firewall may have blocked them. Its log, `aws-waf-logs-hamadryad`, names the rule. |
