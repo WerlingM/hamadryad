@@ -1,3 +1,7 @@
+/**
+ * @file The app's pages and their addresses.
+ */
+
 import { lazy, Suspense, type ReactNode } from "react";
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import { Login } from "./pages/Login";
@@ -15,6 +19,7 @@ import { BedSummaryReport } from "./pages/reports/BedSummaryReport";
 import { CrossHomeReport } from "./pages/reports/CrossHomeReport";
 import { MaintenanceReport } from "./pages/reports/MaintenanceReport";
 import { MaintenancePoster } from "./pages/reports/MaintenancePoster";
+import { AccountPage } from "./pages/account/AccountPage";
 
 // The map page pulls in MapLibre (~1 MB), so load it only when needed.
 const HomeMap = lazy(() => import("./pages/homes/HomeMap"));
@@ -29,6 +34,7 @@ const protect = (element: ReactNode) => (
 export const router = createBrowserRouter([
   { path: "/", element: <Navigate to="/homes" replace /> },
   { path: "/login", element: <Login /> },
+  { path: "/account", element: protect(<AccountPage />) },
   { path: "/homes", element: protect(<HomesList />) },
   { path: "/homes/new", element: protect(<HomeFormPage />) },
   {

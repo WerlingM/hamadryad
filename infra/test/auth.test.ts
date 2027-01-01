@@ -52,6 +52,17 @@ for (const environment of ['dev', 'prod']) {
   });
 }
 
+test("the sign-in pages use the app's logo and colors", () => {
+  template('dev-auth').hasResourceProperties('AWS::Cognito::ManagedLoginBranding', {
+    Assets: [Match.objectLike({ Category: 'FORM_LOGO' }), Match.objectLike({ Category: 'FAVICON_SVG' })],
+    Settings: Match.objectLike({
+      components: Match.objectLike({
+        primaryButton: { lightMode: Match.objectLike({ defaults: { backgroundColor: '2f6b3aff', textColor: 'ffffffff' } }) },
+      }),
+    }),
+  });
+});
+
 test('prod sign-in never returns to a local or plain HTTP address', () => {
   assert.doesNotMatch(json('prod-auth'), /localhost|http:/);
 });

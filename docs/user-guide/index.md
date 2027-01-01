@@ -9,7 +9,18 @@
 1. Accounts are by invitation. Your invitation email has a temporary password, which works for 7 days.
 2. Open the app, choose **Sign in**, and enter your email address and password. The first time, you'll choose your own password: at least 12 characters, with upper- and lowercase letters and a number.
 3. You stay signed in for 30 days, then sign in again.
-4. To sign out, click your name at the top right and choose **Sign out**. On a phone, it's the person icon.
+4. Forgot your password, or want a new one? On the sign-in page, enter your email address and choose **Forgot your password?**. You'll be emailed a code to set a new one.
+5. To sign out, click your name at the top right and choose **Sign out**. On a phone, it's the person icon.
+
+#### Two-step sign-in
+
+This asks for a code from an app on your phone as well as your password, so a stolen password isn't enough. It's optional.
+
+1. Click your name at the top right and choose **Account**.
+2. Under **Two-step sign-in**, confirm your password, then choose **Set it up**.
+3. Scan the QR code with an authenticator app, such as Google Authenticator, Microsoft Authenticator or 1Password, and enter the 6-digit code it shows.
+
+Turn it off in the same place. There are no backup codes: if you lose your phone, ask whoever invited you to turn it off for you.
 
 If something you do can't be saved, the form or panel says why. A problem nothing on screen can show, such as losing the connection mid-save, appears briefly at the bottom of the page.
 

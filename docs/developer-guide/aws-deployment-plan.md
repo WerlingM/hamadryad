@@ -113,7 +113,7 @@ The plan builds the first two. Because the driver accepts a custom S3 address, a
 
 - **One user pool per environment**, on the Essentials tier:
   - It uses Cognito's managed sign-in pages, styled to match Hamadryad, at `auth.hamadryad.garden`.
-  - Email is the username. MFA is optional (an authenticator app); passwords follow a strong policy.
+  - Email is the username. MFA is optional (an authenticator app), and people turn it on from the app's account page, because Cognito's pages don't offer that; passwords follow a strong policy.
   - Self-signup is off; turning it on is a single CDK setting.
   - Cognito sends its email through SES from `no-reply@hamadryad.garden`.
 - **The API stays between the browser and Cognito.** It keeps the current shape: an access token held in browser memory and an httpOnly refresh cookie.
@@ -340,6 +340,8 @@ Each sprint ends with something working and documented. Steps marked *(manual)* 
   - Test messages to the SES mailbox simulator's bounce and complaint addresses each produce an alert email.
 
 ### Sprint 18 — Cognito, part 2: web app and user admin
+
+**Complete in dev.** Invitations, password reset, and turning two-step sign-in on and off were tested against the dev user pool. Cognito's pages can't turn on MFA when it's optional, so the app gained an account page for it. Inviting people and the other admin tasks are in [Managing users](users.md).
 
 - Web app:
   - Finish the sign-in and sign-out flows. The basic handoff to Cognito's sign-in page was done in Sprint 17.
