@@ -56,13 +56,13 @@ These are rough us-east-1 list prices before free-tier credits; they will be che
 
 | Item | Dev | Prod |
 |---|---|---|
-| RDS instance and storage | ~$15 | ~$30 |
+| RDS instance and storage | ~$14 | ~$26 |
 | Fargate (1 task) | ~$8 | ~$8 |
 | Internal ALB | ~$17 | ~$17 |
-| NAT gateway (plus data) | ~$33 | ~$33 |
+| NAT gateway and its address (plus data) | ~$37 | ~$37 |
 | WAF | ~$8 | ~$8 |
 | CloudFront, S3, Route 53, Secrets Manager, CloudWatch, GuardDuty | ~$8 | ~$10 |
-| **Total** | **~$90** | **~$105** |
+| **Total** | **~$92** | **~$106** |
 
 Cognito is expected to be free at hundreds of users. Federated (OAuth/SAML) users are billed separately; check current pricing before adding a provider. The domain costs about $15–40 a year depending on the domain ending. To spend less in dev, its API can be scaled to zero and its database stopped outside working hours (a backlog item, not part of these sprints).
 
@@ -240,7 +240,7 @@ The infrastructure lives in this repository, under `infra/`, as a new workspace 
 ```
 infra/
   bin/          CDK app: one set of stacks per environment
-  lib/          stacks: organization, baseline, access, foundation (DNS, SES), network, data, auth, service, edge, monitoring
+  lib/          stacks: organization, baseline, access, foundation (DNS, SES), storage, network, database, auth, service, edge, monitoring
   config/       per-environment settings (sizes, domains, tile providers, retention)
   test/         checks on the security-critical parts of the templates
 .github/workflows/
@@ -284,6 +284,8 @@ Each sprint ends with something working and documented. Steps marked *(manual)* 
 
 ### Sprint 15 — Network and data
 
+**Complete in dev.** A one-off task in the API's security group connected to the database over verified TLS, and a connection without TLS was refused. Prod is deployed in Sprint 21.
+
 - **Network:** a VPC across two AZs, with public, private and isolated subnets, a NAT gateway, an S3 gateway endpoint and VPC flow logs.
 - **Database:**
   - RDS PostgreSQL with PostGIS, encrypted and with TLS required.
@@ -291,7 +293,7 @@ Each sprint ends with something working and documented. Steps marked *(manual)* 
   - Backups and deletion protection follow the settings above.
 - **Storage and registries:** the photo bucket, the web bucket, the log bucket, and ECR repositories.
 - **Done when:**
-  - Both environments' networks and databases are deployed.
+  - Dev's storage, network and database are deployed. Prod's wait until Sprint 21, because nothing uses them before launch and they cost about $63 a month.
   - An ECS Exec session or a one-off task can connect to the database over TLS.
 
 ### Sprint 16 — App readiness for AWS
@@ -299,6 +301,9 @@ Each sprint ends with something working and documented. Steps marked *(manual)* 
 - Photos and secrets:
   - The storage driver, with filesystem and S3 implementations; the S3 one accepts a custom address.
   - A separate photo-link signing key.
+- Database access:
+  - The app gets its own database login that can read and change data but not the schema. Migrations use the main login.
+  - RDS changes the main login's password every 7 days, so anything using it reads the password from Secrets Manager when it connects, not once at startup.
 - Configuration and the CSP:
   - Runtime `config.json`, including the map tile provider settings; local dev uses the current defaults.
   - The CSP is built from that configuration.
@@ -374,7 +379,7 @@ Each sprint ends with something working and documented. Steps marked *(manual)* 
 ### Sprint 21 — Operations and prod launch
 
 - Monitoring: the remaining alarms, the health check, the dashboards and log retention. Alarms use the SNS topic from Sprint 17.
-- Prod stand-up through the pipeline: migrate, seed the catalog, invite the first users.
+- Prod stand-up through the pipeline: deploy storage, network, database and the remaining stacks, then migrate, seed the catalog and invite the first users.
 - Restore drill: restore prod's database to a point in time into a scratch instance, and recover a deleted photo version.
 - Docs:
   - Rewrite the [deployment guide](deployment.md) for AWS, with runbooks for deploying, rolling back, restoring, rotating secrets, and responding to an alarm or an email bounce.

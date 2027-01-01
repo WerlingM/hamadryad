@@ -2,6 +2,7 @@
   "app": "tsx bin/infra.ts",
   "context": {
     "cli-telemetry": false,
+    "@aws-cdk/core:defaultCrossStackReferences": "strong",
     "@aws-cdk/aws-signer:signingProfileNamePassedToCfn": true,
     "@aws-cdk/core:newStyleStackSynthesis": true,
     "@aws-cdk/core:stackRelativeExports": true,

@@ -12,9 +12,12 @@ import {
 import { accounts, alertEmail, organization, region } from '../config/settings';
 import { AccessStack } from './access-stack';
 import { BaselineStack } from './baseline-stack';
+import { DatabaseStack } from './database-stack';
 import { boundaryPolicyName } from './execution-policy';
 import { FoundationStack } from './foundation-stack';
+import { NetworkStack } from './network-stack';
 import { OrganizationStack } from './organization-stack';
+import { StorageStack } from './storage-stack';
 
 /**
  * Stacks a person deploys with their own SSO credentials. They don't use the CDK bootstrap
@@ -27,6 +30,19 @@ import { OrganizationStack } from './organization-stack';
 const manual = (account: string) => ({
   env: { account, region },
   synthesizer: new LegacyStackSynthesizer(),
+  terminationProtection: true,
+});
+
+/**
+ * Stacks the pipeline can deploy, through the CDK bootstrap roles. Every role they create
+ * carries the permissions boundary.
+ *
+ * @param account - ID of the account the stack is deployed to.
+ * @returns Stack properties shared by every stack the pipeline deploys.
+ */
+const automated = (account: string) => ({
+  env: { account, region },
+  permissionsBoundary: PermissionsBoundary.fromName(boundaryPolicyName),
   terminationProtection: true,
 });
 
@@ -69,11 +85,27 @@ export function buildApp(app = new App()): App {
       environment: name,
     });
     new FoundationStack(app, `${name}-foundation`, {
-      env: { account, region },
+      ...automated(account),
       stackName: 'hamadryad-foundation',
-      permissionsBoundary: PermissionsBoundary.fromName(boundaryPolicyName),
-      terminationProtection: true,
       config,
+    });
+    const storage = new StorageStack(app, `${name}-storage`, {
+      ...automated(account),
+      stackName: 'hamadryad-storage',
+      logRetentionDays: config.logRetentionDays,
+    });
+    const network = new NetworkStack(app, `${name}-network`, {
+      ...automated(account),
+      stackName: 'hamadryad-network',
+      cidr: config.vpcCidr,
+      logBucket: storage.logBucket,
+    });
+    new DatabaseStack(app, `${name}-database`, {
+      ...automated(account),
+      stackName: 'hamadryad-database',
+      config: config.database,
+      vpc: network.vpc,
+      clientSecurityGroup: network.apiSecurityGroup,
     });
   }
   return app;
