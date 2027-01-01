@@ -1,7 +1,12 @@
+/**
+ * @file The interactive map that layers and editors are drawn on.
+ */
+
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { maplibregl } from "./maplibre";
-import { addBaseLayers, BASE_STYLE_URL, DEFAULT_VIEW } from "./baseStyle";
+import { addBaseLayers, DEFAULT_VIEW } from "./baseStyle";
+import { getConfig } from "../../lib/config";
 import { MapContext } from "./MapContext";
 import type { Bounds } from "../../lib/geo";
 
@@ -12,6 +17,12 @@ interface YardMapProps {
   children?: ReactNode;
 }
 
+/**
+ * Creates the map and renders its children once the base style has loaded.
+ *
+ * @param props - See YardMapProps.
+ * @returns The map element.
+ */
 export function YardMap({ initialBounds, children }: YardMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<MapLibreMap | null>(null);
@@ -24,7 +35,7 @@ export function YardMap({ initialBounds, children }: YardMapProps) {
 
     const instance = new maplibregl.Map({
       container: containerRef.current,
-      style: BASE_STYLE_URL,
+      style: getConfig().map.styleUrl,
       ...(bounds ? { bounds, fitBoundsOptions: { padding: 40, maxZoom: 20 } } : DEFAULT_VIEW),
       maxZoom: 21,
     });

@@ -1,0 +1,6 @@
+// Type-checks everything: the API, the seed and the tests. The other configs build what ships.
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "rootDir": ".", "noEmit": true },
+  "include": ["src/**/*", "prisma/*.ts", "test/**/*"]
+}

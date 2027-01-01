@@ -121,11 +121,11 @@ Same shape and rules as `BedComment`, keyed by `plantingId`.
 | id | UUID PK | |
 | plantingId | UUID FK → Planting | indexed with createdAt |
 | uploadedById | UUID FK → User | |
-| storagePath | TEXT | unique; a server-generated file name (`<uuid>.jpg`) under `UPLOAD_DIR` |
+| storagePath | TEXT | unique; a server-generated file name (`<uuid>.jpg`) in photo storage |
 | caption | TEXT | nullable |
 | takenAt | DATE | nullable; the UI falls back to `createdAt` |
 
-Photo files live on disk (the `uploads` volume in production), not in the database. The API deletes a photo's file after deleting its row, including when the row goes because its planting, bed, yard, or home was deleted. See [API Design](api.md#photos) for upload and serving.
+Photo files live in photo storage (a folder, or an S3 bucket on AWS), not in the database. The API deletes a photo's file after deleting its row, including when the row goes because its planting, bed, yard, or home was deleted. See [API Design](api.md#photos) for upload and serving.
 
 ### PlanNote *(implemented)*
 A note on the printed planting plan: its text sits at `label`, with a leader line to the spot it describes at `anchor`. Notes belong to the home (cascade on delete) and appear on any sheet that shows their anchor.

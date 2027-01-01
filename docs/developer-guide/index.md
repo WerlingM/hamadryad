@@ -4,7 +4,7 @@
 
 ## Prerequisites
 
-- Node.js ≥ 20, pnpm ≥ 9 (see `engines` in the root `package.json`)
+- Node.js ≥ 22 (the images use 24), pnpm ≥ 9 (see `engines` in the root `package.json`)
 - Podman + `podman compose` (the team runs containers with Podman, not Docker — the compose files are Docker-Compose-compatible)
 
 ## Repository layout
@@ -15,8 +15,9 @@ apps/
     src/
       index.ts          Express + Apollo Server entry point
       context.ts        per-request GraphQL context (auth lookup, prisma client)
-      lib/               auth (JWT/bcrypt), prisma client, home access checks, input validation (incl. GeoJSON), photo storage and signed URLs
-      routes/            REST routes outside GraphQL (photo upload and serving)
+      lib/               auth (JWT/bcrypt), prisma client, home access checks, input validation (incl. GeoJSON), photo rules and signed URLs; storage/ holds the filesystem and S3 drivers
+      cli/               commands run by hand in deployments: migrate.ts, appLogin.ts (limited database login)
+      routes/            REST routes outside GraphQL (photo upload and serving, health check)
       schema/
         builder.ts       the single Pothos SchemaBuilder instance
         scalars.ts       DateTime / Date / JSON scalars
@@ -24,6 +25,7 @@ apps/
         types/           Pothos object types (one file per GraphQL type)
         queries/         root Query fields
         mutations/       root Mutation fields
+    test/               unit tests (node:test)
     uploads/            uploaded photos in local dev (gitignored; production uses the `uploads` volume, set by UPLOAD_DIR)
     prisma/
       schema.prisma      database schema (source of truth)
@@ -31,7 +33,9 @@ apps/
       seed.ts            admin user, sample homes in dev only (seedHomes.ts), native species catalog (seedCatalog.ts); compiled for production by tsconfig.seed.json
       fixtures/          sample-parcel.geojson for testing parcel import; virginia-natives.json catalog seed
   web/                  React (Vite) frontend
-    public/              logo.svg (source of truth for the logo), generated app-icon PNGs, web manifest
+    public/              logo.svg (source of truth for the logo), generated app-icon PNGs, web manifest, config.json (see Runtime settings)
+    config/              the shape of config.json, and the Content-Security-Policy built from it
+    test/                unit tests (node:test)
     scripts/             build-icons.sh: regenerates the PNG icons from logo.svg
     src/
       theme.css          fonts, design tokens (CSS variables), base element styles; see Visual Design in the architecture docs
@@ -63,8 +67,20 @@ docker-compose.dev.yml   dev override (db only; api/web run locally with hot rel
 - `pnpm dev` — runs `tsx watch` for the API and Vite for the web app in parallel. Vite proxies `/graphql` and `/auth` to `localhost:3001`, so there's no CORS to think about in dev.
 - `pnpm codegen` — regenerates `apps/web/src/gql/graphql.ts` from the live schema plus every `.graphql` file under `apps/web/src`. **The dev API must be running first** (production turns introspection off). Codegen only emits a typed hook for an operation if a `.graphql` file for it exists — a component importing a hook with nothing generating it is usually a missing `.graphql` file, not a broken import.
 - `pnpm typecheck` — runs `tsc --noEmit` in every workspace. Treat this as a required gate before calling any change done.
+- `pnpm test` — runs the unit tests in every workspace. They need no database or AWS account.
 - `pnpm build` — compiles the API and builds the web bundle.
-- `pnpm --filter @hamadryad/infra test` and `pnpm --filter @hamadryad/infra synth` — check the AWS infrastructure code. Neither needs an AWS account.
+- `pnpm --filter @hamadryad/web preview` — serves the built web app on `localhost:4173` with the production Content-Security-Policy. Use it to check anything that loads from a new address.
+- `pnpm --filter @hamadryad/infra synth` — checks that the AWS infrastructure code produces valid templates. It needs no AWS account.
+
+## Runtime settings
+
+The web app loads `/config.json` before it starts, so the same build works in every environment. In development that's `apps/web/public/config.json`. It sets the street map style, the satellite tiles and their credit.
+
+To change map provider, edit the file and reload. If the new style loads tiles, fonts or icons from other addresses, list those in `otherHosts`, or the security policy blocks them in the built app. The policy comes from the same file (`apps/web/config/csp.ts`), so there's nothing else to change.
+
+## Photos in S3 from a laptop
+
+Photos go to `apps/api/uploads` by default. To use the dev bucket instead, run `aws sso login --profile hamadryad-dev` and set the S3 variables described in `.env.example`. Anything you upload is stored in the real dev bucket.
 
 ## Verifying the API directly
 
