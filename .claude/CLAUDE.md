@@ -1,6 +1,6 @@
 # Commits
 
-No need to include a "co-authored by Claude" statement in every commit message.
+No need to include a "co-authored by Claude" statement in every commit message or pull request.
 
 Commit messages should be concise, describing the major change and reasoning.
 Don't use emoji/icons on commit messages
@@ -13,6 +13,8 @@ Use podman, podman compose instead of docker.
 * Before calling a task complete make sure the project passes any linting, formatting, and build checks
 * Keep file sizes as small as appropriate, code should be modular for maintainability and reuse
 * Avoid duplication unless absolutely necessary
+* Put a header comment on each file describing the overall intent of the code functionality
+* Use automatic documentation syntax comments for functions, such as JSDoc.  A short, concise description of the function, each parameter and the return value.
 
 
 # Documentation

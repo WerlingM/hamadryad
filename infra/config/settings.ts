@@ -1,3 +1,9 @@
+/**
+ * @file Settings shared by every stack. Account IDs, organization IDs and the alert address are
+ * read from infra/.env and validated, because the repository is public. The region and GitHub
+ * repository identity are fixed here.
+ */
+
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -8,6 +14,12 @@ if (hasEnvFile) process.loadEnvFile(envFile);
 /**
  * Reads a private setting. Placeholders let `cdk synth` run without infra/.env (in CI,
  * for example). Once infra/.env exists every value is required, so none can be deployed.
+ *
+ * @param name - Environment variable to read.
+ * @param placeholder - Value to use when there is no infra/.env.
+ * @param pattern - Format the value must match.
+ * @returns The validated value.
+ * @throws If the value is missing or doesn't match the pattern.
  */
 function setting(name: string, placeholder: string, pattern: RegExp): string {
   const value = process.env[name] || (hasEnvFile ? '' : placeholder);

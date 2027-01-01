@@ -1,3 +1,8 @@
+/**
+ * @file Organization-wide controls, deployed to the management account: the CloudTrail audit log
+ * with its locked bucket, and the policies from organization-policies.ts.
+ */
+
 import { Duration, RemovalPolicy, Stack, StackProps } from 'aws-cdk-lib';
 import { Trail } from 'aws-cdk-lib/aws-cloudtrail';
 import { CfnPolicy } from 'aws-cdk-lib/aws-organizations';
@@ -14,6 +19,13 @@ export interface OrganizationStackProps extends StackProps {
 
 /** Organization-wide audit log and policies. Deployed to the management account. */
 export class OrganizationStack extends Stack {
+  /**
+   * Creates the audit log and attaches the organization policies.
+   *
+   * @param scope - App or construct that contains the stack.
+   * @param id - Name of the stack within the app.
+   * @param props - Stack properties, organization IDs and the accounts to keep private in S3.
+   */
   constructor(scope: Construct, id: string, props: OrganizationStackProps) {
     super(scope, id, props);
 

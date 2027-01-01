@@ -2,6 +2,7 @@
   "name": "@hamadryad/infra",
   "version": "0.0.1",
   "private": true,
+  "description": "AWS infrastructure for Hamadryad, defined with the AWS CDK",
   "scripts": {
     "cdk": "cdk",
     "synth": "cdk synth --quiet",

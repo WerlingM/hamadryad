@@ -1,3 +1,8 @@
+/**
+ * @file Content of the AWS Organizations policies: a guardrail that limits regions and protects
+ * auditing, and a block on public S3 access. organization-stack.ts attaches them.
+ */
+
 import { region } from '../config/settings';
 
 /** Services whose API calls aren't tied to a region (AWS reports them as us-east-1). */

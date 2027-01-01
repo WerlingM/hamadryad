@@ -1,3 +1,8 @@
+/**
+ * @file Deployment access for one account: GitHub's identity provider, the role GitHub Actions
+ * assumes, and the policies from execution-policy.ts that limit what a deployment can do.
+ */
+
 import { CfnOutput, DefaultStackSynthesizer, Stack, StackProps } from 'aws-cdk-lib';
 import {
   CfnOIDCProvider,
@@ -28,6 +33,13 @@ const issuer = 'token.actions.githubusercontent.com';
  * SSO before CDK is bootstrapped; the pipeline has no permission to change it.
  */
 export class AccessStack extends Stack {
+  /**
+   * Creates the policies, GitHub's identity provider and the deploy role.
+   *
+   * @param scope - App or construct that contains the stack.
+   * @param id - Name of the stack within the app.
+   * @param props - Stack properties, and the environment whose GitHub jobs may deploy.
+   */
   constructor(scope: Construct, id: string, props: AccessStackProps) {
     super(scope, id, props);
 

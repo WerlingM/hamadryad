@@ -1,3 +1,8 @@
+/**
+ * @file Checks the security rules of the synthesized templates: who can deploy, what a deployment
+ * can change, and which accounts the organization policies cover.
+ */
+
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Stack } from 'aws-cdk-lib';
@@ -7,6 +12,13 @@ import { accounts } from '../config/settings';
 import { guardrailPolicy } from '../lib/organization-policies';
 
 const app = buildApp();
+
+/**
+ * Loads a stack's synthesized template.
+ *
+ * @param id - Name of the stack within the app.
+ * @returns The template, ready for assertions.
+ */
 const template = (id: string) => Template.fromStack(app.node.findChild(id) as Stack);
 
 for (const environment of ['dev', 'prod']) {

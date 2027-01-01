@@ -1,3 +1,5 @@
+# Files to keep out of git: editor and OS clutter, local secrets, build output and local data.
+
 # Created by https://www.toptal.com/developers/gitignore/api/linux,macos,visualstudiocode
 # Edit at https://www.toptal.com/developers/gitignore?templates=linux,macos,visualstudiocode
 

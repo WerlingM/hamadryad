@@ -1,3 +1,8 @@
+/**
+ * @file IAM permissions for deployments: what CloudFormation can do, and the boundary on any role
+ * it creates. Together they stop a compromised pipeline from raising its own privileges.
+ */
+
 import { Effect, PolicyStatement } from 'aws-cdk-lib/aws-iam';
 
 export const executionPolicyName = 'hamadryad-cfn-execution';
@@ -28,6 +33,11 @@ const services = [
   'wafv2',
 ];
 
+/**
+ * Allows every action on the services the project uses.
+ *
+ * @returns The policy statement, new on each call.
+ */
 const useServices = () =>
   new PolicyStatement({
     sid: 'UseProjectServices',
@@ -35,7 +45,11 @@ const useServices = () =>
     resources: ['*'],
   });
 
-/** The most any role created by a deployment can do. It includes no IAM access. */
+/**
+ * The most any role created by a deployment can do. It includes no IAM access.
+ *
+ * @returns Statements for the permissions boundary policy.
+ */
 export const boundaryStatements = () => [
   useServices(),
   new PolicyStatement({
@@ -48,6 +62,9 @@ export const boundaryStatements = () => [
 /**
  * What CloudFormation can do when it deploys a stack. It can only create roles that carry
  * the boundary, so a deployment can't grant itself or anything else more than the boundary.
+ *
+ * @param account - ID of the account the policy belongs to.
+ * @returns Statements for the CloudFormation execution policy.
  */
 export function executionStatements(account: string): PolicyStatement[] {
   const projectRoles = `arn:aws:iam::${account}:role/hamadryad-*`;

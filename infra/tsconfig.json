@@ -1,3 +1,4 @@
+// TypeScript settings for type-checking the CDK app. tsx runs the code directly, so nothing is emitted.
 {
   "compilerOptions": {
     "target": "ES2022",

@@ -1,3 +1,8 @@
+/**
+ * @file Public, per-environment configuration: domains, DNS delegation and monthly budgets.
+ * Values that must stay out of the public repository are in settings.ts.
+ */
+
 export type EnvironmentName = 'dev' | 'prod';
 
 export interface EnvironmentConfig {

@@ -1,3 +1,8 @@
+/**
+ * @file Security and cost baseline that every account gets: GuardDuty, IAM Access Analyzer and a
+ * monthly budget with email alerts.
+ */
+
 import { Stack, StackProps } from 'aws-cdk-lib';
 import { CfnAnalyzer } from 'aws-cdk-lib/aws-accessanalyzer';
 import { CfnBudget } from 'aws-cdk-lib/aws-budgets';
@@ -11,6 +16,13 @@ export interface BaselineStackProps extends StackProps {
 
 /** Threat detection, access analysis and a budget. Deployed to every account. */
 export class BaselineStack extends Stack {
+  /**
+   * Creates the threat detector, access analyzer and monthly budget.
+   *
+   * @param scope - App or construct that contains the stack.
+   * @param id - Name of the stack within the app.
+   * @param props - Stack properties, the budget in US dollars and the alert address.
+   */
   constructor(scope: Construct, id: string, props: BaselineStackProps) {
     super(scope, id, props);
 
