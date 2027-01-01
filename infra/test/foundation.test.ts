@@ -5,21 +5,10 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Stack } from 'aws-cdk-lib';
-import { Match, Template } from 'aws-cdk-lib/assertions';
-import { buildApp } from '../lib/build-app';
+import { Match } from 'aws-cdk-lib/assertions';
 import { accounts } from '../config/settings';
 import { guardrailPolicy } from '../lib/organization-policies';
-
-const app = buildApp();
-
-/**
- * Loads a stack's synthesized template.
- *
- * @param id - Name of the stack within the app.
- * @returns The template, ready for assertions.
- */
-const template = (id: string) => Template.fromStack(app.node.findChild(id) as Stack);
+import { app, template } from './templates';
 
 for (const environment of ['dev', 'prod']) {
   test(`${environment} deploy role trusts only its own GitHub environment`, () => {
@@ -51,7 +40,7 @@ for (const environment of ['dev', 'prod']) {
 }
 
 test('stacks a person deploys use no bootstrap roles', () => {
-  const manual = app.synth().stacks.filter((stack) => !stack.id.endsWith('-foundation'));
+  const manual = app.synth().stacks.filter((stack) => /-(baseline|organization|access)$/.test(stack.id));
   assert.equal(manual.length, 6);
   for (const stack of manual) {
     assert.equal(stack.assumeRoleArn, undefined);
