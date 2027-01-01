@@ -15,9 +15,9 @@ apps/
     src/
       index.ts          Express + Apollo Server entry point
       context.ts        per-request GraphQL context (auth lookup, prisma client)
-      lib/               auth (JWT/bcrypt), prisma client, home access checks, input validation (incl. GeoJSON), photo rules and signed URLs; storage/ holds the filesystem and S3 drivers
+      lib/               auth/ (Cognito sign-in), prisma client, home access checks, input validation (incl. GeoJSON), photo rules and signed URLs; storage/ holds the filesystem and S3 drivers
       cli/               commands run by hand in deployments: migrate.ts, appLogin.ts (limited database login)
-      routes/            REST routes outside GraphQL (photo upload and serving, health check)
+      routes/            REST routes outside GraphQL (sign-in, photo upload and serving, health check)
       schema/
         builder.ts       the single Pothos SchemaBuilder instance
         scalars.ts       DateTime / Date / JSON scalars
@@ -30,7 +30,7 @@ apps/
     prisma/
       schema.prisma      database schema (source of truth)
       migrations/
-      seed.ts            admin user, sample homes in dev only (seedHomes.ts), native species catalog (seedCatalog.ts); compiled for production by tsconfig.seed.json
+      seed.ts            native species catalog (seedCatalog.ts), sample homes in dev only (seedHomes.ts); compiled for production by tsconfig.seed.json
       fixtures/          sample-parcel.geojson for testing parcel import; virginia-natives.json catalog seed
   web/                  React (Vite) frontend
     public/              logo.svg (source of truth for the logo), generated app-icon PNGs, web manifest, config.json (see Runtime settings)
@@ -48,7 +48,7 @@ apps/
       gql/graphql.ts      generated types + Apollo hooks — do not hand-edit
 docs/                   this documentation
 infra/                  AWS infrastructure (CDK): config/ per-environment settings, lib/ stacks, test/ template checks
-scripts/                backup.sh and restore.sh for the production stack (see Deployment)
+scripts/                backup.sh and restore.sh for the production stack (see Deployment); cognito-env.sh for sign-in settings
 codegen.ts               GraphQL Code Generator config (root — spans both apps)
 docker-compose.yml       production compose (db + api + web)
 docker-compose.dev.yml   dev override (db only; api/web run locally with hot reload)
@@ -56,11 +56,32 @@ docker-compose.dev.yml   dev override (db only; api/web run locally with hot rel
 
 ## First-time setup
 
-1. Copy `.env.example` to `.env` and fill in real values — at minimum generate distinct `JWT_SECRET`/`JWT_REFRESH_SECRET` (the file has a one-liner for that) and set a `DB_PASSWORD`.
+1. Copy `.env.example` to `.env` and to `apps/api/.env`. Set a `DB_PASSWORD`, use it in `DATABASE_URL`, and add the sign-in settings as described under [Signing in](#signing-in).
 2. `pnpm install` at the repo root (installs for every workspace package).
 3. Start Postgres only: `podman compose -f docker-compose.yml -f docker-compose.dev.yml up db`. `docker-compose.dev.yml` disables the `api`/`web` services and publishes Postgres on `localhost:5432` for local tools to reach.
 4. Apply migrations: `pnpm db:migrate` (interactive, dev-friendly) or `pnpm db:migrate:deploy` (non-interactive, matches production).
-5. Seed data: `pnpm seed` — creates the admin user from `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` / `SEED_ADMIN_DISPLAY_NAME` in `.env`, plus sample homes ("Suburban Home", "Richmond Rental") each with front and back yards, and 52 native Virginia species (perennials, grasses, ferns, shrubs, vines, and trees) in the plant catalog. Safe to re-run; skips anything that already exists.
+5. Seed data: `pnpm seed` loads 52 native Virginia species (perennials, grasses, ferns, shrubs, vines, and trees) into the plant catalog. If `SEED_OWNER_EMAIL` is set, it also creates sample homes ("Suburban Home", "Richmond Rental"), each with front and back yards, for whoever signs in with that address. Safe to re-run; skips anything that already exists.
+
+### Signing in
+
+Local development uses the dev environment's Cognito user pool, so signing in needs an internet connection. You need an invitation to that pool.
+
+1. Get the settings (AWS access to the dev account is required):
+
+   ```sh
+   aws sso login --profile hamadryad-dev
+   scripts/cognito-env.sh >> apps/api/.env
+   ```
+2. Invite yourself, or anyone else. Cognito emails a temporary password:
+
+   ```sh
+   aws cognito-idp admin-create-user --profile hamadryad-dev --region us-east-1 \
+     --user-pool-id <COGNITO_USER_POOL_ID> --username you@example.com \
+     --user-attributes Name=email,Value=you@example.com Name=email_verified,Value=true \
+     --desired-delivery-mediums EMAIL
+   ```
+
+   `email_verified` is what allows linking to an existing user with that address.
 
 ## Day-to-day dev loop
 
@@ -84,14 +105,12 @@ Photos go to `apps/api/uploads` by default. To use the dev bucket instead, run `
 
 ## Verifying the API directly
 
-Useful when checking the schema or auth flow without the frontend in the loop:
+Useful when checking the schema without the frontend in the loop. Sign in to the app, then copy the access token from any `/graphql` request in the browser's network tab. It works for 15 minutes:
 
 ```
 curl -s http://localhost:3001/graphql -H "Content-Type: application/json" \
-  -d '{"query":"mutation Login($input: LoginInput!) { login(input: $input) { token user { id email displayName } } }","variables":{"input":{"email":"admin@example.com","password":"..."}}}'
+  -H "Authorization: Bearer <token>" -d '{"query":"{ me { id email displayName } }"}'
 ```
-
-The returned `token` can be passed as `Authorization: Bearer <token>` on a follow-up request to confirm `{ me { id email displayName } }` resolves.
 
 ## Known gotchas
 

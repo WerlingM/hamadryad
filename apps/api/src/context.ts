@@ -1,6 +1,10 @@
+/**
+ * @file Builds the context each GraphQL request runs with: who is asking, and the data loaders.
+ */
+
 import type { Request, Response } from "express";
 import { prisma } from "./lib/prisma";
-import { verifyAccessToken } from "./lib/auth";
+import { userForRequest } from "./lib/auth/users";
 import { createLoaders, type Loaders } from "./lib/loaders";
 
 export interface GraphQLContext {
@@ -15,6 +19,12 @@ export interface GraphQLContext {
   loaders: Loaders;
 }
 
+/**
+ * Creates the context for one request.
+ *
+ * @param http - The Express request and response.
+ * @returns The context; `user` is null unless the request has a valid access token.
+ */
 export async function createContext({
   req,
   res,
@@ -22,22 +32,6 @@ export async function createContext({
   req: Request;
   res: Response;
 }): Promise<GraphQLContext> {
-  let user: GraphQLContext["user"] = null;
-
-  const authHeader = req.headers.authorization;
-  if (authHeader?.startsWith("Bearer ")) {
-    const token = authHeader.slice(7);
-    try {
-      const payload = verifyAccessToken(token);
-      const dbUser = await prisma.user.findUnique({
-        where: { id: payload.sub },
-        select: { id: true, email: true, displayName: true },
-      });
-      if (dbUser) user = dbUser;
-    } catch {
-      // Invalid or expired token — user stays null.
-    }
-  }
-
+  const user = await userForRequest(prisma, req.headers.authorization);
   return { req, res, user, prisma, loaders: createLoaders(prisma) };
 }

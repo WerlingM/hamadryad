@@ -24,14 +24,22 @@ A few things don't fit GraphQL cleanly and stay as plain REST:
 
 ## Auth approach
 
-- **Access token**: short-lived JWT (15 min default, `JWT_EXPIRES_IN`), held only in memory in the frontend's Zustand `authStore` — never `localStorage` or a readable cookie, so it isn't exposed to XSS. Sent as `Authorization: Bearer` on every GraphQL request.
-- **Refresh token**: long-lived JWT (30 days default, `JWT_REFRESH_EXPIRES_IN`), stored as an `httpOnly; Secure; SameSite=Strict` cookie scoped to `/auth/refresh`. Rotated on every use.
-- Separate signing secrets for access vs. refresh tokens, so a leaked access token can't be used to mint new refresh tokens.
-- On every GraphQL request, `context.ts` looks up the user by the access token's subject claim and re-fetches it from the database (rather than trusting the JWT payload alone), so deleting a user's row revokes access immediately instead of waiting for token expiry.
-- `register` is gated by `ALLOW_REGISTRATION` (env var) — off in production; users are created by the seed instead (see [First deploy](../developer-guide/deployment.md#first-deploy)).
-- Emails match without regard to case. Sign-in, registration and token refresh are rate limited per visitor address, and failed sign-ins per account; see [Rate limits](../developer-guide/deployment.md#rate-limits).
+People sign in on [Amazon Cognito](../developer-guide/aws-deployment-plan.md#sign-in-with-cognito)'s hosted pages. The API sits between the browser and Cognito, so the page only ever holds a short-lived access token.
 
-`@pothos/plugin-scope-auth` enforces authentication declaratively: an `authenticated` scope is computed once per request from `ctx.user !== null` and can be required on any type or field.
+| Route | What it does |
+|---|---|
+| `GET /auth/login?returnTo=/path` | Sends the browser to Cognito's sign-in page. `returnTo` must be a page of this app. |
+| `GET /auth/callback` | Where Cognito returns. Exchanges the code, matches the person to a `User`, sets the refresh cookie and goes back to the app. On failure it goes to `/login?error=sign-in` or `?error=account`. |
+| `POST /auth/refresh` | Trades the cookie for a new access token, `{ token }`. 401 means the session has ended; 503 means Cognito couldn't be reached and the session is kept. |
+| `POST /auth/logout` | Revokes the session, clears the cookie and returns `{ url }`, Cognito's sign-out page, which the browser must visit. |
+
+- **Protection during sign-in:** each one has its own state, nonce and PKCE secret, kept in an httpOnly cookie for ten minutes and usable once.
+- **Access token:** issued by Cognito and valid for 15 minutes. It's held only in memory in the frontend's Zustand `authStore`, never in `localStorage` or a readable cookie, and sent as `Authorization: Bearer <token>`. The API checks its signature against Cognito's published keys, without calling Cognito, so a token stays usable until it expires even after signing out.
+- **Refresh token:** valid for 30 days from signing in, in an `httpOnly; Secure; SameSite=Strict` cookie scoped to `/auth`. Every refresh replaces it, without extending the 30 days.
+- **Matching people to users:** `User.cognitoId` holds Cognito's ID. On a first sign-in, someone whose *verified* email address matches an existing user with no Cognito ID is linked to it; otherwise a user is created. An address linked to a different Cognito account is refused.
+- The sign-in routes allow 100 requests per address in 15 minutes. Cognito handles repeated wrong passwords.
+
+The code is in `apps/api/src/routes/auth.ts` and `apps/api/src/lib/auth/`.
 
 ## Errors
 
@@ -56,7 +64,7 @@ Error codes the client can rely on: `UNAUTHENTICATED` (missing/expired token —
 
 ## Implemented schema
 
-- **Sprint 1:** `me`, `login`, `register`.
+- **Sprint 1:** `me` (and `login` and `register`, removed in Sprint 17).
 - **Sprint 2:** `homes`, `home(id)`, `Home.yards(filter: YardFilter)` (filter by `location`, ordered by `sortOrder`), `Home.members`, `Home.myRole`, and `createHome` / `updateHome` / `deleteHome`, `createYard` / `updateYard` / `deleteYard`.
 - **Sprint 3:** `Home.parcelGeoJson`, `importParcel(homeId, geoJson)` (owners and editors), and the read-only `Bed` type via `Yard.beds(filter: BedFilter)` (filter by `sunlight` / `moisture`). `Bed.geometry` is read with PostGIS through a per-request DataLoader (`apps/api/src/lib/loaders.ts`), so a page of beds costs one query.
 

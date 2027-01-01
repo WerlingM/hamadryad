@@ -10,29 +10,24 @@ import { ApolloServer } from "@apollo/server";
 import { expressMiddleware } from "@apollo/server/express4";
 import { schema } from "./schema/index";
 import { createContext } from "./context";
-import {
-  verifyRefreshToken,
-  signAccessToken,
-  signRefreshToken,
-  setRefreshCookie,
-  clearRefreshCookie,
-} from "./lib/auth";
+import { authSettings } from "./lib/auth/settings";
 import { prisma } from "./lib/prisma";
 import { registerUploadRoutes } from "./routes/uploads";
 import { registerHealthRoute } from "./routes/health";
 import { photoSigningKey } from "./lib/photoUrls";
 import { photoStore } from "./lib/storage";
 import { formatGraphQLError } from "./lib/graphqlErrors";
-import { createRateLimiter, limitByIp } from "./lib/rateLimit";
+import { registerAuthRoutes } from "./routes/auth";
 
 const PORT = parseInt(process.env.API_PORT ?? "3001", 10);
 const IS_DEV = process.env.NODE_ENV !== "production";
 
 /** Starts the API. */
 async function main() {
-  // Fail at startup, not on the first photo, if these settings are wrong.
+  // Fail at startup, not on first use, if these settings are wrong.
   photoSigningKey();
   photoStore();
+  const { appOrigin } = authSettings();
 
   const app = express();
   // Behind the web container's nginx (and any TLS proxy in front of it), the client's
@@ -49,7 +44,7 @@ async function main() {
 
   app.use(
     cors({
-      origin: IS_DEV ? "http://localhost:5173" : process.env.CORS_ORIGIN,
+      origin: appOrigin,
       credentials: true,
     })
   );
@@ -58,49 +53,7 @@ async function main() {
   // Parcel GeoJSON uploads can exceed the 100 KB default.
   app.use(express.json({ limit: "5mb" }));
 
-  // ── REST: token refresh ────────────────────────────────────────────────────
-  // Pages refresh on load and every 15 minutes, so this only stops token hammering.
-  const refreshes = createRateLimiter({ limit: 100, windowMs: 15 * 60_000 });
-  app.post("/auth/refresh", limitByIp(refreshes, "token refreshes"), async (req, res) => {
-    const token: string | undefined = req.cookies["refresh_token"];
-    if (!token) {
-      res.status(401).json({ error: "No refresh token" });
-      return;
-    }
-
-    try {
-      const payload = verifyRefreshToken(token);
-
-      const user = await prisma.user.findUnique({
-        where: { id: payload.sub },
-        select: { id: true, email: true },
-      });
-
-      if (!user) {
-        clearRefreshCookie(res);
-        res.status(401).json({ error: "User not found" });
-        return;
-      }
-
-      // Rotate refresh token on every use.
-      const newRefreshToken = signRefreshToken(user.id);
-      const newAccessToken = signAccessToken({ sub: user.id, email: user.email });
-
-      setRefreshCookie(res, newRefreshToken);
-
-      res.json({ token: newAccessToken });
-    } catch {
-      clearRefreshCookie(res);
-      res.status(401).json({ error: "Invalid or expired refresh token" });
-    }
-  });
-
-  // ── REST: sign out ─────────────────────────────────────────────────────────
-  // The refresh cookie is httpOnly, so only the server can clear it.
-  app.post("/auth/logout", (_req, res) => {
-    clearRefreshCookie(res);
-    res.status(204).end();
-  });
+  registerAuthRoutes(app);
 
   // ── REST: photo upload and serving ─────────────────────────────────────────
   registerUploadRoutes(app);

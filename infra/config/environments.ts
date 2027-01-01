@@ -1,5 +1,6 @@
 /**
- * @file Public, per-environment configuration: domains, budgets, network ranges and database sizes.
+ * @file Public, per-environment configuration: domains, budgets, network ranges,
+ * database sizes and sign-in.
  * Values that must stay out of the public repository are in settings.ts.
  */
 
@@ -13,6 +14,15 @@ export interface DatabaseConfig {
   deletionProtection: boolean;
 }
 
+export interface AuthConfig {
+  /** Start of the sign-in pages' address on amazoncognito.com. Unique across all of AWS. */
+  domainPrefix: string;
+  /** Sites that may use this user pool. The first is the one named in invitations. */
+  origins: string[];
+  /** Lets anyone create an account. When off, people join by invitation. */
+  selfSignUp: boolean;
+}
+
 export interface EnvironmentConfig {
   domain: string;
   monthlyBudgetUsd: number;
@@ -22,6 +32,7 @@ export interface EnvironmentConfig {
   vpcCidr: string;
   logRetentionDays: number;
   database: DatabaseConfig;
+  auth: AuthConfig;
 }
 
 /** The dev zone's name servers: the NameServers output of the dev foundation stack. */
@@ -45,6 +56,17 @@ export const environments: Record<EnvironmentName, EnvironmentConfig> = {
       backupRetentionDays: 7,
       deletionProtection: false,
     },
+    auth: {
+      domainPrefix: 'hamadryad-dev',
+      // Local development signs in here too: Vite's dev server and preview, and the compose stack.
+      origins: [
+        'https://dev.hamadryad.garden',
+        'http://localhost:5173',
+        'http://localhost:4173',
+        'http://localhost:3000',
+      ],
+      selfSignUp: false,
+    },
   },
   prod: {
     domain: 'hamadryad.garden',
@@ -57,6 +79,11 @@ export const environments: Record<EnvironmentName, EnvironmentConfig> = {
       multiAz: false,
       backupRetentionDays: 30,
       deletionProtection: true,
+    },
+    auth: {
+      domainPrefix: 'hamadryad',
+      origins: ['https://hamadryad.garden'],
+      selfSignUp: false,
     },
   },
 };
