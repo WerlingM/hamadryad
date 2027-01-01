@@ -20,13 +20,6 @@ export type Scalars = {
   JSON: { input: unknown; output: unknown; }
 };
 
-/** Returned by login and register mutations. */
-export type AuthPayload = {
-  __typename?: 'AuthPayload';
-  token: Scalars['String']['output'];
-  user: User;
-};
-
 export type Bed = {
   __typename?: 'Bed';
   /** Comment log, newest first. */
@@ -289,11 +282,6 @@ export type IrrigationLayer = {
   updatedBy?: Maybe<User>;
 };
 
-export type LoginInput = {
-  email: Scalars['String']['input'];
-  password: Scalars['String']['input'];
-};
-
 /** One seasonal task for one species, covering every planting of it in scope. */
 export type MaintenanceItem = {
   __typename?: 'MaintenanceItem';
@@ -355,8 +343,6 @@ export type Mutation = {
   deleteYard: Scalars['Boolean']['output'];
   /** Replace the home's parcel boundary from GeoJSON text (FeatureCollection, Feature, or Polygon/MultiPolygon in WGS 84). */
   importParcel: Home;
-  login: AuthPayload;
-  register: AuthPayload;
   /** Replace where the listed plantings' plants stand in a bed; plantings not listed are unchanged. A planting with plants placed takes their count as its quantity. Fails with CONFLICT if the layout changed since baseLayoutUpdatedAt. */
   saveBedLayout: Bed;
   /** Replace the home's whole irrigation sketch. Fails with CONFLICT if it changed since baseUpdatedAt (the updatedAt you loaded, or null if there was no sketch yet), so one person's save never silently overwrites another's. */
@@ -479,18 +465,6 @@ export type MutationDeleteYardArgs = {
 export type MutationImportParcelArgs = {
   geoJson: Scalars['String']['input'];
   homeId: Scalars['ID']['input'];
-};
-
-
-/** Root mutation type */
-export type MutationLoginArgs = {
-  input: LoginInput;
-};
-
-
-/** Root mutation type */
-export type MutationRegisterArgs = {
-  input: RegisterInput;
 };
 
 
@@ -765,12 +739,6 @@ export type QueryPlantingArgs = {
 /** Root query type */
 export type QueryPurchaseHistoryArgs = {
   filter?: InputMaybe<PurchaseHistoryFilter>;
-};
-
-export type RegisterInput = {
-  displayName: Scalars['String']['input'];
-  email: Scalars['String']['input'];
-  password: Scalars['String']['input'];
 };
 
 /** A home's site features: the house, paving, lawn, existing trees and other things the beds sit among. */
@@ -1097,13 +1065,6 @@ export type DeleteYardMutationVariables = Exact<{
 
 
 export type DeleteYardMutation = { __typename?: 'Mutation', deleteYard: boolean };
-
-export type LoginMutationVariables = Exact<{
-  input: LoginInput;
-}>;
-
-
-export type LoginMutation = { __typename?: 'Mutation', login: { __typename?: 'AuthPayload', token: string, user: { __typename?: 'User', id: string, email: string, displayName: string } } };
 
 export type CatalogSpeciesSummaryFragment = { __typename?: 'CatalogSpecies', id: string, commonName: string, scientificName: string, sunlight: SunlightExt, moisture: MoistureExt, bloomMonthStart?: number | null, bloomMonthEnd?: number | null, matureHeightCm?: number | null, matureSpreadCm?: number | null, form?: PlantForm | null, nativeStatus?: NativeStatus | null, bloomColor?: BloomColor | null, symbolPattern?: SymbolPattern | null, symbolColor?: string | null, tags: Array<string> };
 
@@ -2225,44 +2186,6 @@ export function useDeleteYardMutation(baseOptions?: Apollo.MutationHookOptions<D
 export type DeleteYardMutationHookResult = ReturnType<typeof useDeleteYardMutation>;
 export type DeleteYardMutationResult = Apollo.MutationResult<DeleteYardMutation>;
 export type DeleteYardMutationOptions = Apollo.BaseMutationOptions<DeleteYardMutation, DeleteYardMutationVariables>;
-export const LoginDocument = gql`
-    mutation Login($input: LoginInput!) {
-  login(input: $input) {
-    token
-    user {
-      id
-      email
-      displayName
-    }
-  }
-}
-    `;
-export type LoginMutationFn = Apollo.MutationFunction<LoginMutation, LoginMutationVariables>;
-
-/**
- * __useLoginMutation__
- *
- * To run a mutation, you first call `useLoginMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useLoginMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [loginMutation, { data, loading, error }] = useLoginMutation({
- *   variables: {
- *      input: // value for 'input'
- *   },
- * });
- */
-export function useLoginMutation(baseOptions?: Apollo.MutationHookOptions<LoginMutation, LoginMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<LoginMutation, LoginMutationVariables>(LoginDocument, options);
-      }
-export type LoginMutationHookResult = ReturnType<typeof useLoginMutation>;
-export type LoginMutationResult = Apollo.MutationResult<LoginMutation>;
-export type LoginMutationOptions = Apollo.BaseMutationOptions<LoginMutation, LoginMutationVariables>;
 export const CatalogDocument = gql`
     query Catalog($filter: CatalogFilter, $first: Int, $after: String) {
   catalog(filter: $filter, first: $first, after: $after) {

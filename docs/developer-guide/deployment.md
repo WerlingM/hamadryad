@@ -17,23 +17,21 @@
 `.env.example` at the repo root is the source of truth for every variable the stack needs. Copy it to `.env` and fill in real values; don't duplicate the variable list here. If it changes, `.env.example` is what's authoritative.
 
 Production requirements worth calling out:
-- **Registration stays off.** `ALLOW_REGISTRATION` is hardcoded to `"false"` in the `api` service, whatever `.env` says, so `register` can't be reached. Accounts come from the seed (below).
-- **Distinct secrets.** `JWT_SECRET`, `JWT_REFRESH_SECRET` and `PHOTO_SIGNING_KEY` must be distinct, high-entropy values, so a leaked one doesn't compromise the others. The API won't start without a `PHOTO_SIGNING_KEY` of at least 32 characters.
+- **Sign-in settings.** The stack signs in through a Cognito user pool. `scripts/cognito-env.sh` prints the `COGNITO_*` values. `COMPOSE_APP_ORIGIN` is the address people open the app at, and the pool must allow it (`origins` in `infra/config/environments.ts`).
+- **A photo signing key.** The API won't start without a `PHOTO_SIGNING_KEY` of at least 32 characters.
 - **HTTPS, or `COOKIE_SECURE=false`.** The refresh-token cookie is HTTPS-only by default. Browsers drop it over plain HTTP (except on `localhost`), and users are then signed out on every reload. Put a TLS proxy (Caddy, nginx, Traefik) in front of `web`, or, on a trusted home network only, set `COOKIE_SECURE=false`.
 - **`TRUST_PROXY`** is the number of proxies in front of the API, so rate limits see each visitor's address rather than the proxy's. The default `1` counts the web container's nginx. Add one for a TLS proxy in front of it.
 
 ## First deploy
 
-1. `cp .env.example .env` and set real values for the database password, both JWT secrets and the photo signing key. Leave `NODE_ENV` unset; compose sets `production`.
+1. `cp .env.example .env` and set real values for the database password, the sign-in settings and the photo signing key. Leave `NODE_ENV` unset; compose sets `production`.
 2. `podman compose up -d --build`, then apply the [migrations](#migrations).
-3. Create the first account and load the plant catalog. Run the seed in the API container, passing the admin details only for this command:
+3. Load the 52-species plant catalog. It's safe to run again: existing species are kept.
 
    ```sh
-   podman exec -e SEED_ADMIN_EMAIL=you@example.com -e SEED_ADMIN_PASSWORD='…' \
-     -e SEED_ADMIN_DISPLAY_NAME='Your Name' yardscape_api_1 node seed/prisma/seed.js
+   podman exec yardscape_api_1 node seed/prisma/seed.js
    ```
-
-   In production the seed adds the account and the 52-species catalog but no sample homes. It's safe to run again: existing accounts and species are kept. More accounts are added the same way, with a different email.
+4. Invite people through Cognito, as described under [Signing in](index.md#signing-in). Their account here is created when they first sign in.
 
 Use `podman exec` with the container name (`<project>_api_1`; the project defaults to the repo folder's name) rather than `podman compose exec`: podman-compose 1.0 prints the full command, environment and secrets included, and rebuilds the environment from `.env`.
 
@@ -49,16 +47,7 @@ podman compose up -d --force-recreate
 
 ## Rate limits
 
-The API counts requests per visitor address, in memory (they reset when the API restarts):
-
-| What | Limit |
-|---|---|
-| Sign-in attempts from one address | 30 per 15 minutes |
-| Failed sign-ins for one account | 10 per 15 minutes; a successful sign-in clears the count |
-| Registrations from one address (dev only; production has none) | 10 per hour |
-| Token refreshes from one address | 100 per 15 minutes |
-
-Over a limit, sign-in answers with a `RATE_LIMITED` error saying how many minutes to wait, and `/auth/refresh` with HTTP 429.
+The sign-in routes (`/auth/login`, `/auth/callback` and `/auth/refresh`) each count towards 100 requests per visitor address in 15 minutes. Past that, the API answers with HTTP 429. Counts are in memory and reset when the API restarts. Cognito locks out repeated wrong passwords itself.
 
 ## Backups
 
@@ -89,7 +78,7 @@ podman exec yardscape_api_1 node dist/cli/migrate.js deploy
 
 ## Loading only the catalog
 
-`node seed/prisma/seed.js --catalog-only` loads the plant catalog without creating an account. It's for AWS, where accounts will come from Cognito. In development, use `pnpm seed:catalog`.
+In production the seed loads only the plant catalog. In development, `pnpm seed:catalog` does the same.
 
 ## The app's database login
 

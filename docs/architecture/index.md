@@ -22,7 +22,7 @@ See [Data Model](data-model.md) for the entity schema, [API Design](api.md) for 
 | Schema | Pothos (code-first) | Schema and resolvers co-located in TypeScript; Prisma plugin eliminates most boilerplate |
 | ORM | Prisma | Type-safe queries, migrations; `Unsupported(...)` + raw SQL fills the PostGIS gap |
 | Database | PostgreSQL + PostGIS | Relational data plus native spatial types/queries |
-| Auth | JWT (access) + httpOnly cookie (refresh) | Stateless API; XSS-safe access token; see [API Design](api.md#auth-approach) |
+| Auth | Amazon Cognito, with the refresh token in an httpOnly cookie | No passwords to store; optional MFA; XSS-safe access token; see [API Design](api.md#auth-approach) |
 | Frontend framework | React + Vite | Fast dev server/HMR; no server-side rendering needed for this app |
 | Data fetching | Apollo Client | Normalized cache — mutations auto-update every query referencing the same entity |
 | Codegen | GraphQL Code Generator | Typed hooks generated from the schema; no hand-written query typings |

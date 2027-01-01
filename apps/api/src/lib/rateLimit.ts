@@ -1,32 +1,24 @@
+/**
+ * @file Limits how often one address can call a route.
+ */
+
 import type { RequestHandler } from "express";
-import { GraphQLError } from "graphql";
 
 interface Window {
   count: number;
   resetAt: number;
 }
 
-export interface RateLimiter {
-  /** Count one attempt for `key`. Returns seconds to wait if it's over the limit, else 0. */
-  hit(key: string): number;
-  /** Seconds to wait if `key` is already over the limit, without counting an attempt. */
-  blocked(key: string): number;
-  reset(key: string): void;
-}
-
 /**
- * Fixed-window counter held in memory. Enough for a single API process; counts reset
- * when the server restarts.
+ * Creates middleware that limits requests per client address. Counts are held in memory, which is
+ * enough for a single API process; they reset when it restarts.
+ *
+ * @param rule - Requests allowed in each window, and the window's length.
+ * @param what - What is being limited, for the error message.
+ * @returns The middleware, which answers 429 once the limit is passed.
  */
-export function createRateLimiter({ limit, windowMs }: { limit: number; windowMs: number }): RateLimiter {
+export function limitByIp({ limit, windowMs }: { limit: number; windowMs: number }, what: string): RequestHandler {
   const windows = new Map<string, Window>();
-
-  const current = (key: string, now: number) => {
-    const w = windows.get(key);
-    return w && w.resetAt > now ? w : undefined;
-  };
-  const wait = (w: Window | undefined, now: number) =>
-    w && w.count > limit ? Math.ceil((w.resetAt - now) / 1000) : 0;
 
   // Drop expired windows so the map doesn't grow without bound.
   setInterval(() => {
@@ -34,40 +26,17 @@ export function createRateLimiter({ limit, windowMs }: { limit: number; windowMs
     for (const [key, w] of windows) if (w.resetAt <= now) windows.delete(key);
   }, windowMs).unref();
 
-  return {
-    hit(key) {
-      const now = Date.now();
-      const w = current(key, now) ?? { count: 0, resetAt: now + windowMs };
-      w.count += 1;
-      windows.set(key, w);
-      return wait(w, now);
-    },
-    blocked(key) {
-      const now = Date.now();
-      return wait(current(key, now), now);
-    },
-    reset(key) {
-      windows.delete(key);
-    },
-  };
-}
-
-const minutes = (seconds: number) => Math.max(1, Math.ceil(seconds / 60));
-
-/** The GraphQL error for an over-limit request. */
-export function rateLimited(seconds: number, what: string): GraphQLError {
-  const m = minutes(seconds);
-  return new GraphQLError(`Too many ${what}. Try again in ${m} minute${m === 1 ? "" : "s"}.`, {
-    extensions: { code: "RATE_LIMITED", retryAfter: seconds },
-  });
-}
-
-/** Express middleware limiting requests per client address. */
-export function limitByIp(limiter: RateLimiter, what: string): RequestHandler {
   return (req, res, next) => {
-    const seconds = limiter.hit(req.ip ?? "unknown");
-    if (!seconds) return next();
+    const now = Date.now();
+    const key = req.ip ?? "unknown";
+    let current = windows.get(key);
+    if (!current || current.resetAt <= now) windows.set(key, (current = { count: 0, resetAt: now + windowMs }));
+    current.count += 1;
+    if (current.count <= limit) return next();
+
+    const seconds = Math.ceil((current.resetAt - now) / 1000);
+    const minutes = Math.ceil(seconds / 60);
     res.setHeader("Retry-After", String(seconds));
-    res.status(429).json({ error: rateLimited(seconds, what).message });
+    res.status(429).json({ error: `Too many ${what}. Try again in ${minutes} minute${minutes === 1 ? "" : "s"}.` });
   };
 }

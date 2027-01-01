@@ -321,6 +321,8 @@ Each sprint ends with something working and documented. Steps marked *(manual)* 
 
 ### Sprint 17 — Cognito, part 1: user pool and API
 
+**Complete in dev.** Sign-in, refresh, sign-out and account linking were tested in a browser against the dev user pool, and bounce, complaint and alarm alerts were delivered. The login page's handoff to Cognito moved here from Sprint 18, because removing the old sign-in would have left the app unusable. Prod gets its user pool and alerts in Sprint 21.
+
 - CDK:
   - User pool with SES email and a confidential app client whose secret is in Secrets Manager.
   - The SNS alert topic and the bounce and complaint alerts described under [Operations](#operations), in place before the first email is sent.
@@ -340,7 +342,7 @@ Each sprint ends with something working and documented. Steps marked *(manual)* 
 ### Sprint 18 — Cognito, part 2: web app and user admin
 
 - Web app:
-  - The sign-in and sign-out flows; the login page becomes a short handoff to Cognito's sign-in page.
+  - Finish the sign-in and sign-out flows. The basic handoff to Cognito's sign-in page was done in Sprint 17.
   - Sessions keep working across reloads.
 - Cognito pages: styled to match the app, with optional MFA, plus password reset and account recovery through SES email.
 - User admin:

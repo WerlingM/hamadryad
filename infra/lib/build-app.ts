@@ -11,6 +11,8 @@ import {
 } from '../config/environments';
 import { accounts, alertEmail, organization, region } from '../config/settings';
 import { AccessStack } from './access-stack';
+import { AlertsStack } from './alerts-stack';
+import { AuthStack } from './auth-stack';
 import { BaselineStack } from './baseline-stack';
 import { DatabaseStack } from './database-stack';
 import { boundaryPolicyName } from './execution-policy';
@@ -106,6 +108,18 @@ export function buildApp(app = new App()): App {
       config: config.database,
       vpc: network.vpc,
       clientSecurityGroup: network.apiSecurityGroup,
+    });
+    const alerts = new AlertsStack(app, `${name}-alerts`, {
+      ...automated(account),
+      stackName: 'hamadryad-alerts',
+      alertEmail,
+    });
+    new AuthStack(app, `${name}-auth`, {
+      ...automated(account),
+      stackName: 'hamadryad-auth',
+      config: config.auth,
+      domain: config.domain,
+      configurationSetName: alerts.configurationSet.configurationSetName,
     });
   }
   return app;

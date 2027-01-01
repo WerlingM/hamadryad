@@ -1,5 +1,9 @@
+/**
+ * @file Guards pages that need a signed-in person.
+ */
+
 import React, { useEffect, useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { useAuthStore } from "../../stores/authStore";
 
 interface ProtectedRouteProps {
@@ -8,8 +12,15 @@ interface ProtectedRouteProps {
 
 type AuthState = "checking" | "authenticated" | "unauthenticated";
 
+/**
+ * Shows a page only to people who are signed in, resuming their session if the page was reloaded.
+ *
+ * @param props - The page to protect.
+ * @returns The page, a loading message, or a redirect to sign in.
+ */
 export function ProtectedRoute({ children }: ProtectedRouteProps) {
   const { token, setAuth } = useAuthStore();
+  const { pathname, search } = useLocation();
   const [authState, setAuthState] = useState<AuthState>(
     token ? "authenticated" : "checking"
   );
@@ -84,7 +95,7 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
   }
 
   if (authState === "unauthenticated") {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/login" replace state={{ from: pathname + search }} />;
   }
 
   return <>{children}</>;

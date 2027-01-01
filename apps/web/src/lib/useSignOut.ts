@@ -1,17 +1,26 @@
+/**
+ * @file Signing out of the app and of Cognito's sign-in pages.
+ */
+
 import { useApolloClient } from "@apollo/client";
-import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "../stores/authStore";
 
-/** Clears the refresh cookie (server-side, it's httpOnly), the in-memory token, and cached data. */
+/**
+ * Provides the sign-out action. It ends the session on the server, clears the in-memory token and
+ * cached data, then visits Cognito's sign-out page, which returns to /login.
+ *
+ * @returns A function that signs the person out.
+ */
 export function useSignOut() {
   const client = useApolloClient();
-  const navigate = useNavigate();
   const clearAuth = useAuthStore((s) => s.clearAuth);
 
   return async () => {
-    await fetch("/auth/logout", { method: "POST", credentials: "include" }).catch(() => undefined);
+    const { url } = await fetch("/auth/logout", { method: "POST", credentials: "include" })
+      .then((res) => res.json() as Promise<{ url: string }>)
+      .catch(() => ({ url: "/login" }));
     clearAuth();
     await client.clearStore();
-    navigate("/login", { replace: true });
+    window.location.assign(url);
   };
 }

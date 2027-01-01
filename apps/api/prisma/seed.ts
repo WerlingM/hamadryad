@@ -1,43 +1,29 @@
 /**
- * @file Loads starting data: the plant catalog, an admin account and, in development, sample
- * homes. With --catalog-only it loads just the catalog, for AWS, where accounts come from Cognito.
+ * @file Loads starting data: the plant catalog and, in development, sample homes. With
+ * --catalog-only it loads just the catalog. Accounts themselves come from Cognito.
  */
 
 import { prisma } from "../src/lib/prisma";
-import { hashPassword } from "../src/lib/auth";
-import { seedHomes } from "./seedHomes";
 import { seedCatalog } from "./seedCatalog";
+import { seedHomes } from "./seedHomes";
 
-/** Creates the admin account if it doesn't exist, and sample homes outside production. */
-async function seedAccounts() {
-  const email = process.env.SEED_ADMIN_EMAIL;
-  const password = process.env.SEED_ADMIN_PASSWORD;
-  const displayName = process.env.SEED_ADMIN_DISPLAY_NAME ?? "Admin";
-
-  if (!email || !password) {
-    throw new Error(
-      "SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD must be set. Copy .env.example to .env and fill them in."
-    );
+/** Creates sample homes for SEED_OWNER_EMAIL, who gets them on first signing in with that address. */
+async function seedSampleHomes() {
+  const email = process.env.SEED_OWNER_EMAIL?.trim().toLowerCase();
+  if (!email) {
+    console.log("No sample homes: set SEED_OWNER_EMAIL to the address you sign in with to get them.");
+    return;
   }
-
-  let user = await prisma.user.findUnique({ where: { email } });
-  if (user) {
-    console.log(`Admin user already exists: ${email} — skipping.`);
-  } else {
-    const passwordHash = await hashPassword(password);
-    user = await prisma.user.create({
-      data: { email, displayName, passwordHash },
-    });
-    console.log(`Created admin user: ${user.email} (id: ${user.id})`);
-  }
-
-  // Sample homes help in development; a real deployment starts with none.
-  if (process.env.NODE_ENV !== "production") await seedHomes(prisma, user.id);
+  const owner =
+    (await prisma.user.findFirst({ where: { email: { equals: email, mode: "insensitive" } } })) ??
+    (await prisma.user.create({ data: { email, displayName: email.split("@")[0] } }));
+  await seedHomes(prisma, owner.id);
 }
 
 /** Runs the requested parts of the seed. Safe to repeat: existing data is kept. */
 async function main() {
-  if (!process.argv.includes("--catalog-only")) await seedAccounts();
+  const catalogOnly = process.argv.includes("--catalog-only") || process.env.NODE_ENV === "production";
+  if (!catalogOnly) await seedSampleHomes();
   await seedCatalog(prisma);
 }
 

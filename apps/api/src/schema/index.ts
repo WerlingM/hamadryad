@@ -1,3 +1,7 @@
+/**
+ * @file Assembles the GraphQL schema from its parts.
+ */
+
 // builder.ts declares queryType and mutationType on the builder singleton,
 // so it must be the first import. All subsequent imports register fields
 // against those root types.
@@ -6,7 +10,6 @@ import { builder } from "./builder";
 import "./scalars";
 import "./enums";
 import "./types/user";
-import "./types/auth";
 import "./types/homeMember";
 import "./types/bed";
 import "./types/yard";
@@ -24,7 +27,6 @@ import "./queries/beds";
 import "./queries/catalog";
 import "./queries/plantings";
 import "./queries/reports";
-import "./mutations/auth";
 import "./mutations/homes";
 import "./mutations/yards";
 import "./mutations/parcel";

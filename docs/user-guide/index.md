@@ -6,10 +6,9 @@
 
 ### Signing in
 
-1. Navigate to the app; you're redirected to the login page if you don't have a valid session.
-2. Sign in with the email/password for your account (an administrator provisions accounts — there is no public sign-up).
-   After 10 wrong passwords for one account, sign-in for that account pauses for 15 minutes; the message says how long to wait.
-3. Your session refreshes automatically in the background; you generally don't need to log in again unless 30 days pass without using the app.
+1. Accounts are by invitation. Your invitation email has a temporary password, which works for 7 days.
+2. Open the app, choose **Sign in**, and enter your email address and password. The first time, you'll choose your own password: at least 12 characters, with upper- and lowercase letters and a number.
+3. You stay signed in for 30 days, then sign in again.
 4. To sign out, click your name at the top right and choose **Sign out**. On a phone, it's the person icon.
 
 If something you do can't be saved, the form or panel says why. A problem nothing on screen can show, such as losing the connection mid-save, appears briefly at the bottom of the page.

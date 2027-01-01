@@ -28,15 +28,14 @@ services:
     environment:
       NODE_ENV: production
       DATABASE_URL: postgresql://hamadryad:${DB_PASSWORD}@db:5432/hamadryad
-      JWT_SECRET: ${JWT_SECRET}
-      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET}
-      JWT_EXPIRES_IN: 15m
-      JWT_REFRESH_EXPIRES_IN: 30d
+      COGNITO_USER_POOL_ID: ${COGNITO_USER_POOL_ID}
+      COGNITO_CLIENT_ID: ${COGNITO_CLIENT_ID}
+      COGNITO_CLIENT_SECRET: ${COGNITO_CLIENT_SECRET}
+      COGNITO_SIGN_IN_URL: ${COGNITO_SIGN_IN_URL}
+      # Where people open the app. It must be one of the user pool's allowed addresses.
+      APP_ORIGIN: ${COMPOSE_APP_ORIGIN:-http://localhost:3000}
       UPLOAD_DIR: /uploads
       PHOTO_SIGNING_KEY: ${PHOTO_SIGNING_KEY}
-      # Hardcoded: production accounts come from the seed, never self sign-up.
-      ALLOW_REGISTRATION: "false"
-      CORS_ORIGIN: ${CORS_ORIGIN}
       # Requests arrive through the web container's nginx; raise by one for each proxy
       # (e.g. a TLS terminator) in front of it.
       TRUST_PROXY: ${TRUST_PROXY:-1}

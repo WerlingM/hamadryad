@@ -5,9 +5,10 @@
 
 import express, { type Express } from "express";
 import { pipeline } from "node:stream/promises";
-import { verifyAccessToken } from "../lib/auth";
+import { userForRequest } from "../lib/auth/users";
 import { CONTENT_TYPES, MAX_UPLOAD_BYTES, contentTypeOf, detectImageType, savePhoto } from "../lib/photoStorage";
 import { verifyPhotoSignature } from "../lib/photoUrls";
+import { prisma } from "../lib/prisma";
 import { photoStore } from "../lib/storage";
 
 /**
@@ -24,11 +25,7 @@ export function registerUploadRoutes(app: Express): void {
     express.raw({ type: Object.values(CONTENT_TYPES), limit: MAX_UPLOAD_BYTES }),
     async (req, res, next) => {
       try {
-        const token = req.headers.authorization?.startsWith("Bearer ") ? req.headers.authorization.slice(7) : null;
-        try {
-          if (!token) throw new Error("missing token");
-          verifyAccessToken(token);
-        } catch {
+        if (!(await userForRequest(prisma, req.headers.authorization))) {
           res.status(401).json({ error: "Not authenticated" });
           return;
         }

@@ -20,7 +20,7 @@ A `Home` is a property (e.g., "Suburban Home", "Richmond Rental"). Each home has
 | id | UUID PK | |
 | email | TEXT UNIQUE | |
 | displayName | TEXT | shown on comments |
-| passwordHash | TEXT | bcrypt, never exposed via GraphQL |
+| cognitoId | TEXT | nullable, unique; Cognito's ID for the person, null until their first sign-in; never exposed via GraphQL |
 | createdAt / updatedAt | TIMESTAMPTZ | |
 
 ### Home *(implemented)*
