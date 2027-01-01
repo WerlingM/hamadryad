@@ -41,6 +41,7 @@ export function buildApp(app = new App()): App {
     ...manual(accounts.management),
     stackName: 'hamadryad-baseline',
     monthlyBudgetUsd: managementMonthlyBudgetUsd,
+    ownCostsOnly: true,
     alertEmail,
   });
   new OrganizationStack(app, 'management-organization', {

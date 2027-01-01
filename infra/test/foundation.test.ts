@@ -69,3 +69,9 @@ test('the S3 public-access block leaves the management account alone', () => {
 test('guardrail policy fits the 5,120-character limit', () => {
   assert.ok(JSON.stringify(guardrailPolicy).length <= 5120);
 });
+
+test("the management budget leaves out the other accounts' costs", () => {
+  template('management-baseline').hasResourceProperties('AWS::Budgets::Budget', {
+    Budget: { CostFilters: { LinkedAccount: [accounts.management] } },
+  });
+});
