@@ -7,11 +7,13 @@ export interface EnvironmentConfig {
   delegatedZones: { name: string; nameServers: string[] }[];
 }
 
-/**
- * The dev zone's name servers: the NameServers output of the dev foundation stack.
- * While this is empty, dev.hamadryad.garden doesn't resolve.
- */
-const devNameServers: string[] = [];
+/** The dev zone's name servers: the NameServers output of the dev foundation stack. */
+const devNameServers = [
+  'ns-1525.awsdns-62.org',
+  'ns-590.awsdns-09.net',
+  'ns-2012.awsdns-59.co.uk',
+  'ns-450.awsdns-56.com',
+];
 
 export const environments: Record<EnvironmentName, EnvironmentConfig> = {
   dev: {

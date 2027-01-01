@@ -34,7 +34,7 @@ export function buildApp(app = new App()): App {
     stackName: 'hamadryad-organization',
     organizationId: organization.id,
     organizationRootId: organization.rootId,
-    // Not the management account: it hosts an unrelated public website bucket.
+    // Not the management account: it's a personal account with unrelated buckets.
     privateS3Accounts: [accounts.dev, accounts.prod],
   });
 

@@ -223,7 +223,7 @@ The repository is public and on GitHub's free plan. That suits this pipeline: st
     - Root accounts have MFA and are otherwise unused.
     - An organization-wide CloudTrail log is written to a locked log bucket in the management account.
     - GuardDuty and IAM Access Analyzer are on.
-    - S3 public access is blocked for the dev and prod accounts. The management account is left out because it hosts an unrelated public website.
+    - S3 public access is blocked for the dev and prod accounts. The management account is left out because it's a personal account with unrelated buckets.
   - Policies applied to every account (service control policies):
     - Only `us-east-1` can be used, plus services that don't belong to a region.
     - Accounts can't leave the organization.
@@ -248,7 +248,7 @@ Each sprint ends with something working and documented. Steps marked *(manual)* 
 
 ### Sprint 14 — AWS foundation
 
-**In progress.** The CDK code, the access-check workflow and the [setup guide](aws-account-setup.md) are written. Steps 1–5 of the guide are done: the accounts and sign-in are set up, and the security baseline is deployed to all three accounts. Step 6 is next.
+**In progress.** The CDK code, the access-check workflow and the [setup guide](aws-account-setup.md) are written. Steps 1–9 of the guide are done: accounts, sign-in, security baseline, organization policies, GitHub settings, deploy roles, and DNS. Email (step 10), billing reports (11) and the GitHub access check (12) remain.
 
 - *(Manual)* Accounts and access:
   - Secure the root user of your existing account and turn on AWS Organizations.

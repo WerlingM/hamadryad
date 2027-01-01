@@ -81,7 +81,7 @@ aws organizations enable-policy-type --root-id <r-…> --policy-type SERVICE_CON
 aws organizations enable-policy-type --root-id <r-…> --policy-type S3_POLICY --profile hamadryad-management
 ```
 
-The stack blocks public S3 access in dev and prod. It leaves out the management account, which hosts an unrelated public website bucket.
+The stack blocks public S3 access in dev and prod. It leaves out the management account, which is a personal account with unrelated buckets.
 
 ```
 pnpm cdk deploy management-organization --profile hamadryad-management
