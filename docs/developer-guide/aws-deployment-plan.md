@@ -203,6 +203,10 @@ The repository is public and on GitHub's free plan. That suits this pipeline: st
 ## Operations
 
 - **Alerts:** one SNS topic per account sends email for every alarm.
+- **Email delivery:** too many bounces or spam complaints can lead AWS to pause sending, and a bounced invitation would otherwise go unnoticed.
+  - Each bounce, complaint or rejected message sends an alert. At this volume, single failures matter more than rates.
+  - Alarms on the account's bounce and complaint rates fire before they reach the levels where AWS reviews an account (5% and 0.1%).
+  - SES already stops sending to addresses that bounced or complained. The runbook covers checking that list and removing an address once it's fixed.
 - **Up/down monitoring:**
   - A Route 53 health check calls `/health` through CloudFront.
   - Alarms also fire when the ECS running-task count drops to zero, the ALB returns too many 5xx errors or finds no healthy targets, and when RDS is low on CPU headroom, storage or connections.
@@ -248,7 +252,7 @@ Each sprint ends with something working and documented. Steps marked *(manual)* 
 
 ### Sprint 14 — AWS foundation
 
-**In progress.** The CDK code, the access-check workflow and the [setup guide](aws-account-setup.md) are written. Steps 1–9 of the guide are done: accounts, sign-in, security baseline, organization policies, GitHub settings, deploy roles, and DNS. Email (step 10), billing reports (11) and the GitHub access check (12) remain.
+**Complete.** Every step of the [setup guide](aws-account-setup.md) is done. Both domains resolve and are verified for email, SES production access is approved in both accounts, and GitHub can assume the dev role only from the `dev` environment.
 
 - *(Manual)* Accounts and access:
   - Secure the root user of your existing account and turn on AWS Organizations.
@@ -312,6 +316,7 @@ Each sprint ends with something working and documented. Steps marked *(manual)* 
 
 - CDK:
   - User pool with SES email and a confidential app client whose secret is in Secrets Manager.
+  - The SNS alert topic and the bounce and complaint alerts described under [Operations](#operations), in place before the first email is sent.
   - Managed sign-in domain: Cognito's own address for dev to start with; custom domains come in Sprint 19, once the parent addresses exist.
 - API:
   - The `/auth/login`, `/auth/callback`, `/auth/refresh` and `/auth/logout` routes.
@@ -323,6 +328,7 @@ Each sprint ends with something working and documented. Steps marked *(manual)* 
 - **Done when:**
   - Local API sign-in, refresh and sign-out work against the dev user pool.
   - Old access tokens are rejected.
+  - Test messages to the SES mailbox simulator's bounce and complaint addresses each produce an alert email.
 
 ### Sprint 18 — Cognito, part 2: web app and user admin
 
@@ -367,11 +373,11 @@ Each sprint ends with something working and documented. Steps marked *(manual)* 
 
 ### Sprint 21 — Operations and prod launch
 
-- Monitoring: the alarms, the health check, the SNS email alerts, the dashboards and log retention.
+- Monitoring: the remaining alarms, the health check, the dashboards and log retention. Alarms use the SNS topic from Sprint 17.
 - Prod stand-up through the pipeline: migrate, seed the catalog, invite the first users.
 - Restore drill: restore prod's database to a point in time into a scratch instance, and recover a deleted photo version.
 - Docs:
-  - Rewrite the [deployment guide](deployment.md) for AWS, with runbooks for deploying, rolling back, restoring, rotating secrets and responding to an alarm.
+  - Rewrite the [deployment guide](deployment.md) for AWS, with runbooks for deploying, rolling back, restoring, rotating secrets, and responding to an alarm or an email bounce.
   - The self-hosted compose stack is kept for local development only.
 - **Done when:**
   - `https://hamadryad.garden` is live.
