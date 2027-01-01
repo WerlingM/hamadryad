@@ -358,6 +358,8 @@ Each sprint ends with something working and documented. Steps marked *(manual)* 
 
 ### Sprint 19 — Compute and edge
 
+**Complete in dev.** Sign-in, maps, plantings, photos and plan sheets were tested in a browser at `https://dev.hamadryad.garden`. The load balancer, database and buckets refuse direct connections, and the firewall blocks sample attacks. One-off database tasks got their own stack, so a release's migrations can be checked before its API starts. How to deploy is in [Deploying to AWS](aws-deploy.md).
+
 - The ECS service and task definition:
   - ARM, with secrets injected from Secrets Manager.
   - Task permissions limited to the photo bucket and the app's own secrets. They include listing the bucket, without which S3 reports a missing photo as "access denied".
