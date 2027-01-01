@@ -1,5 +1,7 @@
-import { access } from "node:fs/promises";
-import path from "node:path";
+/**
+ * @file Mutations for plantings, and their comments and photos.
+ */
+
 import { GraphQLError } from "graphql";
 import { Prisma } from "@prisma/client";
 import { builder } from "../builder";
@@ -10,7 +12,8 @@ import { parseInput } from "../../lib/validation";
 import { commentSchema, createPlantingSchema, photoSchema, updatePlantingSchema } from "../../lib/plantingInput";
 import { deleteWithPhotos } from "../../lib/photoCleanup";
 import { placedCount } from "../../lib/plantPositions";
-import { UPLOAD_DIR, isStorageName } from "../../lib/photoStorage";
+import { isStorageName } from "../../lib/photoStorage";
+import { photoStore } from "../../lib/storage";
 
 const badInput = (message: string) => new GraphQLError(message, { extensions: { code: "BAD_USER_INPUT" } });
 
@@ -131,12 +134,7 @@ builder.mutationField("addPlantingPhoto", (t) =>
       const plantingId = String(args.plantingId);
       await requirePlantingRole(ctx, plantingId, CAN_EDIT);
       const { storagePath, ...data } = parseInput(photoSchema, args.input);
-      const exists =
-        isStorageName(storagePath) &&
-        (await access(path.join(UPLOAD_DIR, storagePath)).then(
-          () => true,
-          () => false
-        ));
+      const exists = isStorageName(storagePath) && (await photoStore().exists(storagePath));
       if (!exists) throw badInput("storagePath: upload the photo first");
 
       try {

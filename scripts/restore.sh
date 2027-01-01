@@ -24,5 +24,7 @@ $ENGINE exec -i "$DB" pg_restore -U hamadryad -d hamadryad --clean --if-exists -
 $ENGINE exec -i "$API" sh -c 'find /uploads -mindepth 1 -delete && tar -xzf - -C /uploads' < "$SRC/uploads.tar.gz"
 
 $ENGINE restart "$API" > /dev/null
+# The backup may be older than the current schema.
+$ENGINE exec "$API" node dist/cli/migrate.js deploy
 $ENGINE start "$WEB" > /dev/null
 echo "Restored from $SRC"

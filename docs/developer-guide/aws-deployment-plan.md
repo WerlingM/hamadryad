@@ -298,6 +298,8 @@ Each sprint ends with something working and documented. Steps marked *(manual)* 
 
 ### Sprint 16 — App readiness for AWS
 
+**Complete.** Tested with the built images against a database set up like RDS and the dev photo bucket, and in a browser with the security policy on. The images also moved from Node 20 to 24, because Node 20 no longer gets security fixes and the AWS SDK is dropping it.
+
 - Photos and secrets:
   - The storage driver, with filesystem and S3 implementations; the S3 one accepts a custom address.
   - A separate photo-link signing key.
@@ -354,7 +356,9 @@ Each sprint ends with something working and documented. Steps marked *(manual)* 
 
 - The ECS service and task definition:
   - ARM, with secrets injected from Secrets Manager.
-  - Task permissions limited to the photo bucket and the app's own secrets.
+  - Task permissions limited to the photo bucket and the app's own secrets. They include listing the bucket, without which S3 reports a missing photo as "access denied".
+  - A generated secret for the app's own database login, which the migration task creates with `appLogin.js`.
+  - `/health` fails when the database is down, so the health check needs enough tolerance that a brief database restart doesn't replace working tasks.
 - Edge and DNS:
   - Internal ALB, CloudFront with the VPC origin and the web bucket, and the WAF.
   - Certificates, DNS records and the custom `auth.` sign-in domains.

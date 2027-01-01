@@ -1,3 +1,7 @@
+/**
+ * @file API entry point: sets up Express with the REST routes and GraphQL, and shuts down cleanly.
+ */
+
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -15,13 +19,21 @@ import {
 } from "./lib/auth";
 import { prisma } from "./lib/prisma";
 import { registerUploadRoutes } from "./routes/uploads";
+import { registerHealthRoute } from "./routes/health";
+import { photoSigningKey } from "./lib/photoUrls";
+import { photoStore } from "./lib/storage";
 import { formatGraphQLError } from "./lib/graphqlErrors";
 import { createRateLimiter, limitByIp } from "./lib/rateLimit";
 
 const PORT = parseInt(process.env.API_PORT ?? "3001", 10);
 const IS_DEV = process.env.NODE_ENV !== "production";
 
+/** Starts the API. */
 async function main() {
+  // Fail at startup, not on the first photo, if these settings are wrong.
+  photoSigningKey();
+  photoStore();
+
   const app = express();
   // Behind the web container's nginx (and any TLS proxy in front of it), the client's
   // address comes from X-Forwarded-For. TRUST_PROXY is the number of proxies to trust.
@@ -109,9 +121,7 @@ async function main() {
   );
 
   // ── Health check ───────────────────────────────────────────────────────────
-  app.get("/health", (_req, res) => {
-    res.json({ status: "ok" });
-  });
+  registerHealthRoute(app);
 
   const httpServer = app.listen(PORT, () => {
     console.log(`API listening on http://localhost:${PORT}`);

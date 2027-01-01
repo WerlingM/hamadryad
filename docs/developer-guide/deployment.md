@@ -7,7 +7,7 @@
 `docker-compose.yml` at the repo root defines three services, brought up with `podman compose up -d`:
 
 - **`db`**: `postgis/postgis:16-3.4`, with a health check gating startup of the API until Postgres accepts connections. Data persists in the `pgdata` volume.
-- **`api`**: built from `apps/api/Dockerfile`. A multi-stage build compiles the TypeScript and the seed script; at start the container runs `prisma migrate deploy`, then the server. It isn't published on the host: everything reaches it through `web`. Photos persist in the `uploads` volume.
+- **`api`**: built from `apps/api/Dockerfile`. A multi-stage build compiles the TypeScript and the seed script. It doesn't apply migrations when it starts; see [Migrations](#migrations). It isn't published on the host: everything reaches it through `web`. Photos persist in the `uploads` volume.
 - **`web`**: built from `apps/web/Dockerfile`: the Vite build served by nginx on `WEB_PORT` (default `3000`). nginx also proxies `/graphql`, `/auth/`, `/upload` and `/uploads/` to the API, so the browser sees one origin, as with Vite's proxy in development. It looks the API up through the container network's DNS on each request, so restarting the API alone is safe.
 
 `docker-compose.dev.yml` is a local-dev override: it publishes the `db` port to the host and disables the `api`/`web` services entirely (via Compose `profiles`), since those run locally with hot reload instead. Always pass both files together in dev: `podman compose -f docker-compose.yml -f docker-compose.dev.yml up ...`.
@@ -18,14 +18,14 @@
 
 Production requirements worth calling out:
 - **Registration stays off.** `ALLOW_REGISTRATION` is hardcoded to `"false"` in the `api` service, whatever `.env` says, so `register` can't be reached. Accounts come from the seed (below).
-- **Distinct secrets.** `JWT_SECRET` and `JWT_REFRESH_SECRET` must be distinct, high-entropy values, so a leaked one doesn't compromise the other class of token.
+- **Distinct secrets.** `JWT_SECRET`, `JWT_REFRESH_SECRET` and `PHOTO_SIGNING_KEY` must be distinct, high-entropy values, so a leaked one doesn't compromise the others. The API won't start without a `PHOTO_SIGNING_KEY` of at least 32 characters.
 - **HTTPS, or `COOKIE_SECURE=false`.** The refresh-token cookie is HTTPS-only by default. Browsers drop it over plain HTTP (except on `localhost`), and users are then signed out on every reload. Put a TLS proxy (Caddy, nginx, Traefik) in front of `web`, or, on a trusted home network only, set `COOKIE_SECURE=false`.
 - **`TRUST_PROXY`** is the number of proxies in front of the API, so rate limits see each visitor's address rather than the proxy's. The default `1` counts the web container's nginx. Add one for a TLS proxy in front of it.
 
 ## First deploy
 
-1. `cp .env.example .env` and set real values for the database password and both JWT secrets. Leave `NODE_ENV` unset; compose sets `production`.
-2. `podman compose up -d --build`. The API applies all migrations as it starts.
+1. `cp .env.example .env` and set real values for the database password, both JWT secrets and the photo signing key. Leave `NODE_ENV` unset; compose sets `production`.
+2. `podman compose up -d --build`, then apply the [migrations](#migrations).
 3. Create the first account and load the plant catalog. Run the seed in the API container, passing the admin details only for this command:
 
    ```sh
@@ -45,7 +45,7 @@ podman compose build
 podman compose up -d --force-recreate
 ```
 
-`--force-recreate` is needed with podman-compose 1.0, which otherwise keeps running the old containers after a rebuild. Data lives in the volumes, so recreating containers loses nothing. The API applies any new migrations as it starts. Take a backup first.
+`--force-recreate` is needed with podman-compose 1.0, which otherwise keeps running the old containers after a rebuild. Data lives in the volumes, so recreating containers loses nothing. Take a backup first, and apply any new [migrations](#migrations) afterward.
 
 ## Rate limits
 
@@ -72,10 +72,25 @@ Two volumes hold data: `pgdata` (the database) and `uploads` (planting photos, w
 
 Copy the backup folder somewhere off the machine too (another disk, cloud storage): a backup on the same disk doesn't survive that disk failing.
 
-**Restoring.** `scripts/restore.sh <backup folder>` replaces all current data and photos with the backup, after you type `restore` to confirm. It stops the web container while it works, so nobody edits mid-restore, and restarts the API afterward, which applies any migrations newer than the backup.
+**Restoring.** `scripts/restore.sh <backup folder>` replaces all current data and photos with the backup, after you type `restore` to confirm. It stops the web container while it works, so nobody edits mid-restore, then restarts the API and applies any migrations newer than the backup.
 
 Both scripts find the containers by their compose labels. Set `COMPOSE_PROJECT_NAME` if the stack was started with `-p`, and `ENGINE=docker` to use Docker instead of podman.
 
-## Migrations in production
+## Migrations
 
-The API container runs `prisma migrate deploy` (non-interactive, applies only pending migrations) as part of its startup command, before the server starts listening. There's no separate migration step to remember: deploying a new image is sufficient.
+Migrations are run by hand when a release changes the schema, never by the API as it starts:
+
+```sh
+podman exec yardscape_api_1 node dist/cli/migrate.js status
+podman exec yardscape_api_1 node dist/cli/migrate.js deploy
+```
+
+`status` lists migrations that haven't been applied, and `deploy` applies them. Until then, features that need the new schema fail, while `/health` still reports the API as working.
+
+## Loading only the catalog
+
+`node seed/prisma/seed.js --catalog-only` loads the plant catalog without creating an account. It's for AWS, where accounts will come from Cognito. In development, use `pnpm seed:catalog`.
+
+## The app's database login
+
+`node dist/cli/appLogin.js` creates a second database login that can read and change data but not the schema. It runs with the main login and takes the new one's password from `APP_DB_PASSWORD`. AWS will use it; the compose stack uses one login for everything.

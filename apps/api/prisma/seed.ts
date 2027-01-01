@@ -1,11 +1,15 @@
-import { PrismaClient } from "@prisma/client";
+/**
+ * @file Loads starting data: the plant catalog, an admin account and, in development, sample
+ * homes. With --catalog-only it loads just the catalog, for AWS, where accounts come from Cognito.
+ */
+
+import { prisma } from "../src/lib/prisma";
 import { hashPassword } from "../src/lib/auth";
 import { seedHomes } from "./seedHomes";
 import { seedCatalog } from "./seedCatalog";
 
-const prisma = new PrismaClient();
-
-async function main() {
+/** Creates the admin account if it doesn't exist, and sample homes outside production. */
+async function seedAccounts() {
   const email = process.env.SEED_ADMIN_EMAIL;
   const password = process.env.SEED_ADMIN_PASSWORD;
   const displayName = process.env.SEED_ADMIN_DISPLAY_NAME ?? "Admin";
@@ -29,6 +33,11 @@ async function main() {
 
   // Sample homes help in development; a real deployment starts with none.
   if (process.env.NODE_ENV !== "production") await seedHomes(prisma, user.id);
+}
+
+/** Runs the requested parts of the seed. Safe to repeat: existing data is kept. */
+async function main() {
+  if (!process.argv.includes("--catalog-only")) await seedAccounts();
   await seedCatalog(prisma);
 }
 

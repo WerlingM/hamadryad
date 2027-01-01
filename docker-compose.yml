@@ -33,6 +33,7 @@ services:
       JWT_EXPIRES_IN: 15m
       JWT_REFRESH_EXPIRES_IN: 30d
       UPLOAD_DIR: /uploads
+      PHOTO_SIGNING_KEY: ${PHOTO_SIGNING_KEY}
       # Hardcoded: production accounts come from the seed, never self sign-up.
       ALLOW_REGISTRATION: "false"
       CORS_ORIGIN: ${CORS_ORIGIN}

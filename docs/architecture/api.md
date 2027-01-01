@@ -19,6 +19,7 @@ A few things don't fit GraphQL cleanly and stay as plain REST:
 
 - `POST /auth/refresh` — reads the httpOnly refresh cookie, returns a new access token, and rotates the refresh cookie. GraphQL's JSON transport isn't a good fit for setting cookies from a mutation response the way the browser needs.
 - `POST /auth/logout` — clears the refresh cookie (the browser can't, since it's httpOnly) and returns 204. Refresh tokens are stateless JWTs, so this doesn't revoke one that was already copied elsewhere.
+- `GET /health` — 200 when the API can reach its database, 503 when it can't (or gets no answer within 3 seconds).
 - `POST /upload` and `GET /uploads/:name` — photo upload and serving; see [Photos](#photos). GraphQL multipart upload support is comparatively finicky for the value it adds here.
 
 ## Auth approach
@@ -90,7 +91,9 @@ Adding a photo takes two steps:
 1. `POST /upload` with the raw image bytes as the body (`Content-Type: image/jpeg`, `image/png`, or `image/webp`; up to 10 MB) and the access token in `Authorization`. The server checks the file's leading bytes (never the client's content type), saves it under a random name, and returns `201 { storagePath }`. It returns 401 without a valid token and 400 for anything that isn't one of those image types. The web client first shrinks photos to at most 2048 px on the long edge and re-encodes them as JPEG, which also strips EXIF data such as location.
 2. `addPlantingPhoto(plantingId, { storagePath, caption, takenAt })`, where the home's access rules apply. A path that doesn't name an uploaded file, or one already attached, is rejected.
 
-`PlantingPhoto.url` is a signed URL, `/uploads/<name>?expires=…&sig=…`. Signing is needed because `<img>` tags can't send the `Authorization` header and the access token lives only in memory. Only people who can see the planting receive URLs. The signature is an HMAC keyed from `JWT_SECRET`, and links expire at the end of the next UTC day. Expiry is rounded to a day so a photo's URL stays stable and browsers can cache it (`Cache-Control: private`). `GET /uploads/:name` returns 404 for a bad, tampered, or expired signature. Logic lives in `apps/api/src/lib/photoStorage.ts` and `apps/api/src/routes/uploads.ts`.
+`PlantingPhoto.url` is a signed URL, `/uploads/<name>?expires=…&sig=…`. Signing is needed because `<img>` tags can't send the `Authorization` header and the access token lives only in memory. Only people who can see the planting receive URLs. The signature is an HMAC with its own key, `PHOTO_SIGNING_KEY`, and links expire at the end of the next UTC day. Expiry is rounded to a day so a photo's URL stays stable and browsers can cache it (`Cache-Control: private`). `GET /uploads/:name` returns 404 for a bad, tampered, or expired signature. Logic lives in `apps/api/src/lib/photoUrls.ts` and `apps/api/src/routes/uploads.ts`.
+
+The routes reach storage through the small `PhotoStore` interface in `apps/api/src/lib/storage/`, which has a filesystem and an S3 driver. `PHOTO_STORAGE` picks one.
 
 Files uploaded but never attached aren't cleaned up yet; see the [backlog](../developer-guide/backlog.md).
 

@@ -1,10 +1,18 @@
+/**
+ * @file Keeps stored photos in step with the database when records are deleted.
+ */
+
 import type { Prisma } from "@prisma/client";
 import type { GraphQLContext } from "../context";
 import { deletePhotoFiles } from "./photoStorage";
 
 /**
- * Run a delete that cascades to planting photos, then remove their files from disk.
+ * Runs a delete that cascades to planting photos, then removes their files from storage.
  * Files go only after the database delete succeeds, so a failed delete never orphans a row.
+ *
+ * @param ctx - Request context.
+ * @param photos - Which photos the delete will remove.
+ * @param runDelete - The database delete.
  */
 export async function deleteWithPhotos(
   ctx: GraphQLContext,

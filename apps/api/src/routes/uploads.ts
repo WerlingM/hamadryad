@@ -1,19 +1,22 @@
+/**
+ * @file REST routes for photos, which GraphQL handles poorly: uploading raw image bytes, and
+ * serving stored photos to <img> tags through signed links.
+ */
+
 import express, { type Express } from "express";
-import path from "node:path";
+import { pipeline } from "node:stream/promises";
 import { verifyAccessToken } from "../lib/auth";
-import {
-  CONTENT_TYPES,
-  MAX_UPLOAD_BYTES,
-  UPLOAD_DIR,
-  detectImageType,
-  savePhoto,
-  verifyPhotoSignature,
-} from "../lib/photoStorage";
+import { CONTENT_TYPES, MAX_UPLOAD_BYTES, contentTypeOf, detectImageType, savePhoto } from "../lib/photoStorage";
+import { verifyPhotoSignature } from "../lib/photoUrls";
+import { photoStore } from "../lib/storage";
 
 /**
+ * Adds the photo routes.
  * POST /upload: raw image bytes in, { storagePath } out. A GraphQL mutation (addPlantingPhoto)
  * then attaches the stored file to a record, where the home's access rules apply.
  * GET /uploads/:name: serves a stored photo for a valid signed URL (see signedPhotoUrl).
+ *
+ * @param app - Express app to add the routes to.
  */
 export function registerUploadRoutes(app: Express): void {
   app.post(
@@ -43,25 +46,29 @@ export function registerUploadRoutes(app: Express): void {
     }
   );
 
-  app.get("/uploads/:name", (req, res) => {
-    const { name } = req.params;
-    const expires = Number(req.query.expires);
-    const sig = typeof req.query.sig === "string" ? req.query.sig : "";
-    if (!verifyPhotoSignature(name, expires, sig)) {
-      res.status(404).end();
-      return;
-    }
-    const maxAge = Math.max(0, Math.floor(expires - Date.now() / 1000));
-    res.sendFile(path.join(UPLOAD_DIR, name), {
-      cacheControl: false,
-      headers: {
-        "Content-Type": CONTENT_TYPES[path.extname(name).slice(1)],
+  app.get("/uploads/:name", async (req, res, next) => {
+    try {
+      const { name } = req.params;
+      const expires = Number(req.query.expires);
+      const sig = typeof req.query.sig === "string" ? req.query.sig : "";
+      const photo = verifyPhotoSignature(name, expires, sig) ? await photoStore().open(name) : null;
+      if (!photo) {
+        res.status(404).end();
+        return;
+      }
+      const maxAge = Math.max(0, Math.floor(expires - Date.now() / 1000));
+      res.set({
+        "Content-Type": contentTypeOf(name),
+        "Content-Length": String(photo.size),
         // Private: the URL is a capability; shared caches must not keep a copy.
         "Cache-Control": `private, max-age=${maxAge}`,
         "Cross-Origin-Resource-Policy": "same-site",
-      },
-    }, (err) => {
-      if (err && !res.headersSent) res.status(404).end();
-    });
+      });
+      await pipeline(photo.body, res);
+    } catch (err) {
+      // Once the photo has started sending, all that's left is to drop the connection, which
+      // pipeline has already done. A visitor leaving mid-photo ends up here too.
+      if (!res.headersSent) next(err);
+    }
   });
 }

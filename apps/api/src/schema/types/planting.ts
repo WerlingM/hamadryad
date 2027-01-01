@@ -1,7 +1,11 @@
+/**
+ * @file GraphQL types for plantings, and their comments and photos.
+ */
+
 import { builder } from "../builder";
 import { PlantingStatusEnum } from "../enums";
 import { ExternalLinkRef, type ExternalLinkShape } from "./catalog";
-import { signedPhotoUrl } from "../../lib/photoStorage";
+import { signedPhotoUrl } from "../../lib/photoUrls";
 
 export const PlantingFilter = builder.inputType("PlantingFilter", {
   fields: (t) => ({

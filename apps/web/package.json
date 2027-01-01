@@ -6,7 +6,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit --project tsconfig.node.json",
+    "test": "tsx --test test/*.test.ts",
     "icons": "./scripts/build-icons.sh"
   },
   "dependencies": {
@@ -25,9 +26,11 @@
   },
   "devDependencies": {
     "@types/geojson": "^7946.0.16",
+    "@types/node": "^20.19.43",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^4.3.1",
+    "tsx": "^4.23.0",
     "typescript": "^5.5.3",
     "vite": "^5.3.4"
   }

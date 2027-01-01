@@ -1,10 +1,14 @@
+// Type-checks what runs in Node rather than the browser: the Vite config and the tests.
 {
   "compilerOptions": {
-    "composite": true,
+    "noEmit": true,
+    "target": "ES2022",
+    "strict": true,
+    "types": ["node"],
     "skipLibCheck": true,
     "module": "ESNext",
     "moduleResolution": "bundler",
     "allowSyntheticDefaultImports": true
   },
-  "include": ["vite.config.ts"]
+  "include": ["vite.config.ts", "config/*.ts", "test/*.ts"]
 }
