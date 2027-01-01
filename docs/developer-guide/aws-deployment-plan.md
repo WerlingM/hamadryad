@@ -64,7 +64,7 @@ These are rough us-east-1 list prices before free-tier credits; they will be che
 | CloudFront, S3, Route 53, Secrets Manager, CloudWatch, GuardDuty | ~$8 | ~$10 |
 | **Total** | **~$92** | **~$106** |
 
-Cognito is expected to be free at hundreds of users. Federated (OAuth/SAML) users are billed separately; check current pricing before adding a provider. The domain costs about $15–40 a year depending on the domain ending. To spend less in dev, its API can be scaled to zero and its database stopped outside working hours (a backlog item, not part of these sprints).
+Cognito is expected to be free at hundreds of users. Federated (OAuth/SAML) users are billed separately; check current pricing before adding a provider. The domain costs about $15–40 a year depending on the domain ending. To spend less in dev, its API can be scaled to zero and its database stopped outside working hours ([issue #26](https://github.com/WerlingM/hamadryad/issues/26), not part of these sprints).
 
 ## How the domain and routing work
 
@@ -132,7 +132,7 @@ The plan builds the first two. Because the driver accepts a custom S3 address, a
   - An admin invites them through Cognito, and SES sends the invitation email.
   - Their app account is created when they first sign in.
   - The seed no longer creates an admin user.
-- **Federated sign-in** (Google, Microsoft, SAML) is added later as identity-provider settings in CDK. Linking a federated login to an existing user is a backlog item.
+- **Federated sign-in** (Google, Microsoft, SAML) is added later as identity-provider settings in CDK. Linking a federated login to an existing user is part of [issue #24](https://github.com/WerlingM/hamadryad/issues/24).
 - **Local development uses the dev user pool**, with `localhost` allowed as a callback address.
 
 ## Configuration at runtime
@@ -144,7 +144,7 @@ The web app is built once and the same build is promoted from dev to prod.
   - It holds the map style URL, the satellite imagery URL and its attribution, and the sign-in endpoints.
   - Switching map providers means changing the CDK settings and redeploying; the app doesn't need rebuilding.
 - **The Content-Security-Policy:**
-  - CloudFront adds it to every response, using the same tile-provider settings, so the CSP always allows exactly the providers in use. This covers the CSP item in the backlog.
+  - CloudFront adds it to every response, using the same tile-provider settings, so the CSP always allows exactly the providers in use. This completes a former backlog item.
 - **Local dev:**
   - It reads the same file from `apps/web/public`, with the current OpenFreeMap and Esri defaults.
 
@@ -221,7 +221,7 @@ The repository is public and on GitHub's free plan. That suits this pipeline: st
   - RDS keeps automated backups with point-in-time restore: 7 days in dev, 30 in prod.
   - Prod has deletion protection, and a final snapshot is taken if the database is ever deleted.
   - Old versions of photos are kept for 30 days.
-  - Copying backups to a separate account is a backlog item.
+  - Copying backups to a separate account is [issue #28](https://github.com/WerlingM/hamadryad/issues/28).
 - **Security baseline:**
   - Organization-wide:
     - Root accounts have MFA and are otherwise unused.
@@ -398,10 +398,6 @@ Each sprint ends with something working and documented. Steps marked *(manual)* 
   - The restore drill has been documented.
   - The first cost report has been compared with the estimate above.
 
-## Later (backlog candidates)
+## Later
 
-- Turn on self-signup, and add federated identity providers with account linking.
-- Multi-AZ RDS and ECS autoscaling for prod.
-- Scale dev to zero outside working hours.
-- Direct-to-S3 photo uploads, or serving photos through CloudFront (options B and C above).
-- Copy backups to a separate account; add Security Hub.
+Ideas for after these sprints are [GitHub issues labeled "aws"](https://github.com/WerlingM/hamadryad/issues?q=is%3Aissue+label%3Aaws).

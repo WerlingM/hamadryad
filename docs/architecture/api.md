@@ -106,7 +106,7 @@ Adding a photo takes two steps:
 
 The routes reach storage through the small `PhotoStore` interface in `apps/api/src/lib/storage/`, which has a filesystem and an S3 driver. `PHOTO_STORAGE` picks one.
 
-Files uploaded but never attached aren't cleaned up yet; see the [backlog](../developer-guide/backlog.md).
+Files uploaded but never attached aren't cleaned up yet; see [issue #14](https://github.com/WerlingM/hamadryad/issues/14).
 
 ### Reports
 
