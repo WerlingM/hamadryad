@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.1",
   "engines": {
-    "node": ">=22.0.0",
+    "node": ">=22.18.0",
     "pnpm": ">=9.0.0"
   },
   "scripts": {
@@ -18,11 +18,11 @@
     "typecheck": "pnpm -r run typecheck"
   },
   "devDependencies": {
-    "@graphql-codegen/cli": "^5.0.2",
-    "@graphql-codegen/typescript": "^4.0.9",
-    "@graphql-codegen/typescript-operations": "^4.2.3",
-    "@graphql-codegen/typescript-react-apollo": "^4.3.2",
-    "tsx": "^4.15.7",
-    "typescript": "^5.5.3"
+    "@graphql-codegen/cli": "^8.0.1",
+    "@graphql-codegen/typescript": "^7.0.3",
+    "@graphql-codegen/typescript-operations": "^7.0.5",
+    "@graphql-codegen/typescript-react-apollo": "^6.0.1",
+    "tsx": "^4.23.18",
+    "typescript": "^5.9.3"
   }
 }

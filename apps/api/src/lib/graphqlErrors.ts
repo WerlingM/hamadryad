@@ -1,3 +1,7 @@
+/**
+ * @file Turns errors into messages that are safe and useful to show people.
+ */
+
 import type { GraphQLFormattedError } from "graphql";
 import { unwrapResolverError } from "@apollo/server/errors";
 import { Prisma } from "@prisma/client";
@@ -5,11 +9,24 @@ import { ZodError } from "zod";
 
 const SERVER_ERROR = "Something went wrong on the server. Try again, and if it keeps happening, check the API logs.";
 
+/**
+ * Builds an error without internal details.
+ *
+ * @param formatted - The error as Apollo formatted it.
+ * @param message - Message to show.
+ * @param code - Error code for the client.
+ * @returns The clean error.
+ */
 function clean(formatted: GraphQLFormattedError, message: string, code: string): GraphQLFormattedError {
   return { message, locations: formatted.locations, path: formatted.path, extensions: { code } };
 }
 
-/** A client-facing message and code for a Prisma error, or null to treat it as a server fault. */
+/**
+ * Explains a database error.
+ *
+ * @param err - The Prisma error.
+ * @returns A client-facing message and code, or null to treat it as a server fault.
+ */
 function prismaError(err: Prisma.PrismaClientKnownRequestError): [string, string] | null {
   switch (err.code) {
     case "P2002": {
@@ -33,6 +50,9 @@ function prismaError(err: Prisma.PrismaClientKnownRequestError): [string, string
 /**
  * Apollo formatError: maps database and validation errors to plain GraphQL errors, and in
  * production hides the details of anything unexpected (logging it instead).
+ *
+ * @param isDev - Whether to keep the details of unexpected errors.
+ * @returns The formatError function.
  */
 export function formatGraphQLError(isDev: boolean) {
   return (formatted: GraphQLFormattedError, error: unknown): GraphQLFormattedError => {
@@ -43,7 +63,7 @@ export function formatGraphQLError(isDev: boolean) {
       if (known) return clean(formatted, ...known);
     }
     if (original instanceof ZodError) {
-      const issue = original.errors[0];
+      const issue = original.issues[0];
       const field = issue?.path.join(".");
       return clean(formatted, field ? `${field}: ${issue.message}` : (issue?.message ?? "Invalid input."), "BAD_USER_INPUT");
     }

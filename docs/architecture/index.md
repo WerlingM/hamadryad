@@ -6,7 +6,7 @@
 
 Hamadryad is a pnpm workspaces monorepo with two apps that share a single contract: the GraphQL schema.
 
-- **`apps/api`** — Node.js/TypeScript backend. Express hosts an Apollo Server 4 GraphQL endpoint whose schema is built code-first with [Pothos](https://pothos-graphql.dev/). Pothos's Prisma plugin wires Prisma models directly into GraphQL types, so most CRUD fields need no hand-written resolver boilerplate.
+- **`apps/api`** — Node.js/TypeScript backend. Express hosts an Apollo Server 5 GraphQL endpoint whose schema is built code-first with [Pothos](https://pothos-graphql.dev/). Pothos's Prisma plugin wires Prisma models directly into GraphQL types, so most CRUD fields need no hand-written resolver boilerplate.
 - **`apps/web`** — React (Vite) frontend using Apollo Client for data fetching and Zustand for ephemeral UI state (map interaction state, panel visibility, the in-memory auth token).
 - **PostgreSQL + PostGIS** — the database. PostGIS is enabled from the start because the core feature (parcel boundaries, garden bed polygons) is inherently spatial.
 
@@ -18,7 +18,7 @@ See [Data Model](data-model.md) for the entity schema, [API Design](api.md) for 
 
 | Layer | Technology | Why |
 |---|---|---|
-| API framework | Express + Apollo Server 4 | Mature, well-documented GraphQL HTTP layer |
+| API framework | Express + Apollo Server 5 | Mature, well-documented GraphQL HTTP layer |
 | Schema | Pothos (code-first) | Schema and resolvers co-located in TypeScript; Prisma plugin eliminates most boilerplate |
 | ORM | Prisma | Type-safe queries, migrations; `Unsupported(...)` + raw SQL fills the PostGIS gap |
 | Database | PostgreSQL + PostGIS | Relational data plus native spatial types/queries |

@@ -1,3 +1,7 @@
+/**
+ * @file The Apollo client: sends the access token with each GraphQL request and renews it when it expires.
+ */
+
 import {
   ApolloClient,
   InMemoryCache,
@@ -80,5 +84,5 @@ export const apolloClient = new ApolloClient({
       },
     },
   }),
-  connectToDevTools: true,
+  devtools: { enabled: true },
 });
