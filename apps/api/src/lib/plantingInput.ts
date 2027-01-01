@@ -1,12 +1,16 @@
+/**
+ * @file Validation for plantings, their comments and photos.
+ */
+
 import { z } from "zod";
 import { PlantingStatus } from "@prisma/client";
 import { externalLink, optionalText } from "./catalogInput";
 
 /** The Date scalar parses to a Date; null clears the field. */
-const date = z.date({ invalid_type_error: "must be a date" }).nullable().optional();
+const date = z.date({ error: "must be a date" }).nullable().optional();
 
 const fields = {
-  speciesId: z.string().uuid("must be a catalog species"),
+  speciesId: z.guid("must be a catalog species"),
   nickname: optionalText(200),
   datePurchased: date,
   datePlanted: date,

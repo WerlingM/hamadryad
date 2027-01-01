@@ -11,27 +11,27 @@
     "icons": "./scripts/build-icons.sh"
   },
   "dependencies": {
-    "@apollo/client": "^3.11.1",
+    "@apollo/client": "^3.14.1",
     "@fontsource/alegreya": "^5.3.1",
     "@fontsource/alegreya-sans": "^5.3.1",
-    "graphql": "^16.9.0",
-    "lucide-react": "^1.91.0",
-    "maplibre-gl": "^6.16.0",
+    "graphql": "^16.16.0",
+    "lucide-react": "^1.98.0",
+    "maplibre-gl": "^6.23.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^6.24.1",
-    "terra-draw": "^1.39.0",
+    "react-router-dom": "^7.18.8",
+    "terra-draw": "^1.42.1",
     "terra-draw-maplibre-gl-adapter": "^1.5.0",
-    "zustand": "^4.5.4"
+    "zustand": "^4.5.7"
   },
   "devDependencies": {
     "@types/geojson": "^7946.0.16",
     "@types/node": "^20.19.43",
-    "@types/react": "^18.3.3",
-    "@types/react-dom": "^18.3.0",
-    "@vitejs/plugin-react": "^4.3.1",
-    "tsx": "^4.23.0",
-    "typescript": "^5.5.3",
-    "vite": "^5.3.4"
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^5.2.0",
+    "tsx": "^4.23.18",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8"
   }
 }

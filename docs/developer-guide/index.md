@@ -4,7 +4,7 @@
 
 ## Prerequisites
 
-- Node.js ≥ 22 (the images use 24), pnpm ≥ 9 (see `engines` in the root `package.json`)
+- Node.js ≥ 22.18 (the images use 24), pnpm ≥ 9 (see `engines` in the root `package.json`)
 - Podman + `podman compose` (the team runs containers with Podman, not Docker — the compose files are Docker-Compose-compatible)
 
 ## Repository layout

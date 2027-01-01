@@ -1,3 +1,7 @@
+/**
+ * @file Settings for `pnpm codegen`, which writes the web app's GraphQL types and hooks.
+ */
+
 import type { CodegenConfig } from "@graphql-codegen/cli";
 
 const config: CodegenConfig = {
@@ -10,7 +14,6 @@ const config: CodegenConfig = {
   generates: {
     "apps/web/src/gql/graphql.ts": {
       plugins: [
-        "typescript",
         "typescript-operations",
         "typescript-react-apollo",
       ],

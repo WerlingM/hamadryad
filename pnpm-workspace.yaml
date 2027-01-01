@@ -8,3 +8,8 @@ allowBuilds:
   '@prisma/engines': false
   esbuild: false
   prisma: false
+# Fixed versions of packages whose parents still ask for vulnerable ones. Remove each once its
+# parent has caught up: `pnpm why <package>` shows who needs it.
+overrides:
+  '@graphql-tools/utils@<12.0.2': ^12.0.2
+  'graphql-config>minimatch': ^11.0.8
