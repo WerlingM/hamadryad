@@ -119,4 +119,4 @@ See [Deployment](deployment.md) for running the full stack (including the web/ap
 
 ## Backlog
 
-See [Backlog](backlog.md) for future tasks and ideas not yet scheduled in the [roadmap](../../plan.md).
+Future tasks and ideas not yet scheduled in the [roadmap](../../plan.md) are [GitHub issues](https://github.com/WerlingM/hamadryad/issues), labeled by area. When one is scheduled, mention it in the sprint's plan, and close it from the pull request that finishes it ("Closes #14").

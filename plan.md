@@ -952,7 +952,7 @@ Also added: a Reports link in the header, a printable whole-year view of the cal
 **Goal:** Every species has a plan symbol, ready to draw in the style of the [Wild Ones native garden designs](https://nativegardendesigns.wildones.org/) (the flat, top-down Minneapolis and Richmond sheets).
 
 - Catalog fields: bloom color, plant form (tree, shrub, forb, grass, sedge, fern, groundcover, vine), and an optional symbol override (pattern and color)
-- Native status (native, non-native, invasive) from the [backlog](docs/developer-guide/backlog.md)
+- Native status (native, non-native, invasive) from the backlog
 - Shared symbol module: builds a species' symbol from its form, bloom color and mature spread, with sensible defaults when fields are blank; used by both the map and the printed sheet
 - Symbol preview on the species form, card and detail page
 - Seed data filled in for the seeded catalog
