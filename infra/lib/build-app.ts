@@ -15,11 +15,14 @@ import { AlertsStack } from './alerts-stack';
 import { AuthStack } from './auth-stack';
 import { BaselineStack } from './baseline-stack';
 import { DatabaseStack } from './database-stack';
+import { EdgeStack } from './edge-stack';
 import { boundaryPolicyName } from './execution-policy';
 import { FoundationStack } from './foundation-stack';
 import { NetworkStack } from './network-stack';
 import { OrganizationStack } from './organization-stack';
+import { ServiceStack } from './service-stack';
 import { StorageStack } from './storage-stack';
+import { TasksStack } from './tasks-stack';
 
 /**
  * Stacks a person deploys with their own SSO credentials. They don't use the CDK bootstrap
@@ -86,7 +89,7 @@ export function buildApp(app = new App()): App {
       stackName: 'hamadryad-access',
       environment: name,
     });
-    new FoundationStack(app, `${name}-foundation`, {
+    const foundation = new FoundationStack(app, `${name}-foundation`, {
       ...automated(account),
       stackName: 'hamadryad-foundation',
       config,
@@ -102,7 +105,7 @@ export function buildApp(app = new App()): App {
       cidr: config.vpcCidr,
       logBucket: storage.logBucket,
     });
-    new DatabaseStack(app, `${name}-database`, {
+    const { database } = new DatabaseStack(app, `${name}-database`, {
       ...automated(account),
       stackName: 'hamadryad-database',
       config: config.database,
@@ -114,12 +117,49 @@ export function buildApp(app = new App()): App {
       stackName: 'hamadryad-alerts',
       alertEmail,
     });
-    new AuthStack(app, `${name}-auth`, {
+    const auth = new AuthStack(app, `${name}-auth`, {
       ...automated(account),
       stackName: 'hamadryad-auth',
       config: config.auth,
       domain: config.domain,
       configurationSetName: alerts.configurationSet.configurationSetName,
+    });
+    const tasks = new TasksStack(app, `${name}-tasks`, {
+      ...automated(account),
+      stackName: 'hamadryad-tasks',
+      vpc: network.vpc,
+      repository: storage.apiRepository,
+      database,
+      logRetentionDays: config.logRetentionDays,
+    });
+    const service = new ServiceStack(app, `${name}-service`, {
+      ...automated(account),
+      stackName: 'hamadryad-service',
+      domain: config.domain,
+      vpc: network.vpc,
+      apiSecurityGroup: network.apiSecurityGroup,
+      cluster: tasks.cluster,
+      repository: storage.apiRepository,
+      database,
+      appLoginSecret: tasks.appLoginSecret,
+      photoBucket: storage.photoBucket,
+      logBucket: storage.logBucket,
+      certificate: foundation.certificate,
+      signIn: { ...auth.signIn, url: `https://auth.${config.domain}` },
+      logRetentionDays: config.logRetentionDays,
+    });
+    new EdgeStack(app, `${name}-edge`, {
+      ...automated(account),
+      stackName: 'hamadryad-edge',
+      domain: config.domain,
+      zone: foundation.zone,
+      certificate: foundation.certificate,
+      webBucket: storage.webBucket,
+      logBucket: storage.logBucket,
+      loadBalancer: service.loadBalancer,
+      userPoolId: auth.signIn.userPoolId,
+      webConfig: config.webConfig,
+      logRetentionDays: config.logRetentionDays,
     });
   }
   return app;

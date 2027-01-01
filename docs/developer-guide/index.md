@@ -48,7 +48,7 @@ apps/
       gql/graphql.ts      generated types + Apollo hooks — do not hand-edit
 docs/                   this documentation
 infra/                  AWS infrastructure (CDK): config/ per-environment settings, lib/ stacks, test/ template checks
-scripts/                backup.sh and restore.sh for the production stack (see Deployment); cognito-env.sh for sign-in settings; invite-user.sh to add people
+scripts/                backup.sh and restore.sh for the production stack (see Deployment); cognito-env.sh for sign-in settings; invite-user.sh to add people; deploy.sh and run-task.sh for AWS
 codegen.ts               GraphQL Code Generator config (root — spans both apps)
 docker-compose.yml       production compose (db + api + web)
 docker-compose.dev.yml   dev override (db only; api/web run locally with hot reload)
@@ -115,7 +115,7 @@ Bed drawing, plant arranging, and the site and irrigation editors each create th
 
 ## Deployment
 
-See [Deployment](deployment.md) for running the full stack (including the web/api containers) via `podman compose`: first deploy, seeding, upgrades, rate limits, and backups. The [AWS deployment plan](aws-deployment-plan.md) covers the move to AWS (Sprints 14–21), and [AWS account and domain setup](aws-account-setup.md) has the one-time setup steps.
+See [Deployment](deployment.md) for running the full stack (including the web/api containers) via `podman compose`: first deploy, seeding, upgrades, rate limits, and backups. To deploy to AWS, see [Deploying to AWS](aws-deploy.md). The [AWS deployment plan](aws-deployment-plan.md) covers the move to AWS (Sprints 14–21), and [AWS account and domain setup](aws-account-setup.md) has the one-time setup steps.
 
 ## Backlog
 

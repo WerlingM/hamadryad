@@ -25,6 +25,8 @@ export interface DatabaseStackProps extends StackProps {
 
 /** The database. PostGIS comes with RDS; the app's first migration turns it on. */
 export class DatabaseStack extends Stack {
+  readonly database: DatabaseInstance;
+
   /**
    * Creates the database, its parameter group and its security group.
    *
@@ -73,6 +75,8 @@ export class DatabaseStack extends Stack {
       deletionProtection: config.deletionProtection,
       removalPolicy: RemovalPolicy.SNAPSHOT,
     });
+
+    this.database = database;
 
     new CfnOutput(this, 'DatabaseEndpoint', { value: database.dbInstanceEndpointAddress });
     new CfnOutput(this, 'DatabaseSecretArn', { value: database.secret!.secretArn });

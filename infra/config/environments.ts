@@ -4,6 +4,8 @@
  * Values that must stay out of the public repository are in settings.ts.
  */
 
+import type { RuntimeConfig } from '../../apps/web/config/runtimeConfig';
+
 export type EnvironmentName = 'dev' | 'prod';
 
 export interface DatabaseConfig {
@@ -33,6 +35,8 @@ export interface EnvironmentConfig {
   logRetentionDays: number;
   database: DatabaseConfig;
   auth: AuthConfig;
+  /** Map providers, if they differ from local development's (apps/web/public/config.json). */
+  webConfig?: RuntimeConfig;
 }
 
 /** The dev zone's name servers: the NameServers output of the dev foundation stack. */

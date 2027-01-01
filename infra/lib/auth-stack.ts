@@ -31,6 +31,9 @@ export interface AuthStackProps extends StackProps {
 
 /** The user pool. Kept if the stack is deleted, because accounts can't be recreated. */
 export class AuthStack extends Stack {
+  /** What the API needs to sign people in. */
+  readonly signIn: { userPoolId: string; clientId: string; clientSecret: Secret };
+
   /**
    * Creates the user pool, sign-in pages and API client.
    *
@@ -130,6 +133,8 @@ export class AuthStack extends Stack {
       description: 'Secret the API uses with the Cognito client',
       secretStringValue: SecretValue.resourceAttribute(cfnClient.attrClientSecret),
     });
+
+    this.signIn = { userPoolId: pool.userPoolId, clientId: client.userPoolClientId, clientSecret };
 
     new CfnOutput(this, 'UserPoolId', { value: pool.userPoolId });
     new CfnOutput(this, 'ClientId', { value: client.userPoolClientId });
