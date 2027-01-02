@@ -166,10 +166,10 @@ The web app is built once and the same build is promoted from dev to prod.
 
 | Workflow | Trigger | What it does |
 |---|---|---|
-| `ci` | Every pull request | Runs typecheck and the build, builds the images (without pushing them), and runs `cdk synth`. It has no AWS access. |
+| `ci` | Every pull request, and before each dev deployment | Runs typecheck, the tests and the build, builds the images (without pushing them), and runs `cdk synth`. It has no AWS access. |
 | `deploy-dev` | Push to `main`, through the `dev` GitHub environment | Builds the ARM images, pushes them to dev ECR with the commit SHA as the tag, uploads the web build, checks for unapplied migrations, deploys CDK and the ECS service, and clears the CloudFront cache |
 | `release-prod` | A `v*` tag, with approval in the `prod` GitHub environment | Copies the tested images to prod ECR by digest, so it's exactly the same image, then does the same steps as dev against prod |
-| `migrate` / `seed` | Started by hand, from `main` for dev or from the release's `v*` tag for prod | Runs the one-off ECS task. Prod needs approval. |
+| `database` (migrate, seed and similar) | Started by hand, from `main` for dev or from the release's `v*` tag for prod | Runs the one-off ECS task. Prod needs approval. |
 
 - **Image registries:** each account has its own ECR, with scanning when an image is pushed and old images cleaned up automatically.
 - **Dependencies:** Dependabot keeps GitHub Actions and npm packages up to date.
@@ -188,9 +188,10 @@ The repository is public and on GitHub's free plan. That suits this pipeline: st
   - Each deploy role's trust policy matches the full OIDC subject (repository and environment) and the audience, with no wildcards.
   - The repository opts in to GitHub's immutable subject format, which includes its numeric owner and repository IDs, so nobody can gain access by reusing its name.
 - **CDK permissions are limited:** by default, CDK's bootstrap lets CloudFormation act as an administrator, which would make any deploy role an administrator too. Both accounts are bootstrapped with a custom execution policy covering only the services this plan uses. Roles created by a deployment must carry a permissions boundary with the same limits.
+- **Data is protected from deployments:** a stack policy makes AWS refuse updates that would delete or replace the database, user pool, buckets, image registry or DNS zone.
 - **The pipeline can't change its own access:** the deploy roles, their policies and the security baseline are in stacks that only a person can deploy, through single sign-on.
 - **Builds and deploys are separate jobs:**
-  - Dependencies are installed and the app is built in a job without AWS access. Only the deploy job can request an AWS login (`id-token: write`).
+  - The app's dependencies are installed and it's built in jobs without AWS access. Only the deploy job can request an AWS login (`id-token: write`), and the only packages it installs are CDK's.
   - Third-party actions are pinned to full commit SHAs, which Dependabot updates.
 - **Logs are treated as public:** workflows don't print secrets, database contents or full `cdk diff` output, and don't upload them as artifacts.
 - **The repository is protected:**
@@ -376,7 +377,7 @@ Each sprint ends with something working and documented. Steps marked *(manual)* 
 
 ### Sprint 20 — CI/CD
 
-- The `ci`, `deploy-dev`, `release-prod`, `migrate` and `seed` workflows and the unapplied-migrations check, following the [Pipeline security](#pipeline-security) rules.
+- The `ci`, `deploy-dev`, `release-prod` and `database` workflows and the unapplied-migrations check, following the [Pipeline security](#pipeline-security) rules.
 - Make `ci` a required check on `main`.
 - ECR scanning and automatic cleanup of old images; Dependabot.
 - Docs: the release process, including how to ship schema changes safely.

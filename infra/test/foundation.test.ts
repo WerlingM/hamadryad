@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Match } from 'aws-cdk-lib/assertions';
 import { accounts } from '../config/settings';
+import { pullActions } from '../lib/deploy-role-policy';
 import { guardrailPolicy } from '../lib/organization-policies';
 import { app, template } from './templates';
 
@@ -38,6 +39,34 @@ for (const environment of ['dev', 'prod']) {
     });
   });
 }
+
+test('deploy roles have no broad permissions', () => {
+  // AWS doesn't support limiting these to a resource.
+  const unlimited = ['ecr:GetAuthorizationToken', 'ecs:DescribeTaskDefinition'];
+  for (const environment of ['dev', 'prod']) {
+    const policies = Object.values(template(`${environment}-access`).findResources('AWS::IAM::Policy'));
+    assert.equal(policies.length, 1);
+    for (const { Action, Resource } of policies[0].Properties.PolicyDocument.Statement) {
+      const actions = [Action].flat();
+      assert.ok(actions.every((action: string) => !action.includes('*')), `${actions}`);
+      if (Resource === '*') assert.ok(actions.every((action: string) => unlimited.includes(action)), `${actions}`);
+    }
+  }
+});
+
+test("prod can copy dev's images but not change them, and dev can't read prod's", () => {
+  const registry = (account: string) => `:${account}:repository/hamadryad-api`;
+  const copy = (environment: string) =>
+    Object.values(template(`${environment}-access`).findResources('AWS::IAM::Policy'))
+      .flatMap((policy) => policy.Properties.PolicyDocument.Statement)
+      .filter((statement) => JSON.stringify(statement.Resource).includes(registry(environment === 'prod' ? accounts.dev : accounts.prod)));
+  assert.equal(copy('dev').length, 0);
+  assert.deepEqual(copy('prod').map((statement) => statement.Action), [pullActions]);
+  template('dev-storage').hasResourceProperties('AWS::ECR::Repository', {
+    RepositoryPolicyText: { Statement: [Match.objectLike({ Action: pullActions })] },
+  });
+  template('prod-storage').hasResourceProperties('AWS::ECR::Repository', { RepositoryPolicyText: Match.absent() });
+});
 
 test('stacks a person deploys use no bootstrap roles', () => {
   const manual = app.synth().stacks.filter((stack) => /-(baseline|organization|access)$/.test(stack.id));

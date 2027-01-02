@@ -5,12 +5,15 @@
 
 import { CfnOutput, Duration, Stack, StackProps } from 'aws-cdk-lib';
 import { Repository, TagMutability, TagStatus } from 'aws-cdk-lib/aws-ecr';
-import { PolicyStatement, ServicePrincipal } from 'aws-cdk-lib/aws-iam';
+import { AccountPrincipal, PolicyStatement, ServicePrincipal } from 'aws-cdk-lib/aws-iam';
 import { BlockPublicAccess, Bucket, BucketEncryption, BucketProps } from 'aws-cdk-lib/aws-s3';
 import { Construct } from 'constructs';
+import { pullActions } from './deploy-role-policy';
 
 export interface StorageStackProps extends StackProps {
   logRetentionDays: number;
+  /** Another account that may copy images from this one's registry. */
+  imageReaderAccount?: string;
 }
 
 /** Settings every bucket shares. Buckets are kept if the stack is deleted, which is CDK's default. */
@@ -33,7 +36,7 @@ export class StorageStack extends Stack {
    *
    * @param scope - App or construct that contains the stack.
    * @param id - Name of the stack within the app.
-   * @param props - Stack properties and how long logs are kept.
+   * @param props - Stack properties, how long logs are kept, and who else may read images.
    */
   constructor(scope: Construct, id: string, props: StorageStackProps) {
     super(scope, id, props);
@@ -90,6 +93,16 @@ export class StorageStack extends Stack {
         { rulePriority: 2, tagStatus: TagStatus.ANY, maxImageCount: 20 },
       ],
     });
+
+    if (props.imageReaderAccount) {
+      this.apiRepository.addToResourcePolicy(
+        new PolicyStatement({
+          sid: 'CopyImages',
+          principals: [new AccountPrincipal(props.imageReaderAccount)],
+          actions: pullActions,
+        }),
+      );
+    }
 
     new CfnOutput(this, 'PhotoBucketName', { value: this.photoBucket.bucketName });
     new CfnOutput(this, 'WebBucketName', { value: this.webBucket.bucketName });

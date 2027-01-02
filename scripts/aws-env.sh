@@ -10,3 +10,14 @@ output() {
   aws cloudformation describe-stacks --stack-name "hamadryad-$1" \
     --query "Stacks[0].Outputs[?OutputKey=='$2'].OutputValue" --output text
 }
+
+# Print a message that GitHub also shows on the run's summary page.
+warn() {
+  if [ -n "${GITHUB_ACTIONS:-}" ]; then echo "::warning::$*"; else echo "Warning: $*" >&2; fi
+}
+
+# The same for an error, then stop.
+fail() {
+  if [ -n "${GITHUB_ACTIONS:-}" ]; then echo "::error::$*"; else echo "$*" >&2; fi
+  exit 1
+}
