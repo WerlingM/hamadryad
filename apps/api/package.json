@@ -21,7 +21,7 @@
     "@pothos/core": "^4.18.2",
     "@pothos/plugin-prisma": "^4.18.0",
     "@pothos/plugin-scope-auth": "^4.6.0",
-    "@prisma/client": "^5.22.0",
+    "@prisma/client": "^7.10.1",
     "aws-jwt-verify": "^5.2.1",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",

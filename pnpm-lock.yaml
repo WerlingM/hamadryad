@@ -47,13 +47,13 @@ importers:
         version: 4.18.2(graphql@16.16.0)
       '@pothos/plugin-prisma':
         specifier: ^4.18.0
-        version: 4.18.0(@pothos/core@4.18.2(graphql@16.16.0))(@prisma/client@5.22.0(prisma@5.22.0))(graphql@16.16.0)
+        version: 4.18.0(@pothos/core@4.18.2(graphql@16.16.0))(@prisma/client@7.10.1(prisma@5.22.0)(typescript@5.9.3))(graphql@16.16.0)
       '@pothos/plugin-scope-auth':
         specifier: ^4.6.0
         version: 4.6.0(@pothos/core@4.18.2(graphql@16.16.0))(graphql@16.16.0)
       '@prisma/client':
-        specifier: ^5.22.0
-        version: 5.22.0(prisma@5.22.0)
+        specifier: ^7.10.1
+        version: 7.10.1(prisma@5.22.0)(typescript@5.9.3)
       aws-jwt-verify:
         specifier: ^5.2.1
         version: 5.2.1
@@ -111,10 +111,10 @@ importers:
         version: 3.14.1(@types/react@19.3.4)(graphql-ws@6.5.0(graphql@16.16.0)(ws@8.23.4))(graphql@16.16.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@fontsource/alegreya':
         specifier: ^6.0.0
-        version: 6.0.2
+        version: 6.0.0
       '@fontsource/alegreya-sans':
         specifier: ^6.0.0
-        version: 6.0.2
+        version: 6.0.0
       graphql:
         specifier: ^16.16.0
         version: 16.16.0
@@ -669,11 +669,11 @@ packages:
   '@fastify/busboy@3.2.7':
     resolution: {integrity: sha512-IVR+ecpSAJX1VOn0VsDccT8dIqgekrpzxgDrZxdZoz+DCYh3OyYyaBS52zsz+qu6ruPeMrFo2fjZoMvp8SLYnQ==}
 
-  '@fontsource/alegreya-sans@6.0.2':
-    resolution: {integrity: sha512-SyUKcLGB7xQSEvB6SwToAGcVvTfSXo4KoZvUraBn6TyGE6OJRLotlLdyC9Lz1r3uDSdxRY1TrXo1NBQYg1KIeg==}
+  '@fontsource/alegreya-sans@6.0.0':
+    resolution: {integrity: sha512-+HagFmZWHBMlJZOAxfVX1iSoqzj+ihSvZwKOr2+qo1Z3rkgBPQ4HJwW1TSflBWZ9kkaTl3C6byodlB/zKXk5eA==}
 
-  '@fontsource/alegreya@6.0.2':
-    resolution: {integrity: sha512-yuIrSgA9fekScOR1A3X2ZVI28FRYqwnfmb1CIVxyuQViGMUpA7QJmO4/vvSZgdya1UrAof4vS1jGjxLG0osCbg==}
+  '@fontsource/alegreya@6.0.0':
+    resolution: {integrity: sha512-3S0yKCeJ2TL7MR7yF3m0ChsmLbf11yNUfyMagty5gSmGYbCZFVyLv9NGBhOpw84DQy2PoGfWmKOWT+E8bXKxig==}
 
   '@graphql-codegen/add@8.0.0':
     resolution: {integrity: sha512-V6P890QPPvafeKM+uU+3u4NAqpGmtcWE5tHYl7KPjvlUKul4g5Ou4uKvTrlVchM3aR2E4LgX4dR7K9lPxDJntQ==}
@@ -1164,13 +1164,19 @@ packages:
       '@pothos/core': '*'
       graphql: ^16.10.0 || ^17.0.0
 
-  '@prisma/client@5.22.0':
-    resolution: {integrity: sha512-M0SVXfyHnQREBKxCgyo7sffrKttwE6R8PMq330MIUF0pTwjUhLbW84pFDlf06B27XyCR++VtjugEnIHdr07SVA==}
-    engines: {node: '>=16.13'}
+  '@prisma/client-runtime-utils@7.10.1':
+    resolution: {integrity: sha512-AzoATVIgmO3lcZfM443+9SI7+cyLMW2+Psw4op8WQHpHvHCX//CKxv8fwhiL0yGWF8DjdQrFewxrZo5McBdB8g==}
+
+  '@prisma/client@7.10.1':
+    resolution: {integrity: sha512-5tgAbFGh//zVOC6WPNVgziOErJHYkUE+wmqCwbIyq6IrTXUYtv9y2iBFGh/Owo99Mx0+cr0j1FOrxkYBMuyhaQ==}
+    engines: {node: ^20.19 || ^22.12 || >=24.0}
     peerDependencies:
       prisma: '*'
+      typescript: '>=5.4.0'
     peerDependenciesMeta:
       prisma:
+        optional: true
+      typescript:
         optional: true
 
   '@prisma/debug@5.22.0':
@@ -3531,9 +3537,9 @@ snapshots:
 
   '@fastify/busboy@3.2.7': {}
 
-  '@fontsource/alegreya-sans@6.0.2': {}
+  '@fontsource/alegreya-sans@6.0.0': {}
 
-  '@fontsource/alegreya@6.0.2': {}
+  '@fontsource/alegreya@6.0.0': {}
 
   '@graphql-codegen/add@8.0.0(graphql@16.16.0)':
     dependencies:
@@ -4142,11 +4148,11 @@ snapshots:
     dependencies:
       graphql: 16.16.0
 
-  '@pothos/plugin-prisma@4.18.0(@pothos/core@4.18.2(graphql@16.16.0))(@prisma/client@5.22.0(prisma@5.22.0))(graphql@16.16.0)':
+  '@pothos/plugin-prisma@4.18.0(@pothos/core@4.18.2(graphql@16.16.0))(@prisma/client@7.10.1(prisma@5.22.0)(typescript@5.9.3))(graphql@16.16.0)':
     dependencies:
       '@pothos/core': 4.18.2(graphql@16.16.0)
       '@pothos/selection-mapper': 0.3.1(@pothos/core@4.18.2(graphql@16.16.0))(graphql@16.16.0)
-      '@prisma/client': 5.22.0(prisma@5.22.0)
+      '@prisma/client': 7.10.1(prisma@5.22.0)(typescript@5.9.3)
       '@prisma/generator-helper': 7.10.1
       graphql: 16.16.0
 
@@ -4160,9 +4166,14 @@ snapshots:
       '@pothos/core': 4.18.2(graphql@16.16.0)
       graphql: 16.16.0
 
-  '@prisma/client@5.22.0(prisma@5.22.0)':
+  '@prisma/client-runtime-utils@7.10.1': {}
+
+  '@prisma/client@7.10.1(prisma@5.22.0)(typescript@5.9.3)':
+    dependencies:
+      '@prisma/client-runtime-utils': 7.10.1
     optionalDependencies:
       prisma: 5.22.0
+      typescript: 5.9.3
 
   '@prisma/debug@5.22.0': {}
 
