@@ -18,7 +18,7 @@ COPY apps/web ./apps/web
 RUN pnpm --filter @hamadryad/web run build
 
 # ── Stage 2: nginx runner ─────────────────────────────────────────────────────
-FROM docker.io/library/nginx:1.30-alpine AS runner
+FROM docker.io/library/nginx:1.31-alpine AS runner
 
 RUN rm /etc/nginx/conf.d/default.conf
 
