@@ -76,8 +76,8 @@ importers:
         specifier: ^2.0.1
         version: 2.0.1(graphql@16.16.0)
       helmet:
-        specifier: ^7.2.0
-        version: 7.2.0
+        specifier: ^9.0.0
+        version: 9.0.0
       prisma:
         specifier: ^5.22.0
         version: 5.22.0
@@ -111,10 +111,10 @@ importers:
         version: 3.14.1(@types/react@19.3.4)(graphql-ws@6.5.0(graphql@16.16.0)(ws@8.23.4))(graphql@16.16.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@fontsource/alegreya':
         specifier: ^6.0.0
-        version: 6.0.2
+        version: 6.0.0
       '@fontsource/alegreya-sans':
         specifier: ^6.0.0
-        version: 6.0.2
+        version: 6.0.0
       graphql:
         specifier: ^16.16.0
         version: 16.16.0
@@ -669,11 +669,11 @@ packages:
   '@fastify/busboy@3.2.7':
     resolution: {integrity: sha512-IVR+ecpSAJX1VOn0VsDccT8dIqgekrpzxgDrZxdZoz+DCYh3OyYyaBS52zsz+qu6ruPeMrFo2fjZoMvp8SLYnQ==}
 
-  '@fontsource/alegreya-sans@6.0.2':
-    resolution: {integrity: sha512-SyUKcLGB7xQSEvB6SwToAGcVvTfSXo4KoZvUraBn6TyGE6OJRLotlLdyC9Lz1r3uDSdxRY1TrXo1NBQYg1KIeg==}
+  '@fontsource/alegreya-sans@6.0.0':
+    resolution: {integrity: sha512-+HagFmZWHBMlJZOAxfVX1iSoqzj+ihSvZwKOr2+qo1Z3rkgBPQ4HJwW1TSflBWZ9kkaTl3C6byodlB/zKXk5eA==}
 
-  '@fontsource/alegreya@6.0.2':
-    resolution: {integrity: sha512-yuIrSgA9fekScOR1A3X2ZVI28FRYqwnfmb1CIVxyuQViGMUpA7QJmO4/vvSZgdya1UrAof4vS1jGjxLG0osCbg==}
+  '@fontsource/alegreya@6.0.0':
+    resolution: {integrity: sha512-3S0yKCeJ2TL7MR7yF3m0ChsmLbf11yNUfyMagty5gSmGYbCZFVyLv9NGBhOpw84DQy2PoGfWmKOWT+E8bXKxig==}
 
   '@graphql-codegen/add@8.0.0':
     resolution: {integrity: sha512-V6P890QPPvafeKM+uU+3u4NAqpGmtcWE5tHYl7KPjvlUKul4g5Ou4uKvTrlVchM3aR2E4LgX4dR7K9lPxDJntQ==}
@@ -2019,9 +2019,9 @@ packages:
   header-case@2.0.4:
     resolution: {integrity: sha512-H/vuk5TEEVZwrR0lp2zed9OCo1uAILMlx0JEMgC26rzyJJ3N1v6XkwHHXJQdR2doSjcGPM6OKPYoJgf0plJ11Q==}
 
-  helmet@7.2.0:
-    resolution: {integrity: sha512-ZRiwvN089JfMXokizgqEPXsl2Guk094yExfoDXR0cBYWxtBbaSww/w+vT4WEJsBW2iTUi1GgZ6swmoug3Oy4Xw==}
-    engines: {node: '>=16.0.0'}
+  helmet@9.0.0:
+    resolution: {integrity: sha512-qUB7OsI+3U0xCSYLJZE10TwIwG+I87WtJYUhSc/A/uEiWMYW8y425Ey8OODnZXm+P8WCr8qdtWEMHnH2D/bgfg==}
+    engines: {node: '>=22.0.0'}
 
   hoist-non-react-statics@3.3.2:
     resolution: {integrity: sha512-/gGivxi8JPKWNm/W0jSmzcMPpfpPLc3dY/6GxhX2hQ9iGj3aDfklV4ET7NjKpSinLpJ5vafa9iiGIEZg10SfBw==}
@@ -3531,9 +3531,9 @@ snapshots:
 
   '@fastify/busboy@3.2.7': {}
 
-  '@fontsource/alegreya-sans@6.0.2': {}
+  '@fontsource/alegreya-sans@6.0.0': {}
 
-  '@fontsource/alegreya@6.0.2': {}
+  '@fontsource/alegreya@6.0.0': {}
 
   '@graphql-codegen/add@8.0.0(graphql@16.16.0)':
     dependencies:
@@ -5002,7 +5002,7 @@ snapshots:
       capital-case: 1.0.4
       tslib: 2.9.1
 
-  helmet@7.2.0: {}
+  helmet@9.0.0: {}
 
   hoist-non-react-statics@3.3.2:
     dependencies:
