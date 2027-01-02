@@ -37,8 +37,8 @@ importers:
         specifier: ^5.5.5
         version: 5.5.5(graphql@16.16.0)
       '@as-integrations/express4':
-        specifier: ^1.1.2
-        version: 1.1.2(@apollo/server@5.5.5(graphql@16.16.0))(express@4.22.3)
+        specifier: ^2.0.0
+        version: 2.0.0(@apollo/server@5.5.5(graphql@16.16.0))(express@4.22.3)
       '@aws-sdk/client-s3':
         specifier: ^3.1200.0
         version: 3.1200.0
@@ -111,10 +111,10 @@ importers:
         version: 3.14.1(@types/react@19.3.4)(graphql-ws@6.5.0(graphql@16.16.0)(ws@8.23.4))(graphql@16.16.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@fontsource/alegreya':
         specifier: ^6.0.0
-        version: 6.0.2
+        version: 6.0.0
       '@fontsource/alegreya-sans':
         specifier: ^6.0.0
-        version: 6.0.2
+        version: 6.0.0
       graphql:
         specifier: ^16.16.0
         version: 16.16.0
@@ -313,11 +313,11 @@ packages:
     peerDependencies:
       graphql: '*'
 
-  '@as-integrations/express4@1.1.2':
-    resolution: {integrity: sha512-PGeMcwoOKdYnZ4LtsmM7aLNoel3tbK8wKnfyahdRau1qb7wLbuaXB35zg3w34Ov4bm3WJtO3yzd8Bw5jVE+aIQ==}
-    engines: {node: '>=20'}
+  '@as-integrations/express4@2.0.0':
+    resolution: {integrity: sha512-JVInyUxAr9SRsqHcFy1yneg0sXrujXP3qffza4XAu27XCVntALLF9Lwe8WBDZUKD4ziB/knayopnc0bNtBjX7A==}
+    engines: {node: '>=22.18'}
     peerDependencies:
-      '@apollo/server': ^4.0.0 || ^5.0.0
+      '@apollo/server': ^6.0.0
       express: ^4.0.0
 
   '@aws-cdk/asset-awscli-v1@2.2.298':
@@ -669,11 +669,11 @@ packages:
   '@fastify/busboy@3.2.7':
     resolution: {integrity: sha512-IVR+ecpSAJX1VOn0VsDccT8dIqgekrpzxgDrZxdZoz+DCYh3OyYyaBS52zsz+qu6ruPeMrFo2fjZoMvp8SLYnQ==}
 
-  '@fontsource/alegreya-sans@6.0.2':
-    resolution: {integrity: sha512-SyUKcLGB7xQSEvB6SwToAGcVvTfSXo4KoZvUraBn6TyGE6OJRLotlLdyC9Lz1r3uDSdxRY1TrXo1NBQYg1KIeg==}
+  '@fontsource/alegreya-sans@6.0.0':
+    resolution: {integrity: sha512-+HagFmZWHBMlJZOAxfVX1iSoqzj+ihSvZwKOr2+qo1Z3rkgBPQ4HJwW1TSflBWZ9kkaTl3C6byodlB/zKXk5eA==}
 
-  '@fontsource/alegreya@6.0.2':
-    resolution: {integrity: sha512-yuIrSgA9fekScOR1A3X2ZVI28FRYqwnfmb1CIVxyuQViGMUpA7QJmO4/vvSZgdya1UrAof4vS1jGjxLG0osCbg==}
+  '@fontsource/alegreya@6.0.0':
+    resolution: {integrity: sha512-3S0yKCeJ2TL7MR7yF3m0ChsmLbf11yNUfyMagty5gSmGYbCZFVyLv9NGBhOpw84DQy2PoGfWmKOWT+E8bXKxig==}
 
   '@graphql-codegen/add@8.0.0':
     resolution: {integrity: sha512-V6P890QPPvafeKM+uU+3u4NAqpGmtcWE5tHYl7KPjvlUKul4g5Ou4uKvTrlVchM3aR2E4LgX4dR7K9lPxDJntQ==}
@@ -3137,7 +3137,7 @@ snapshots:
       immutable: 5.2.1
       invariant: 2.2.4
 
-  '@as-integrations/express4@1.1.2(@apollo/server@5.5.5(graphql@16.16.0))(express@4.22.3)':
+  '@as-integrations/express4@2.0.0(@apollo/server@5.5.5(graphql@16.16.0))(express@4.22.3)':
     dependencies:
       '@apollo/server': 5.5.5(graphql@16.16.0)
       express: 4.22.3
@@ -3531,9 +3531,9 @@ snapshots:
 
   '@fastify/busboy@3.2.7': {}
 
-  '@fontsource/alegreya-sans@6.0.2': {}
+  '@fontsource/alegreya-sans@6.0.0': {}
 
-  '@fontsource/alegreya@6.0.2': {}
+  '@fontsource/alegreya@6.0.0': {}
 
   '@graphql-codegen/add@8.0.0(graphql@16.16.0)':
     dependencies:
