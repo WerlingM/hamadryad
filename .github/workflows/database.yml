@@ -35,6 +35,5 @@ jobs:
           mask-aws-account-id: true
       - run: scripts/run-task.sh "$ENVIRONMENT" "$TASK"
         env:
-          AWS_PROFILE: ""
           ENVIRONMENT: ${{ github.ref_type == 'tag' && 'prod' || 'dev' }}
           TASK: ${{ inputs.task }}
