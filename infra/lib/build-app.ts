@@ -18,6 +18,7 @@ import { DatabaseStack } from './database-stack';
 import { EdgeStack } from './edge-stack';
 import { boundaryPolicyName } from './execution-policy';
 import { FoundationStack } from './foundation-stack';
+import { MonitoringStack } from './monitoring-stack';
 import { NetworkStack } from './network-stack';
 import { OrganizationStack } from './organization-stack';
 import { ServiceStack } from './service-stack';
@@ -151,7 +152,7 @@ export function buildApp(app = new App()): App {
       signIn: { ...auth.signIn, url: `https://auth.${config.domain}` },
       logRetentionDays: config.logRetentionDays,
     });
-    new EdgeStack(app, `${name}-edge`, {
+    const { distribution } = new EdgeStack(app, `${name}-edge`, {
       ...automated(account),
       stackName: 'hamadryad-edge',
       domain: config.domain,
@@ -163,6 +164,17 @@ export function buildApp(app = new App()): App {
       userPoolId: auth.signIn.userPoolId,
       webConfig: config.webConfig,
       logRetentionDays: config.logRetentionDays,
+    });
+    new MonitoringStack(app, `${name}-monitoring`, {
+      ...automated(account),
+      stackName: 'hamadryad-monitoring',
+      domain: config.domain,
+      topic: alerts.topic,
+      distribution,
+      loadBalancer: service.loadBalancer,
+      targets: service.targets,
+      service: service.service,
+      database,
     });
   }
   return app;
