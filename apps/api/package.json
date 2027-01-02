@@ -27,7 +27,7 @@
     "cors": "^2.8.6",
     "dataloader": "^2.2.3",
     "express": "^4.22.3",
-    "graphql": "^16.16.0",
+    "graphql": "^17.1.0",
     "graphql-scalars": "^2.0.1",
     "helmet": "^9.0.0",
     "prisma": "^5.22.0",
