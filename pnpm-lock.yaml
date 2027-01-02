@@ -113,8 +113,8 @@ importers:
         specifier: ^5.3.1
         version: 5.3.1
       '@fontsource/alegreya-sans':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.0.0
+        version: 6.0.0
       graphql:
         specifier: ^16.16.0
         version: 16.16.0
@@ -719,8 +719,8 @@ packages:
   '@fastify/busboy@3.2.7':
     resolution: {integrity: sha512-IVR+ecpSAJX1VOn0VsDccT8dIqgekrpzxgDrZxdZoz+DCYh3OyYyaBS52zsz+qu6ruPeMrFo2fjZoMvp8SLYnQ==}
 
-  '@fontsource/alegreya-sans@5.3.1':
-    resolution: {integrity: sha512-EH/iPckWBdlqaMAmm3nnr8JSa/7uFQ+3SzEpSM9ATPz7tHI06Ik4NPkYS/U3c7SpS3GAU3LBR6i4qADLPnChKg==}
+  '@fontsource/alegreya-sans@6.0.0':
+    resolution: {integrity: sha512-+HagFmZWHBMlJZOAxfVX1iSoqzj+ihSvZwKOr2+qo1Z3rkgBPQ4HJwW1TSflBWZ9kkaTl3C6byodlB/zKXk5eA==}
 
   '@fontsource/alegreya@5.3.1':
     resolution: {integrity: sha512-KT3tcvvMKftMdxqDAwjb8j6Xy/ww/yvmbcfxKMIDeGzbG0vF4Ago7vzpIj6b8IgVWU9emOHlIowC23ZEgYRHdA==}
@@ -3635,7 +3635,7 @@ snapshots:
 
   '@fastify/busboy@3.2.7': {}
 
-  '@fontsource/alegreya-sans@5.3.1': {}
+  '@fontsource/alegreya-sans@6.0.0': {}
 
   '@fontsource/alegreya@5.3.1': {}
 
