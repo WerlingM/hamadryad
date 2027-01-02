@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@apollo/client": "^3.14.1",
-    "@fontsource/alegreya": "^5.3.1",
+    "@fontsource/alegreya": "^6.0.0",
     "@fontsource/alegreya-sans": "^5.3.1",
     "graphql": "^16.16.0",
     "lucide-react": "^1.98.0",

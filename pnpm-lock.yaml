@@ -110,8 +110,8 @@ importers:
         specifier: ^3.14.1
         version: 3.14.1(@types/react@18.3.33)(graphql-ws@6.5.0(graphql@16.16.0)(ws@8.23.4))(graphql@16.16.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@fontsource/alegreya':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.0.0
+        version: 6.0.0
       '@fontsource/alegreya-sans':
         specifier: ^5.3.1
         version: 5.3.1
@@ -722,8 +722,8 @@ packages:
   '@fontsource/alegreya-sans@5.3.1':
     resolution: {integrity: sha512-EH/iPckWBdlqaMAmm3nnr8JSa/7uFQ+3SzEpSM9ATPz7tHI06Ik4NPkYS/U3c7SpS3GAU3LBR6i4qADLPnChKg==}
 
-  '@fontsource/alegreya@5.3.1':
-    resolution: {integrity: sha512-KT3tcvvMKftMdxqDAwjb8j6Xy/ww/yvmbcfxKMIDeGzbG0vF4Ago7vzpIj6b8IgVWU9emOHlIowC23ZEgYRHdA==}
+  '@fontsource/alegreya@6.0.0':
+    resolution: {integrity: sha512-3S0yKCeJ2TL7MR7yF3m0ChsmLbf11yNUfyMagty5gSmGYbCZFVyLv9NGBhOpw84DQy2PoGfWmKOWT+E8bXKxig==}
 
   '@graphql-codegen/add@8.0.0':
     resolution: {integrity: sha512-V6P890QPPvafeKM+uU+3u4NAqpGmtcWE5tHYl7KPjvlUKul4g5Ou4uKvTrlVchM3aR2E4LgX4dR7K9lPxDJntQ==}
@@ -3637,7 +3637,7 @@ snapshots:
 
   '@fontsource/alegreya-sans@5.3.1': {}
 
-  '@fontsource/alegreya@5.3.1': {}
+  '@fontsource/alegreya@6.0.0': {}
 
   '@graphql-codegen/add@8.0.0(graphql@16.16.0)':
     dependencies:
