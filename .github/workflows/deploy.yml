@@ -84,7 +84,6 @@ jobs:
           mask-aws-account-id: true
       - name: Deploy
         env:
-          AWS_PROFILE: ""
           ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
           ENVIRONMENT: ${{ inputs.environment }}
         run: |
