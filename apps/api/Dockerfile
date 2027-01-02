@@ -28,7 +28,8 @@ COPY apps/api ./apps/api
 RUN pnpm --filter @hamadryad/api exec prisma generate
 RUN pnpm --filter @hamadryad/api run build
 RUN pnpm --filter @hamadryad/api run build:seed
-RUN pnpm --filter @hamadryad/api deploy --prod /prod/api
+# pnpm only copies a package out of a workspace with this setting on.
+RUN pnpm --config.inject-workspace-packages=true --filter @hamadryad/api deploy --prod /prod/api
 # deploy installs fresh packages, so generate the Prisma client (and Pothos's datamodel)
 # again inside them. Prisma finds the client package from the schema's folder.
 RUN cp -r /app/apps/api/prisma /prod/api/prisma \
