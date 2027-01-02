@@ -140,8 +140,8 @@ The plan builds the first two. Because the driver accepts a custom S3 address, a
 The web app is built once and the same build is promoted from dev to prod.
 
 - **The `config.json` file:**
-  - Each environment's settings come from a `config.json` that CDK writes into that environment's web bucket.
-  - It holds the map style URL, the satellite imagery URL and its attribution, and the sign-in endpoints.
+  - Each environment's settings come from a `config.json` that CloudFront answers with itself, from the CDK settings. It changes in the same deployment as the security policy, so the two can't disagree.
+  - It holds the map style URL, the satellite imagery URL and its attribution.
   - Switching map providers means changing the CDK settings and redeploying; the app doesn't need rebuilding.
 - **The Content-Security-Policy:**
   - CloudFront adds it to every response, using the same tile-provider settings, so the CSP always allows exactly the providers in use. This completes a former backlog item.
@@ -240,7 +240,7 @@ The infrastructure lives in this repository, under `infra/`, as a new workspace 
 ```
 infra/
   bin/          CDK app: one set of stacks per environment
-  lib/          stacks: organization, baseline, access, foundation (DNS, SES), storage, network, database, auth, service, edge, monitoring
+  lib/          stacks: organization, baseline, access, foundation (DNS, SES), storage, network, database, alerts, auth, tasks, service, edge, monitoring
   config/       per-environment settings (sizes, domains, tile providers, retention)
   test/         checks on the security-critical parts of the templates
 .github/workflows/
@@ -357,6 +357,8 @@ Each sprint ends with something working and documented. Steps marked *(manual)* 
   - A password reset and MFA setup both work.
 
 ### Sprint 19 — Compute and edge
+
+**Complete in dev.** Sign-in, maps, plantings, photos and plan sheets were tested in a browser at `https://dev.hamadryad.garden`. The load balancer, database and buckets refuse direct connections, and the firewall blocks sample attacks. One-off database tasks got their own stack, so a release's migrations can be checked before its API starts. How to deploy is in [Deploying to AWS](aws-deploy.md).
 
 - The ECS service and task definition:
   - ARM, with secrets injected from Secrets Manager.

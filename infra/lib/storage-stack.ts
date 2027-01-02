@@ -5,6 +5,7 @@
 
 import { CfnOutput, Duration, Stack, StackProps } from 'aws-cdk-lib';
 import { Repository, TagMutability, TagStatus } from 'aws-cdk-lib/aws-ecr';
+import { PolicyStatement, ServicePrincipal } from 'aws-cdk-lib/aws-iam';
 import { BlockPublicAccess, Bucket, BucketEncryption, BucketProps } from 'aws-cdk-lib/aws-s3';
 import { Construct } from 'constructs';
 
@@ -23,6 +24,9 @@ const privateBucket: BucketProps = {
 export class StorageStack extends Stack {
   /** Receives network, load balancer, CloudFront and firewall logs. */
   readonly logBucket: Bucket;
+  readonly photoBucket: Bucket;
+  readonly webBucket: Bucket;
+  readonly apiRepository: Repository;
 
   /**
    * Creates the buckets and the image registry.
@@ -40,7 +44,7 @@ export class StorageStack extends Stack {
     });
 
     // Versioning makes a deleted or overwritten photo recoverable for 30 days.
-    const photoBucket = new Bucket(this, 'Photos', {
+    this.photoBucket = new Bucket(this, 'Photos', {
       ...privateBucket,
       versioned: true,
       lifecycleRules: [
@@ -51,10 +55,33 @@ export class StorageStack extends Stack {
       ],
     });
 
-    const webBucket = new Bucket(this, 'Web', privateBucket);
+    this.webBucket = new Bucket(this, 'Web', privateBucket);
+
+    // Both are limited to this account rather than one distribution, which a later stack creates.
+    this.webBucket.addToResourcePolicy(
+      new PolicyStatement({
+        sid: 'ServeThroughCloudFront',
+        principals: [new ServicePrincipal('cloudfront.amazonaws.com')],
+        actions: ['s3:GetObject'],
+        resources: [this.webBucket.arnForObjects('*')],
+        conditions: { ArnLike: { 'aws:SourceArn': `arn:aws:cloudfront::${this.account}:distribution/*` } },
+      }),
+    );
+    this.logBucket.addToResourcePolicy(
+      new PolicyStatement({
+        sid: 'CloudFrontLogs',
+        principals: [new ServicePrincipal('delivery.logs.amazonaws.com')],
+        actions: ['s3:PutObject'],
+        resources: [this.logBucket.arnForObjects('cloudfront/*')],
+        conditions: {
+          StringEquals: { 'aws:SourceAccount': this.account },
+          ArnLike: { 'aws:SourceArn': `arn:aws:logs:${this.region}:${this.account}:delivery-source:*` },
+        },
+      }),
+    );
 
     // Tags are commit SHAs, so a tag must always mean the same image.
-    const apiRepository = new Repository(this, 'ApiImages', {
+    this.apiRepository = new Repository(this, 'ApiImages', {
       repositoryName: 'hamadryad-api',
       imageTagMutability: TagMutability.IMMUTABLE,
       imageScanOnPush: true,
@@ -64,8 +91,8 @@ export class StorageStack extends Stack {
       ],
     });
 
-    new CfnOutput(this, 'PhotoBucketName', { value: photoBucket.bucketName });
-    new CfnOutput(this, 'WebBucketName', { value: webBucket.bucketName });
-    new CfnOutput(this, 'ApiRepositoryUri', { value: apiRepository.repositoryUri });
+    new CfnOutput(this, 'PhotoBucketName', { value: this.photoBucket.bucketName });
+    new CfnOutput(this, 'WebBucketName', { value: this.webBucket.bucketName });
+    new CfnOutput(this, 'ApiRepositoryUri', { value: this.apiRepository.repositoryUri });
   }
 }

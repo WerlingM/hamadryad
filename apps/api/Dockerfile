@@ -4,7 +4,10 @@
 #   node seed/prisma/seed.js [--catalog-only]    load starting data
 
 # ── Stage 1: builder ──────────────────────────────────────────────────────────
-FROM docker.io/library/node:24-alpine AS builder
+# scripts/deploy.sh replaces this with the ARM build of the same image.
+ARG NODE_IMAGE=docker.io/library/node:24-alpine
+
+FROM ${NODE_IMAGE} AS builder
 
 # Prisma picks its query engine by OpenSSL version, so build where the runner will run.
 RUN apk add --no-cache openssl
@@ -31,10 +34,11 @@ RUN cp -r /app/apps/api/prisma /prod/api/prisma \
  && cd /prod/api && PATH="$PWD/node_modules/.bin:$PATH" prisma generate
 
 # ── Stage 2: runner ───────────────────────────────────────────────────────────
-FROM docker.io/library/node:24-alpine AS runner
+FROM ${NODE_IMAGE} AS runner
 
 # Prisma's engines need OpenSSL, which the alpine image leaves out.
-RUN apk add --no-cache openssl
+# The base image can be weeks behind on security fixes.
+RUN apk upgrade --no-cache && apk add --no-cache openssl
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup
 # Owned by the app user so the uploads volume, created from it, is writable.
 RUN mkdir /uploads && chown appuser:appgroup /uploads

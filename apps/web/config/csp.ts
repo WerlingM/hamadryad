@@ -1,7 +1,7 @@
 /**
  * @file Builds the web app's Content-Security-Policy from its runtime settings, so the policy
  * always allows exactly the map providers in use. The preview server sends it; on AWS,
- * CloudFront will.
+ * CloudFront does.
  */
 
 import type { RuntimeConfig } from "./runtimeConfig";

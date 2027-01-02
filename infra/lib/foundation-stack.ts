@@ -1,9 +1,10 @@
 /**
- * @file DNS and email for one environment: its public Route 53 zone, delegation to child zones,
- * and the SES identity with its DKIM, SPF and DMARC records.
+ * @file DNS, email and the HTTPS certificate for one environment: its public Route 53 zone,
+ * delegation to child zones, and the SES identity with its DKIM, SPF and DMARC records.
  */
 
 import { CfnOutput, Duration, Fn, Stack, StackProps } from 'aws-cdk-lib';
+import { Certificate, CertificateValidation } from 'aws-cdk-lib/aws-certificatemanager';
 import { NsRecord, PublicHostedZone, TxtRecord } from 'aws-cdk-lib/aws-route53';
 import { EmailIdentity, Identity } from 'aws-cdk-lib/aws-ses';
 import { Construct } from 'constructs';
@@ -15,8 +16,12 @@ export interface FoundationStackProps extends StackProps {
 
 /** An environment's DNS zone, and the SES identity that sends its email. */
 export class FoundationStack extends Stack {
+  readonly zone: PublicHostedZone;
+  /** Covers the domain and its auth. address. AWS renews it. */
+  readonly certificate: Certificate;
+
   /**
-   * Creates the DNS zone, its delegations and the email identity.
+   * Creates the DNS zone, its delegations, the email identity and the certificate.
    *
    * @param scope - App or construct that contains the stack.
    * @param id - Name of the stack within the app.
@@ -27,6 +32,7 @@ export class FoundationStack extends Stack {
     const { domain, delegatedZones } = props.config;
 
     const zone = new PublicHostedZone(this, 'Zone', { zoneName: domain });
+    this.zone = zone;
 
     for (const { name, nameServers } of delegatedZones) {
       if (nameServers.length === 0) continue;
@@ -47,6 +53,12 @@ export class FoundationStack extends Stack {
       zone,
       recordName: '_dmarc',
       values: ['v=DMARC1; p=quarantine'],
+    });
+
+    this.certificate = new Certificate(this, 'Certificate', {
+      domainName: domain,
+      subjectAlternativeNames: [`auth.${domain}`],
+      validation: CertificateValidation.fromDns(zone),
     });
 
     new CfnOutput(this, 'NameServers', { value: Fn.join(', ', zone.hostedZoneNameServers!) });
