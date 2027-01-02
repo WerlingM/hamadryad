@@ -11,7 +11,7 @@
     "icons": "./scripts/build-icons.sh"
   },
   "dependencies": {
-    "@apollo/client": "^3.14.1",
+    "@apollo/client": "^4.3.12",
     "@fontsource/alegreya": "^6.0.0",
     "@fontsource/alegreya-sans": "^6.0.0",
     "graphql": "^16.16.0",
