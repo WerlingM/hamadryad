@@ -15,6 +15,7 @@ How changes reach AWS: GitHub deploys every merge to dev, and a version tag rele
 | `tasks` | The ECS cluster and the one-off database task | Every release |
 | `service` | The API and its private load balancer | Every release |
 | `edge` | CloudFront, the firewall, security headers, DNS addresses, the sign-in pages' address | When their settings change |
+| `monitoring` | The site check, alarms and dashboard | When their settings change |
 
 A visitor's request goes to CloudFront, through the firewall, and then to the web bucket or the API. The load balancer has no public address and accepts only CloudFront.
 
@@ -65,6 +66,21 @@ scripts/run-task.sh dev migrate    # only if the deployment asks for it; then de
 On a new environment, also load the catalog with `scripts/run-task.sh dev seed`, run `scripts/protect-stacks.sh dev`, and [invite people](users.md). `protect-stacks.sh` makes AWS refuse any deployment that would delete or replace the database, sign-in accounts, buckets, images or DNS zone.
 
 The `access` stack holds the pipeline's own permissions, so only a person can deploy it: `pnpm exec cdk deploy dev-access --profile hamadryad-dev`, from `infra/`.
+
+## Monitoring
+
+Each environment emails an alert when something fails, and another when it's over:
+
+| Alarm | Meaning | First step |
+|---|---|---|
+| `SiteDown` | The public address stopped answering `/health`, checked from three places | If `NoHealthyApi` is also on, start there. Otherwise look at CloudFront, the firewall's log and DNS. |
+| `NoHealthyApi` | No copy of the API has been healthy for 3 minutes | The API's log, then the service's events in ECS |
+| `ApiErrors` | 5 or more requests failed within 5 minutes | The API's log |
+| `ApiMemory` | Over 85% of the API's memory used for 15 minutes | Give the task more memory (`taskSize` in `infra/lib/tasks-stack.ts`) |
+| `DatabaseCpu`, `DatabaseConnections` | The database has been near its limits for 15 minutes | The dashboard shows when it started and what else changed. If it's ordinary growth, set a larger `instanceType`. |
+| `DatabaseStorage` | Under 2 GiB free for 30 minutes, although AWS should have added space | The database's events in RDS |
+
+The **hamadryad** dashboard, under **CloudWatch → Dashboards**, shows the alarms with traffic, errors, response times and the database. Alerts about email delivery are described in the [plan](aws-deployment-plan.md#operations).
 
 ## When something goes wrong
 

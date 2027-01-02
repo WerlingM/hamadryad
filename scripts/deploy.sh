@@ -29,7 +29,7 @@ cdk "$environment-tasks" --parameters "hamadryad-tasks:ImageTag=$tag"
 scripts/run-task.sh "$environment" status ||
   fail "Stopped before changing the app: the database isn't ready for this release. If migrations are listed above, run the database workflow with \"migrate\" (or scripts/run-task.sh $environment migrate), then run this again."
 cdk "$environment-service" --parameters "hamadryad-service:ImageTag=$tag"
-cdk "$environment-edge"
+cdk "$environment"-{edge,monitoring}
 
 if [ -z "${WEB_DIST:-}" ]; then
   pnpm --filter @hamadryad/web run build

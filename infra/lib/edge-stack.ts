@@ -66,6 +66,8 @@ const defaultWebConfig = (): RuntimeConfig =>
 
 /** Everything a browser talks to. */
 export class EdgeStack extends Stack {
+  readonly distribution: Distribution;
+
   /**
    * Creates the distribution, firewall, DNS records and sign-in address.
    *
@@ -166,6 +168,8 @@ export class EdgeStack extends Stack {
         }),
       }),
     });
+
+    this.distribution = distribution;
 
     new CfnOutput(this, 'Url', { value: `https://${domain}` });
     new CfnOutput(this, 'DistributionId', { value: distribution.distributionId });

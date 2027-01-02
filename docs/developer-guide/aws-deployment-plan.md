@@ -210,7 +210,7 @@ The repository is public and on GitHub's free plan. That suits this pipeline: st
   - SES already stops sending to addresses that bounced or complained. The runbook covers checking that list and removing an address once it's fixed.
 - **Up/down monitoring:**
   - A Route 53 health check calls `/health` through CloudFront.
-  - Alarms also fire when the ECS running-task count drops to zero, the ALB returns too many 5xx errors or finds no healthy targets, and when RDS is low on CPU headroom, storage or connections.
+  - Alarms also fire when the ALB finds no healthy copy of the API, which includes none running, or too many requests fail, when the API is low on memory, and when RDS is low on CPU headroom, storage or connections.
 - **Logs:**
   - Application logs go to CloudWatch Logs, kept 30 days in dev and 90 in prod.
   - The ALB, CloudFront and WAF write their logs to a log bucket.

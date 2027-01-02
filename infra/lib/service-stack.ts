@@ -52,6 +52,8 @@ export interface ServiceStackProps extends StackProps {
 /** The running API. */
 export class ServiceStack extends Stack {
   readonly loadBalancer: ApplicationLoadBalancer;
+  readonly service: FargateService;
+  readonly targets: ApplicationTargetGroup;
 
   /**
    * Creates the load balancer, the task definition and the service.
@@ -173,6 +175,9 @@ export class ServiceStack extends Stack {
       sslPolicy: SslPolicy.RECOMMENDED_TLS,
       defaultTargetGroups: [targets],
     });
+
+    this.service = service;
+    this.targets = targets;
 
     new CfnOutput(this, 'ServiceName', { value: service.serviceName });
   }

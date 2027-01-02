@@ -25,6 +25,8 @@ const reputationLimits = [
 export class AlertsStack extends Stack {
   /** Every email the app sends names this set, which is what makes SES report failures. */
   readonly configurationSet: ConfigurationSet;
+  /** Where every alarm is sent. */
+  readonly topic: Topic;
 
   /**
    * Creates the topic, its subscription, the SES configuration set and the reputation alarms.
@@ -73,6 +75,8 @@ export class AlertsStack extends Stack {
         treatMissingData: TreatMissingData.IGNORE,
       }).addAlarmAction(new SnsAction(topic));
     }
+
+    this.topic = topic;
 
     new CfnOutput(this, 'AlertTopicArn', { value: topic.topicArn });
   }
