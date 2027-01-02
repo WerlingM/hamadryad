@@ -34,6 +34,11 @@ else
 fi
 
 scan="--repository-name hamadryad-api --image-id imageTag=$tag"
+# The scan only exists a few seconds after the upload, and waiting for it fails until then.
+for _ in 1 2 3 4 5 6; do
+  aws ecr describe-image-scan-findings $scan >/dev/null 2>&1 && break
+  sleep 5
+done
 aws ecr wait image-scan-complete $scan || warn "The image scan hasn't finished. Check it in the ECR console."
 serious=$(aws ecr describe-image-scan-findings $scan --output text \
   --query "length(imageScanFindings.findings[?severity=='CRITICAL' || severity=='HIGH'] || \`[]\`)" || echo unknown)

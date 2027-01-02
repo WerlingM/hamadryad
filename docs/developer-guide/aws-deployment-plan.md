@@ -377,6 +377,8 @@ Each sprint ends with something working and documented. Steps marked *(manual)* 
 
 ### Sprint 20 — CI/CD
 
+**Complete.** Merging to `main` deployed dev with no manual steps, and a test tag waited for approval before signing in to AWS. The stop for an unapplied migration was tested in a rehearsal of the deploy script, not in a real deployment. `ci` uses no AWS access or secrets, but hasn't been run from a real fork.
+
 - The `ci`, `deploy-dev`, `release-prod` and `database` workflows and the unapplied-migrations check, following the [Pipeline security](#pipeline-security) rules.
 - Make `ci` a required check on `main`.
 - ECR scanning and automatic cleanup of old images; Dependabot.
