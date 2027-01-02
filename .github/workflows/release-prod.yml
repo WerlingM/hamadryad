@@ -1,0 +1,36 @@
+# Releases a v* tag to prod, once it's approved in the prod environment. The commit must have been
+# deployed to dev first, because prod runs a copy of that image.
+name: release-prod
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions: {}
+
+jobs:
+  on-main:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - run: |
+          git merge-base --is-ancestor HEAD origin/main || {
+            echo "::error::This tag isn't on main. Release a commit that was merged and deployed to dev."
+            exit 1
+          }
+
+  deploy:
+    needs: on-main
+    uses: ./.github/workflows/deploy.yml
+    with:
+      environment: prod
+    secrets: inherit
+    permissions:
+      contents: read
+      id-token: write

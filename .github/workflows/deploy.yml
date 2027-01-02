@@ -1,0 +1,92 @@
+# The steps deploy-dev and release-prod share. Building happens in jobs without AWS access; only the
+# deploy job can sign in to AWS, and it installs nothing but CDK. This log is public.
+name: deploy
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        type: string
+        required: true
+
+permissions: {}
+
+jobs:
+  # Prod gets a copy of dev's image instead.
+  image:
+    if: inputs.environment == 'dev'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: scripts/build-image.sh "hamadryad-api:$GITHUB_SHA"
+      - run: podman save -o "$RUNNER_TEMP/image.tar" "localhost/hamadryad-api:$GITHUB_SHA"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: image
+          path: ${{ runner.temp }}/image.tar
+          retention-days: 7
+
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          filter: "@hamadryad/web"
+      - run: pnpm --filter @hamadryad/web run build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web
+          path: apps/web/dist
+          retention-days: 7
+
+  deploy:
+    needs: [image, web]
+    if: ${{ !cancelled() && !failure() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    environment: ${{ inputs.environment }}
+    concurrency:
+      group: aws-${{ inputs.environment }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          filter: "@hamadryad/infra"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: ${{ runner.temp }}/build
+      - run: scripts/ci-settings.sh
+        env:
+          AWS_DEV_DEPLOY_ROLE_ARN: ${{ secrets.AWS_DEV_DEPLOY_ROLE_ARN }}
+          AWS_PROD_DEPLOY_ROLE_ARN: ${{ secrets.AWS_PROD_DEPLOY_ROLE_ARN }}
+          ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ inputs.environment == 'prod' && secrets.AWS_PROD_DEPLOY_ROLE_ARN || secrets.AWS_DEV_DEPLOY_ROLE_ARN }}
+          aws-region: us-east-1
+          mask-aws-account-id: true
+      - name: Deploy
+        env:
+          AWS_PROFILE: ""
+          ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
+          ENVIRONMENT: ${{ inputs.environment }}
+        run: |
+          [ "$ENVIRONMENT" = prod ] || export IMAGE_ARCHIVE="$RUNNER_TEMP/build/image/image.tar"
+          WEB_DIST="$RUNNER_TEMP/build/web" scripts/deploy.sh "$ENVIRONMENT"

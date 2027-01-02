@@ -155,11 +155,20 @@ These are set up by hand: AWS allows only one all-services monitor per account, 
 
 ## 12. Check GitHub's access
 
-1. Add the repository secret `AWS_DEV_DEPLOY_ROLE_ARN`, using the `DeployRoleArn` output of `dev-access`.
+1. Add these repository secrets. They aren't passwords, but workflow logs are public and GitHub hides secrets there.
+
+   | Secret | Value |
+   |---|---|
+   | `AWS_DEV_DEPLOY_ROLE_ARN` | The `DeployRoleArn` output of `dev-access` |
+   | `AWS_PROD_DEPLOY_ROLE_ARN` | The `DeployRoleArn` output of `prod-access` |
+   | `ALERT_EMAIL` | The address in `infra/.env` |
+
 2. With the workflow on `main`, run **Actions → verify-aws-access**.
 3. Both jobs should pass: `allowed` gets the dev role through the `dev` environment, and `refused` confirms it can't be used without it. In the `refused` job, an "is not authorized" error is the expected result.
 
 If `allowed` fails with the same error, the immutable subject setting in step 7 is the likely cause.
+
+Once `ci` has run on a pull request, edit the `main` ruleset: turn on **Require status checks to pass** and add `ci`.
 
 ## Final checklist
 

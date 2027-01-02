@@ -1,0 +1,40 @@
+# Runs a one-off database task by hand. Start it from main for dev, or from the release's v* tag for
+# prod, which needs approval. It uses the image of that commit's deployment, so deploy first, even
+# though the deployment stops when a migration is missing.
+name: database
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "status: list missing migrations. migrate: apply them. seed: load the plant catalog. login: reset the app's database login."
+        type: choice
+        options: [status, migrate, seed, login]
+
+permissions: {}
+
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: ${{ github.ref_type == 'tag' && 'prod' || 'dev' }}
+    concurrency:
+      group: aws-${{ github.ref_type == 'tag' && 'prod' || 'dev' }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ github.ref_type == 'tag' && secrets.AWS_PROD_DEPLOY_ROLE_ARN || secrets.AWS_DEV_DEPLOY_ROLE_ARN }}
+          aws-region: us-east-1
+          mask-aws-account-id: true
+      - run: scripts/run-task.sh "$ENVIRONMENT" "$TASK"
+        env:
+          AWS_PROFILE: ""
+          ENVIRONMENT: ${{ github.ref_type == 'tag' && 'prod' || 'dev' }}
+          TASK: ${{ inputs.task }}

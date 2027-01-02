@@ -11,7 +11,8 @@ FROM ${NODE_IMAGE} AS builder
 
 # Prisma picks its query engine by OpenSSL version, so build where the runner will run.
 RUN apk add --no-cache openssl
-RUN corepack enable && corepack prepare pnpm@latest --activate
+# Uses the pnpm version named in package.json.
+RUN corepack enable
 
 WORKDIR /app
 

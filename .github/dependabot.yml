@@ -1,0 +1,21 @@
+# Weekly pull requests for newer packages, GitHub Actions and base images. Small updates are grouped
+# into one. The wait gives time for a compromised release to be noticed; security fixes skip it.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups:
+      minor:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directories: ["/", "/.github/actions/*"]
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: docker
+    directories: ["/apps/api", "/apps/web"]
+    schedule: { interval: weekly }

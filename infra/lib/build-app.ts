@@ -88,6 +88,7 @@ export function buildApp(app = new App()): App {
       ...manual(account),
       stackName: 'hamadryad-access',
       environment: name,
+      imageSourceAccount: name === 'prod' ? accounts.dev : undefined,
     });
     const foundation = new FoundationStack(app, `${name}-foundation`, {
       ...automated(account),
@@ -97,6 +98,8 @@ export function buildApp(app = new App()): App {
     const storage = new StorageStack(app, `${name}-storage`, {
       ...automated(account),
       stackName: 'hamadryad-storage',
+      // Prod runs the images that were tested in dev.
+      imageReaderAccount: name === 'dev' ? accounts.prod : undefined,
       logRetentionDays: config.logRetentionDays,
     });
     const network = new NetworkStack(app, `${name}-network`, {

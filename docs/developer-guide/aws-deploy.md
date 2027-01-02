@@ -2,7 +2,7 @@
 
 [Developer guide](index.md)
 
-How to put a commit on an AWS environment from a laptop. Sprint 20 automates this with GitHub Actions. The design and its reasons are in the [AWS deployment plan](aws-deployment-plan.md), and the one-time account setup is in [AWS account and domain setup](aws-account-setup.md).
+How changes reach AWS: GitHub deploys every merge to dev, and a version tag releases to prod. The design and its reasons are in the [AWS deployment plan](aws-deployment-plan.md), and the one-time account setup is in [AWS account and domain setup](aws-account-setup.md).
 
 ## What runs where
 
@@ -18,32 +18,53 @@ How to put a commit on an AWS environment from a laptop. Sprint 20 automates thi
 
 A visitor's request goes to CloudFront, through the firewall, and then to the web bucket or the API. The load balancer has no public address and accepts only CloudFront.
 
-## Before the first deploy
+## Deploying to dev
 
-- Sign in with `aws sso login --profile hamadryad-dev`.
-- The images are for ARM processors. To build them on an Intel or AMD computer, install an emulator: `sudo apt install qemu-user-static` on Ubuntu.
-- Deploy the stacks that change rarely, from `infra/`, in the order of the table: `pnpm exec cdk deploy dev-foundation --exclusively --profile hamadryad-dev`, and so on. Check first with `cdk diff`.
+Merge a pull request. The `deploy-dev` workflow runs the checks again on the merged code, builds it, updates the infrastructure, then the API and the web app. ECS starts the new API before stopping the old one, and goes back to the old one if the new one never becomes healthy.
 
-## Deploying a commit
+If the pull request changes `infra/`, look at `pnpm exec cdk diff` from a laptop before merging. The pipeline doesn't show one, because its log is public.
 
-Commit first, because the image is tagged with the commit. Then run:
+## Applying a migration
+
+**If a migration is missing, the deployment stops before changing the running app,** and the run's summary says so. Then:
+
+1. In **Actions → database**, choose **Run workflow** from `main` with the task `migrate`. For prod, choose the release's tag instead of `main`.
+2. Open the stopped deployment and choose **Re-run failed jobs**.
+
+The same workflow loads new plants into the catalog (`seed`) and lists missing migrations (`status`).
+
+The old API keeps running while a migration is applied, so a migration must not break it:
+
+| To do this | First release | Later release |
+|---|---|---|
+| Add a column | Add it, either optional or with a default | Make it required, once every row has a value |
+| Rename a column or change its type | Add the new one, write to both and copy the old values | Stop using the old one, then remove it in a third release |
+| Remove a column or table | Stop using it in the code | Remove it |
+
+## Releasing to prod
+
+1. Check that the commit works in dev.
+2. Tag it and push the tag: `git tag v1.2.0 <commit>`, then `git push origin v1.2.0`.
+3. In **Actions → release-prod**, open the run and approve it.
+
+Prod gets a copy of the exact image that was tested in dev, so only commits that were deployed there can be released. To go back to an earlier version, open its `release-prod` run and choose **Re-run all jobs**, or tag its commit again with a new version. This doesn't undo migrations.
+
+## Deploying from a laptop
+
+For when GitHub isn't available, or for a new environment's first deployment.
+
+- Sign in with `aws sso login --profile hamadryad-dev`, and have `infra/.env` filled in.
+- To build ARM images on an Intel or AMD computer, install an emulator: `sudo apt install qemu-user-static` on Ubuntu.
+- Commit your changes, because the image is tagged with the commit.
 
 ```sh
 scripts/deploy.sh dev
+scripts/run-task.sh dev migrate    # only if the deployment asks for it; then deploy again
 ```
 
-It builds and pushes the API image, checks the database for missing migrations, then updates the API, CloudFront and the web app. ECS starts the new API before stopping the old one, and goes back to the old one if the new one never becomes healthy.
+On a new environment, also load the catalog with `scripts/run-task.sh dev seed`, run `scripts/protect-stacks.sh dev`, and [invite people](users.md). `protect-stacks.sh` makes AWS refuse any deployment that would delete or replace the database, sign-in accounts, buckets, images or DNS zone.
 
-**If a migration is missing, it stops before changing the running app.** Apply it, then deploy again:
-
-```sh
-scripts/run-task.sh dev migrate
-scripts/deploy.sh dev
-```
-
-On a new environment that always happens once. Load the plant catalog afterwards with `scripts/run-task.sh dev seed`, then [invite people](users.md).
-
-The old API keeps running while a migration is applied, so a migration must not break it. Add columns and tables in one release, and remove what's unused in a later one.
+The `access` stack holds the pipeline's own permissions, so only a person can deploy it: `pnpm exec cdk deploy dev-access --profile hamadryad-dev`, from `infra/`.
 
 ## When something goes wrong
 
@@ -51,13 +72,13 @@ The old API keeps running while a migration is applied, so a migration must not 
 |---|---|
 | The address isn't found just after the first deploy | A computer that looked it up too early remembers the failure for up to 15 minutes |
 | The API won't start, or answers with errors | `aws logs tail /hamadryad/api --follow --profile hamadryad-dev --region us-east-1` |
-| A database task failed | `scripts/run-task.sh` shows its log, which is also in `/hamadryad/tasks` |
+| A database task failed | The `database` run shows its log, which is also in `/hamadryad/tasks` |
+| A deployment warns about the image scan | **ECR → hamadryad-api** lists the findings. Rebuilding usually clears them, because the image takes system updates when it's built. |
+| "Action denied by stack policy" | The change would replace or delete something protected. Rework it, or lift the protection on purpose. |
 | Someone gets a 403 page from CloudFront | The firewall may have blocked them. Its log, `aws-waf-logs-hamadryad`, names the rule. |
 | `/health` answers 503 | The API is running but can't reach the database |
-| The API can't sign in to the database | Run `scripts/run-task.sh dev login`, which resets the app's login to the password in Secrets Manager |
-
-To go back to an earlier version, check out its commit and deploy it. This doesn't undo migrations.
+| The API can't sign in to the database | Run the `database` workflow with `login`, which resets the app's login to the password in Secrets Manager |
 
 ## Changing map providers
 
-Set `webConfig` for the environment in `infra/config/environments.ts` and deploy its `edge` stack. CloudFront serves the settings as `config.json` and builds the Content-Security-Policy from them, so the two always match. Environments without it use the same providers as local development.
+Set `webConfig` for the environment in `infra/config/environments.ts` and merge it. CloudFront serves the settings as `config.json` and builds the Content-Security-Policy from them, so the two always match. Environments without it use the same providers as local development.

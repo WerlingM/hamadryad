@@ -14,6 +14,7 @@ import {
 import { Construct } from 'constructs';
 import { EnvironmentName } from '../config/environments';
 import { github, region } from '../config/settings';
+import { deployRoleStatements } from './deploy-role-policy';
 import {
   boundaryPolicyName,
   boundaryStatements,
@@ -24,6 +25,8 @@ import {
 
 export interface AccessStackProps extends StackProps {
   environment: EnvironmentName;
+  /** Account this one's images are copied from, if they aren't built for it. */
+  imageSourceAccount?: string;
 }
 
 const issuer = 'token.actions.githubusercontent.com';
@@ -81,6 +84,10 @@ export class AccessStack extends Stack {
         ),
       }),
     );
+
+    for (const statement of deployRoleStatements(this.account, region, props.imageSourceAccount)) {
+      deployRole.addToPrincipalPolicy(statement);
+    }
 
     new CfnOutput(this, 'DeployRoleArn', { value: deployRole.roleArn });
     new CfnOutput(this, 'ExecutionPolicyArn', { value: executionPolicy.managedPolicyArn });

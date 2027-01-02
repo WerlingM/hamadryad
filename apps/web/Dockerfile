@@ -1,7 +1,8 @@
 # ── Stage 1: builder ──────────────────────────────────────────────────────────
 FROM docker.io/library/node:24-alpine AS builder
 
-RUN corepack enable && corepack prepare pnpm@latest --activate
+# Uses the pnpm version named in package.json.
+RUN corepack enable
 
 WORKDIR /app
 
