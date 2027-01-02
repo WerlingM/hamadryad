@@ -9,6 +9,10 @@ updates:
     groups:
       minor:
         update-types: [minor, patch]
+    # Node's version is changed by hand, everywhere at once.
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: [version-update:semver-major]
   - package-ecosystem: github-actions
     directories: ["/", "/.github/actions/*"]
     schedule: { interval: weekly }
@@ -19,3 +23,6 @@ updates:
   - package-ecosystem: docker
     directories: ["/apps/api", "/apps/web"]
     schedule: { interval: weekly }
+    ignore:
+      - dependency-name: "*node"
+        update-types: [version-update:semver-major]
