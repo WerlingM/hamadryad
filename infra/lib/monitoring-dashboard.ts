@@ -35,6 +35,14 @@ const graph = (title: string, left: IMetric[], right: IMetric[] = []) =>
  */
 export function createDashboard(stack: Stack, monitored: Monitored, alarms: Alarm[]): void {
   const { distribution, loadBalancer, targets, service, database } = monitored;
+  // CloudFront only publishes under Region=Global, which the distribution's own metrics leave out.
+  const visits = new Metric({
+    namespace: 'AWS/CloudFront',
+    metricName: 'Requests',
+    dimensionsMap: { DistributionId: distribution.distributionId, Region: 'Global' },
+    statistic: 'Sum',
+    label: 'Requests',
+  });
   const blocked = new Metric({
     namespace: 'AWS/WAFV2',
     metricName: 'BlockedRequests',
@@ -49,7 +57,7 @@ export function createDashboard(stack: Stack, monitored: Monitored, alarms: Alar
     widgets: [
       [new AlarmStatusWidget({ title: 'Alarms', alarms, width: 24, height: 3 })],
       [
-        graph('Visitor requests', [distribution.metricRequests({ label: 'Requests' }), blocked]),
+        graph('Visitor requests', [visits, blocked]),
         graph('API requests', [loadBalancer.metrics.requestCount({ label: 'Requests' }), serverErrors(monitored)]),
         graph('API response time', [
           targets.metrics.targetResponseTime({ statistic: 'p50', label: 'Typical' }),

@@ -9,6 +9,7 @@ import {
   ComparisonOperator,
   CreateAlarmOptions,
   IMetric,
+  MathExpression,
   Metric,
   TreatMissingData,
 } from 'aws-cdk-lib/aws-cloudwatch';
@@ -88,8 +89,14 @@ export class MonitoringStack extends Stack {
    * @param monitored - The API's load balancer and service.
    */
   private watchApi({ loadBalancer, targets, service }: Monitored): void {
+    // With no copies at all, AWS stops publishing the count. Left as a gap, the alarm would go on
+    // using the last healthy readings, so gaps count as zero.
     this.alarm('NoHealthyApi', 'No copy of the API is running and healthy.', {
-      metric: targets.metrics.healthyHostCount({ statistic: 'Minimum', period: Duration.minutes(1) }),
+      metric: new MathExpression({
+        expression: 'FILL(healthy, 0)',
+        usingMetrics: { healthy: targets.metrics.healthyHostCount({ statistic: 'Minimum' }) },
+        period: Duration.minutes(1),
+      }),
       threshold: 1,
       comparisonOperator: ComparisonOperator.LESS_THAN_THRESHOLD,
       evaluationPeriods: 3,

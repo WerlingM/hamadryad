@@ -1,6 +1,7 @@
 /**
  * @file Checks the monitoring: the site is checked at its public address, every alarm emails, and a
- * missing site or API counts as a failure rather than as no news.
+ * missing site or API counts as a failure rather than as no news. Visitor numbers use the labels
+ * CloudFront publishes them under.
  */
 
 import assert from 'node:assert/strict';
@@ -35,5 +36,19 @@ for (const environment of ['dev', 'prod'] as const) {
   test(`${environment} silence from the site or the API raises an alarm`, () => {
     const silent = alarms().filter((alarm) => alarm.TreatMissingData === 'breaching');
     assert.deepEqual(silent.map((alarm) => alarm.AlarmName).sort(), ['hamadryad-NoHealthyApi', 'hamadryad-SiteDown']);
+  });
+
+  test(`${environment} API alarm counts missing readings as no healthy copies`, () => {
+    const metrics = alarms().find((alarm) => alarm.AlarmName === 'hamadryad-NoHealthyApi')?.Metrics;
+    assert.ok(metrics.some((metric: { Expression?: string }) => metric.Expression === 'FILL(healthy, 0)'));
+    assert.equal(metrics.find((metric: { Id: string }) => metric.Id === 'healthy').MetricStat.Period, 60);
+  });
+
+  test(`${environment} dashboard reads visitor numbers from CloudFront's global region`, () => {
+    const [dashboard] = Object.values(monitoring().findResources('AWS::CloudWatch::Dashboard'));
+    const body = dashboard.Properties.DashboardBody['Fn::Join'][1].map((part: unknown) =>
+      typeof part === 'string' ? part : 'token',
+    );
+    assert.match(body.join(''), /"AWS\/CloudFront","Requests","DistributionId","token","Region","Global"/);
   });
 }
